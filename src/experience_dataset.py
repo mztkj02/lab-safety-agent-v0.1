@@ -240,7 +240,8 @@ def build_confusion_lessons(
                 if text and text not in evidences:
                     evidences.append(_clip(text, 150))
 
-        rule = by_type.get(original, {})
+        # R11-EVAL-01：改判类教训的「什么时候才真算」应取正确类型的规则（不是被改判错的类型）
+        rule = by_type.get(correct if (original != correct and correct != "normal") else original, {})
         report_when = _clip(rule.get("scope") or rule.get("description") or "", 200)
 
         if original == correct:
@@ -248,6 +249,7 @@ def build_confusion_lessons(
             headline = f"人工复核确认：报 {original} 是正确的"
             advice = "同类画面维持该判定，不要因为保守而降级为 normal。"
             avoid_when: List[str] = []
+            correct_evidence: List[str] = []
         elif correct == "normal":
             kind = "false_positive"
             headline = (
@@ -259,6 +261,7 @@ def build_confusion_lessons(
                 "共同点是：风险对象要么不存在，要么已被处置/已合规标识。"
             )
             avoid_when = evidences[:6]
+            correct_evidence = []
         else:
             kind = "misclassification"
             headline = (
@@ -269,7 +272,9 @@ def build_confusion_lessons(
                 f"这类画面应报 {correct} 而不是 {original}；"
                 "判断时以画面里真正构成危害的对象为准，不要被次要线索带走。"
             )
-            avoid_when = evidences[:4]
+            # R11-EVAL-01：改判证据是「应报 correct」的画面依据，不能印在「这些画面不要报风险」下
+            avoid_when = []
+            correct_evidence = evidences[:4]
 
         lessons.append({
             "lesson_id": f"L-{original}-to-{correct}",
@@ -280,6 +285,7 @@ def build_confusion_lessons(
             "headline": headline,
             "advice": advice,
             "avoid_when": avoid_when,
+            "correct_evidence": correct_evidence if kind == "misclassification" else [],
             "report_when": report_when if kind != "confirmed" else "",
             "evidence": evidences[:6],
             "sample_ids": samples[:12],
@@ -419,6 +425,10 @@ def render_prompt_block(experience: Dict[str, Any], compact: bool = True) -> str
             if lesson.get("avoid_when"):
                 lines.append("**这些画面不要报风险**：")
                 for text in lesson["avoid_when"][:4 if compact else 8]:
+                    lines.append(f"  - {text}")
+            if lesson.get("correct_evidence"):
+                lines.append(f"**应报 {lesson.get('correct_risk_type')} 的画面依据**：")
+                for text in lesson["correct_evidence"][:4 if compact else 8]:
                     lines.append(f"  - {text}")
             if lesson.get("report_when"):
                 lines.append(f"**什么时候才真的算**：{lesson['report_when']}")

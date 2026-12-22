@@ -628,7 +628,7 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     all_latencies = [r["latency_s"] for r in records if r.get("latency_s") is not None]
     lat_stats = latency_stats(latencies)
 
-    tk_in = tk_out = 0
+    tk_in = tk_out = tk_total_only = 0
     n_with_usage = 0
     # r896 MB-04：带 error 的响应也可能已计费并带回 usage，token 统计不能只取 ok。
     for r in records:
@@ -636,15 +636,21 @@ def run_risk_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         if not isinstance(u, dict) or not u:
             continue
         n_with_usage += 1
-        tk_in += int(u.get("prompt_tokens") or u.get("input_tokens") or 0)
-        tk_out += int(u.get("completion_tokens") or u.get("output_tokens") or 0)
+        _p = int(u.get("prompt_tokens") or u.get("input_tokens") or 0)
+        _c = int(u.get("completion_tokens") or u.get("output_tokens") or 0)
+        tk_in += _p
+        tk_out += _c
+        if _p + _c == 0:
+            # R11-EVAL-04：total-only usage 不能丢（之前 1000 token 报成 0）
+            tk_total_only += int(u.get("total_tokens") or 0)
+    tk_total = tk_in + tk_out + tk_total_only
     tokens = {
         "prompt_tokens": tk_in, "completion_tokens": tk_out,
-        "total_tokens": tk_in + tk_out,
+        "total_tokens": tk_total, "total_only_tokens": tk_total_only,
         "n_with_usage": n_with_usage,
         "n_images": total,
-        "per_image_tokens": (round((tk_in + tk_out) / n_with_usage, 1)
-                             if n_with_usage else (round((tk_in + tk_out) / total, 1) if total else None)),
+        "per_image_tokens": (round(tk_total / n_with_usage, 1)
+                             if n_with_usage else (round(tk_total / total, 1) if total else None)),
         "note": "provider 没回 usage 时这里为 0，实际 token 以账单为准",
     }
 

@@ -171,8 +171,14 @@ def test_every_lesson_has_concrete_evidence(experience):
     for lesson in lessons:
         if lesson["kind"] == "confirmed":
             continue  # 确认类教训本身就是「维持判定」，不需要 avoid_when
-        assert lesson["avoid_when"], f"{lesson['lesson_id']} 缺少具体画面特征"
-        assert all(len(text) >= 6 for text in lesson["avoid_when"])
+        if lesson["kind"] == "misclassification":
+            # R11-EVAL-01：改判类的标注证据是「应报 correct 的依据」，不是「不要报」
+            assert lesson["correct_evidence"], f"{lesson['lesson_id']} 缺少具体画面特征"
+            assert all(len(text) >= 6 for text in lesson["correct_evidence"])
+            assert not lesson["avoid_when"]
+        else:
+            assert lesson["avoid_when"], f"{lesson['lesson_id']} 缺少具体画面特征"
+            assert all(len(text) >= 6 for text in lesson["avoid_when"])
         assert lesson["report_when"], f"{lesson['lesson_id']} 缺少「什么时候才真算」"
 
 

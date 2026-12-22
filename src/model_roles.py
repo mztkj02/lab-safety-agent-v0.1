@@ -1319,6 +1319,10 @@ class CallBudget:
         self._lock = threading.RLock()
         self._reserved_tokens = 0
         self._pending_estimates: Dict[str, List[int]] = {}
+        # R11-CORE-03：并发回执可能乱序 → 用「本线程的准入 id」精确匹配，而不是按 sample FIFO pop(0)
+        self._pending_aids: Dict[str, List[int]] = {}
+        self._admission_seq = 0
+        self._thread_admissions = threading.local()
         self._circuit_opened_at: Optional[float] = None
         self._half_open_probe = False
 
@@ -1527,9 +1531,21 @@ class CallBudget:
             raise ValueError(
                 f"no admitted call for sample '{sample_id}' before record_{action}; call begin_call first"
             )
-        estimate = pending.pop(0)
+        aids = self._pending_aids.get(sample_id) or []
+        stack = getattr(self._thread_admissions, "stack", None) or []
+        idx = 0
+        for i in range(len(aids) - 1, -1, -1):
+            if aids[i] in stack:
+                idx = i
+                break
+        estimate = pending.pop(idx)
+        aid = aids.pop(idx) if idx < len(aids) else None
+        if aid is not None and aid in stack:
+            stack.remove(aid)
         if not pending:
             self._pending_estimates.pop(sample_id, None)
+        if not aids:
+            self._pending_aids.pop(sample_id, None)
         self._reserved_tokens = max(0, self._reserved_tokens - int(estimate))
         self._in_flight = max(0, self._in_flight - 1)
 
@@ -1559,6 +1575,13 @@ class CallBudget:
         self._in_flight += 1
         self._reserved_tokens += estimated_tokens
         self._pending_estimates.setdefault(sample_id, []).append(estimated_tokens)
+        self._admission_seq += 1
+        self._pending_aids.setdefault(sample_id, []).append(self._admission_seq)
+        _stack = getattr(self._thread_admissions, "stack", None)
+        if _stack is None:
+            _stack = []
+            self._thread_admissions.stack = _stack
+        _stack.append(self._admission_seq)
         self._event(
             "call_allowed",
             sample_id=sample_id,

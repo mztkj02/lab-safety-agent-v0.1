@@ -748,9 +748,9 @@ class DispatcherLLM(BaseLLM):
             "reason": "多图调用（整图+裁剪图）超出 r880 Dispatcher 单图接口，使用策略允许的首个候选（不降级）",
             "total_latency_s": 0.0,
         }
+        usage_sink: Dict[str, Any] = {}
         try:
             client = self._build_direct_client()
-            usage_sink: Dict[str, Any] = {}
             _capture_client_usage(client, usage_sink)
             data = client.analyze_images(prompt, list(paths), task=task)
             if not isinstance(data, dict):
@@ -777,6 +777,14 @@ class DispatcherLLM(BaseLLM):
                 "error": safe_error[:300],
                 "total_latency_s": round(time.perf_counter() - started, 4),
             })
+            # R11-CORE-04：_post 已拿到 usage 后解析失败也要记账（与单图路径一致）
+            try:
+                _u = _norm_usage(usage_sink.get("usage"))
+                if _u:
+                    log["usage"] = dict(_u)
+                    self._record_usage(task, model, _u)
+            except Exception:  # noqa: BLE001
+                pass
             self._record(task, log, ok=False)
             raise LLMCallError(
                 f"多图模型调用失败（task={task}；模型 {model}；fallback=human_review）："
@@ -1247,7 +1255,8 @@ class SecondaryReviewRuntime:
             audit["evaluation"] = self._compact_evaluation(evaluation)
             return audit
 
-        decision = self.budget.begin_call(sample_id)
+        # R11-CORE-02：按本角色单次 max_tokens 预留（之前 estimated_tokens 恒 0 → 90+90 越过 100 预算）
+        decision = self.budget.begin_call(sample_id, estimated_tokens=int(self.role_config.max_tokens))
         audit["decision"] = decision.to_dict()
         if not decision.allowed:
             audit["skipped"] = "budget_denied"

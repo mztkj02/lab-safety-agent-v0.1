@@ -20,6 +20,8 @@ v2.2 的 28 路审计（430 条）修完并全量 4294 passed 后，用户要求
 | R7 | 复审 R6 修复 + R2 遗留 P2 | 14（P2 6 / P3 8） | P2 6 全修 + 1 P3 | 见 `reaudit7/` |
 | R8 | 复审 R7 修复 | 8（P1 1 / P2 4 / P3 3） | P1 1 + P2 3 | 见 `reaudit8/` |
 | R9 | 复审「全部修好」批次 | 17（P2 4 / P3 13） | P2 4 + P3 6 | 见 `reaudit9/` |
+| R10 | 复审 R9 修复 | 7（P2 3 / P3 4） | 全部 7 条 | 见 `reaudit10/` |
+| R11 | 第二遍全面复审（server 全文 / ui 全文 / src core / eval-lab） | 22（P2 11 / P3 11） | 全部 22 条 | 见 `reaudit11/` |
 
 各轮发现都是 P2/P3 级（R3 之后没有 P0/P1）。R3 起补上了之前因限流没读的 3 个 src 分区
 （llm / fusion / reporting）。
@@ -81,3 +83,12 @@ cd D:\XHHinfo\projects\lab-safety-agent-v0.1
 # 复审探针
 .\.venv\Scripts\python.exe reports\fusion\qa\reaudit3\probes\repro_r3_src_llm.py
 ```
+
+
+## 5. R10 / R11（第二遍全面复审）
+
+- R10：复审 R9 修复，7 条全修（`reaudit10/R10_CLOSURE_r896.md`）。
+- R11：**第二遍全面复审**——不再只看 diff：server 8057 行、ui 7458 行、src core 12 文件、
+  src eval-lab 20 文件，四路独立复审员逐段读源码并写可执行探针，新增 22 条（P2 11 / P3 11）全部已修
+  （`reaudit11/R11_CLOSURE_r896.md`，含 22 条逐条处置）。
+- 仍未闭合的遗留 P3：R9-A-06、R9-B-02..06、R6-B-02、R2F-01。

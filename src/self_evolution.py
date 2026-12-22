@@ -871,11 +871,13 @@ class EvolutionAgent:
                 continue
             seen_ids.add(cleaned["rule_id"])
             rules.append(cleaned)
+        _raw_notes = data.get("risk_type_notes")
+        # R11-EVAL-05：risk_type_notes 非 dict（list/str）时 .items() 会 AttributeError → 不走回退
+        _notes = ({str(k): str(v) for k, v in _raw_notes.items()}
+                  if isinstance(_raw_notes, dict) else {})
         return {
             "diagnosis": str(data.get("diagnosis") or ""),
-            "risk_type_notes": {
-                str(k): str(v) for k, v in (data.get("risk_type_notes") or {}).items()
-            },
+            "risk_type_notes": _notes,
             "prompt_patch": str(data.get("prompt_patch") or ""),
             "proposed_rules": rules[:2],
         }

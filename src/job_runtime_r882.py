@@ -1018,12 +1018,8 @@ class AdaptivePool:
         返回 ``("ok", raw) / ("error", exc) / ("timeout", None) / ("cancelled", None)``。
         线程不能硬杀，所以放弃后辅助线程可能仍存活到它自己返回；worker 槽已归还。
         """
-        if self.job_timeout_s is None:
-            try:
-                return ("ok", self._fn(job))
-            except BaseException as exc:  # noqa: BLE001 - 单帧失败不能拖垮整条流
-                return ("error", exc)
-
+        # R11-CORE-01：job_timeout_s=None 也走 daemon helper + 轮询 _abort_event，
+        # 否则 stop() 打不断在飞的同步调用（run() 永久挂起）。
         box: Dict[str, Any] = {}
         done = threading.Event()
 
@@ -1040,9 +1036,9 @@ class AdaptivePool:
             helper.start()
         except Exception as exc:  # noqa: BLE001 - 起不了线程按普通失败重试
             return ("error", exc)
-        deadline = time.monotonic() + float(self.job_timeout_s)
+        deadline = None if self.job_timeout_s is None else time.monotonic() + float(self.job_timeout_s)
         while True:
-            remaining = deadline - time.monotonic()
+            remaining = 0.05 if deadline is None else deadline - time.monotonic()
             if remaining <= 0:
                 if done.is_set():
                     break
@@ -1684,6 +1680,8 @@ class JobRuntime:
                 "cost_limit_hit": self._cost_limit_hit,
                 "completed": bool(
                     not self._stop_event.is_set() and not self._truncated and not self._cost_limit_hit
+                    # R11-CORE-05：未知长度到 max_frames 时无法确认源已耗尽 → 不算完整完成
+                    and not (self._limit_reached and self._total is None)
                 ),
                 "scaling_decisions": list(self._pool.decisions),
             }

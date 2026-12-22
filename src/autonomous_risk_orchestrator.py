@@ -626,6 +626,7 @@ class _QueueSnapshot(list):
         raise TypeError("_QueueSnapshot is read-only")
 
     append = extend = insert = remove = pop = clear = sort = reverse = _readonly
+    __iadd__ = __imul__ = _readonly  # R11-CORE-06：`+=`/`*=` 也走只读拦截
 
 
 class ShadowRiskOrchestrator:

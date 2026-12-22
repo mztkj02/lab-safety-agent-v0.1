@@ -809,7 +809,7 @@ class ShadowEvidenceStore:
 
         The run record contains the alert_id + canonical digest of the alert row at trigger
         time. A missing/tampered/deleted alert row therefore fails evidence verification.
-        Legacy run records without a digest still require the referenced row to exist.
+        Every reference must carry a matching digest (R11-EVAL-03; digest-less refs fail).
         """
         res: dict[str, Any] = {"ok": True, "checked": 0, "referenced_alerts": 0, "errors": []}
         if entries is None:
@@ -874,12 +874,17 @@ class ShadowEvidenceStore:
                 res["errors"].append({"error": "alert_missing", "detail": aid})
                 continue
             res["checked"] += 1
-            expected = {digest for _, digest in ref_list if digest}
-            if expected:
-                actual = alert_record_digest(row)
-                if actual not in expected:
+            actual = alert_record_digest(row)
+            # R11-EVAL-03：逐条引用核对 digest（之前任一匹配就全过 → good+wrong 也能过）
+            for _, digest in ref_list:
+                if not digest:
+                    res["ok"] = False
+                    res["errors"].append({"error": "alert_digest_missing", "detail": aid})
+                    break
+                if digest != actual:
                     res["ok"] = False
                     res["errors"].append({"error": "alert_digest_mismatch", "detail": aid})
+                    break
         # EA-11: reverse direction. Every alert row must be referenced by at least one
         # analysis_run_r884 ledger record; a fresh forged row (or a preseeded file with
         # no ledger at all) is never evidence and must not be reported as trusted.

@@ -275,8 +275,7 @@ class EventStore:
                 _text(finding.get("created_at"), created_at),
                 json.dumps(finding, ensure_ascii=False, sort_keys=True, default=str),
             ))
-        if not rows:
-            return 0
+        # R11-SRV-01：即使 rows 为空也要走 reconcile（见下），不能直接 return
         with self._connect() as conn:
             existing = {
                 row["event_id"]: row
@@ -330,6 +329,17 @@ class EventStore:
             # executemany 的 rowcount 只计真正 INSERT/UPDATE 的行；已复核行被
             # 上面 WHERE 守卫跳过时不计入（PREFS-09：不再把 skipped 当 imported）。
             changed = cursor.rowcount
+            # R11-SRV-01：本次 report 的 findings 是权威集合 → 删除该 report 下已不在
+            # 当前 findings、且未经人工复核的旧事件（并发 sync_reports 可能读过豁免前的原始报告）
+            keep = {row[0] for row in rows}
+            for eid in [e for e in existing if e not in keep]:
+                old = existing[eid]
+                has_review = conn.execute(
+                    "SELECT 1 FROM event_reviews WHERE event_id = ? LIMIT 1", (eid,)
+                ).fetchone()
+                if old["reviewer"] or old["reviewed_at"] or has_review:
+                    continue
+                conn.execute("DELETE FROM events WHERE event_id = ?", (eid,))
         return int(changed) if changed is not None and changed >= 0 else len(rows)
 
     def sync_reports(self, sessions_dir: Path) -> int:

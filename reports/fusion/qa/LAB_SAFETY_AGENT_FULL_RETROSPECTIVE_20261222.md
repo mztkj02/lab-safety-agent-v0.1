@@ -1477,6 +1477,8 @@ v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连�
 | R7 | 复审 R6 修复 + R2 遗留 P2 | 14（P2 6 / P3 8） | P2 6 + 1 P3 |
 | R8 | 复审 R7 修复 | 8（P1 1 / P2 4 / P3 3） | P1 1 + P2 3 |
 | R9 | 复审「全部修好」批次（遗留 + R3 22 P3 + R2-UI4-04） | 17（P2 4 / P3 13） | P2 4 + P3 6 |
+| R10 | 复审 R9 修复 | 7（P2 3 / P3 4） | 全部 7 条 |
+| R11 | **第二遍全面复审**：server 全文 / ui 全文 / src core 12 文件 / src eval-lab 20 文件 | 22（P2 11 / P3 11） | 全部 22 条 |
 
 R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个分区。R3 之后无 P0。
 
@@ -1517,11 +1519,24 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
   - R9-B-02..06 逃生门/locality 分类在 profile/gateway/dispatcher 未完全统一（P3）；
   - R6-B-02 合法 URL 带 @ 被过度打码（防泄密的取舍）；
   - R2F-01 wontfix（既有契约锁定）。
-- 连续两轮零新增仍未达成：R6/R7/R8/R9 都还有新发现。
+- R10 复审 R9 修复：7 条（P2 3 / P3 4）已全修（`reaudit10/R10_CLOSURE_r896.md`）。
+- **R11 第二遍全面复审**（2026-12-22 晚，4 路独立复审：server 8057 行、ui 7458 行、src core 12 文件、
+  src eval-lab 20 文件，全量读源码 + 可执行探针）：22 条（P2 11 / P3 11）已全修
+  （`reaudit11/R11_CLOSURE_r896.md`）。主要：job_timeout_s=None stop 挂死、CallBudget 预留按 FIFO
+  串单（并发超预算）、PPE 豁免被并发 sync_reports 写回残留事件、benchmark history 并发 append 丢行、
+  用途 checkbox 两套 DOM 丢更新、偏好在途 GET 覆盖输入、改判类经验教训语义写反、
+  嵌套 total-only 成本低估、alert digest 任一匹配即过、rule_status 被向上改。
+- 连续两轮零新增仍未达成：R6/R7/R8/R9/R10/R11 都还有新发现。
 
 ### 15.7.5 说明文档
 
-`reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8/R9 更新）。
+`reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8/R9/R10/R11 更新）。
+
+### 15.7.6 R10 / R11 全量验证
+
+- R10 修复后：`full_pytest_r10_after_fixes.txt` → **4397 passed / 2 skipped**。
+- R11 修复后：`full_pytest_r11_after_fixes.txt` → **4397 passed / 2 skipped**（R11-CORE-05 改为
+  未知长度到 max_frames 时 `completed=False`、`truncated` 仍 False，与既有 RT-05 契约一致）。
 
 ## 附录 A：r896 审计 430 条完整名录
 

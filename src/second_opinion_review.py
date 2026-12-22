@@ -46,7 +46,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from models import RiskFinding
-from post_arbitration_audit import downgrade_with_audit
+from post_arbitration_audit import downgrade_with_audit, record_post_arbitration
 
 SECOND_OPINION_MODE = "shadow_only"
 
@@ -469,7 +469,11 @@ def _apply_weaker_finding_with_audit(
     if review_verdict is not None:
         finding.review_verdict = review_verdict
     if str(getattr(finding, "rule_status", "") or ""):
-        finding.rule_status = target_status if target_status in (CONFIRMED, WARNING) else UNCERTAIN
+        # R11-EVAL-07：只弱化 → rule_status 只能取更弱的（不能 uncertain→confirmed / rejected→uncertain）
+        _cand_rule = target_status if target_status in (CONFIRMED, WARNING) else UNCERTAIN
+        _cur_rule = str(getattr(finding, "rule_status") or "")
+        if _STATUS_RANK.get(_cand_rule, 1) < _STATUS_RANK.get(_cur_rule, 1):
+            finding.rule_status = _cand_rule
     if confidence_cap is not None:
         try:
             finding.confidence = min(float(getattr(finding, "confidence", 0.0) or 0.0), confidence_cap)
@@ -486,13 +490,13 @@ def _apply_weaker_finding_with_audit(
     }
     audit["selected_source"] = source
     audit["reason"] = reason
-    audit["post_arbitration"] = {
+    record_post_arbitration(audit, {  # R11-EVAL-08：旧条目进 post_arbitration_history
         "source": source,
         "action": action,
         "before": before,
         "after": _snapshot(finding),
         "needs_human_review": True,
-    }
+    })
     finding.arbitration = audit
     return finding
 
@@ -878,7 +882,7 @@ def _finish_fallback(
         "selected_source": audit.get("selected_source"),
         "reason": audit.get("reason"),
     }
-    audit["post_arbitration"] = {
+    record_post_arbitration(audit, {  # R11-EVAL-08
         "source": SOURCE_FALLBACK,
         "action": "fallback",
         "before": copy.deepcopy(ctx["before"]),
@@ -887,7 +891,7 @@ def _finish_fallback(
         "needs_human_review": bool(getattr(finding, "needs_human_review", False)),
         "independent": bool(ctx["independent"]),
         "fallback_reasons": list(fallback_reasons),
-    }
+    })
     audit["second_opinion_fallback"] = {
         "source": SOURCE_FALLBACK,
         "fallback_reasons": list(fallback_reasons),
@@ -991,7 +995,7 @@ def _finish_blocked(
     if candidate is not None:
         blocked_audit["candidate"] = copy.deepcopy(candidate)
     audit["upgrade_blocked"] = blocked_audit
-    audit["post_arbitration"] = {
+    record_post_arbitration(audit, {  # R11-EVAL-08
         "source": source,
         "action": "upgrade_blocked",
         "before": copy.deepcopy(ctx["before"]),
@@ -1003,7 +1007,7 @@ def _finish_blocked(
         "origin": origin,
         "blocked_reasons": list(blocked_reasons),
         "facts_reentry": bool(facts_reentered),
-    }
+    })
     finding.arbitration = audit
     record.update(
         {

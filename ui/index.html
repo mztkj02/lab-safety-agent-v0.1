@@ -5407,24 +5407,32 @@ async function clearProfileKey(id) {
     r892SetMsg('profilesMsg', `<div class="r892-warnbox">${w.map(esc).join('；')}</div>`);
   } catch (err) { r892SetMsg('profilesMsg', `<div class="banner err">清除 Key 失败：${esc(err.message)}</div>`); }
 }
-async function toggleProfileTask(id, task, checked) {
-  const p = r892ProfileById(id); if (!p) return;
+const r892ProfileTaskChain = {};
+function toggleProfileTask(id, task, checked) {
+  const p = r892ProfileById(id); if (!p) return Promise.resolve();
   const tasks = { recognition: !!(p.tasks || {}).recognition, risk: !!(p.tasks || {}).risk, orchestrator: !!(p.tasks || {}).orchestrator };
   // R2-UI3-03：连续勾选时 p.tasks 还是旧的；以当前 DOM 勾选状态为准，避免后一 PATCH 覆盖前一修改。
   document.querySelectorAll('input[data-prof-task]').forEach(cb => {
     if (cb.dataset.profId === id) tasks[cb.dataset.profTask] = !!cb.checked;
   });
   tasks[task] = !!checked;
-  try {
-    const res = await r892Json('/api/profiles/' + encodeURIComponent(id) + '/tasks', 'PATCH', tasks);
-    await loadProfiles();
-    if (res.profile && res.profile.enabled === false) {
-      r892SetMsg('profilesMsg', '<div class="r892-warnbox">该模型已停用：至少勾选一项用途（识别 / 风险 / 统筹调度AI）。</div>');
-    } else { r892SetMsg('profilesMsg', `<div class="r892-infobox">用途已更新：${esc((res.profile && res.profile.selected_tasks || []).map(t => R892_TASK_LABELS[t] || t).join('、') || '—')}</div>`); }
-  } catch (err) {
-    r892SetMsg('profilesMsg', `<div class="banner err">更新用途失败：${esc(err.message)}</div>`);
-    await loadProfiles();
-  }
+  // R11-GUI-01：同一档案的 PATCH 串行执行（前一次 loadProfiles 完成后再发下一次，乱序响应不会回旧）
+  const run = async () => {
+    try {
+      const res = await r892Json('/api/profiles/' + encodeURIComponent(id) + '/tasks', 'PATCH', tasks);
+      await loadProfiles();
+      if (res.profile && res.profile.enabled === false) {
+        r892SetMsg('profilesMsg', '<div class="r892-warnbox">该模型已停用：至少勾选一项用途（识别 / 风险 / 统筹调度AI）。</div>');
+      } else { r892SetMsg('profilesMsg', `<div class="r892-infobox">用途已更新：${esc((res.profile && res.profile.selected_tasks || []).map(t => R892_TASK_LABELS[t] || t).join('、') || '—')}</div>`); }
+    } catch (err) {
+      r892SetMsg('profilesMsg', `<div class="banner err">更新用途失败：${esc(err.message)}</div>`);
+      await loadProfiles();
+    }
+  };
+  const prev = r892ProfileTaskChain[id] || Promise.resolve();
+  const next = prev.then(run, run);
+  r892ProfileTaskChain[id] = next;
+  return next;
 }
 function onProfilesClick(e) {
   const btn = e.target.closest('[data-prof-action]'); if (!btn) return;
@@ -5438,16 +5446,25 @@ function onProfilesClick(e) {
 }
 function onProfilesChange(e) {
   const cb = e.target.closest('input[data-prof-task]'); if (!cb) return;
+  // R11-GUI-01：同一用途在顶部列与「全部模型档案」各有一份 checkbox；立刻同步所有副本，
+  // 否则下一次 change 从 DOM 读 tasks 时会把上一次取消覆盖回去。
+  document.querySelectorAll('input[data-prof-task]').forEach(x => {
+    if (x.dataset.profId === cb.dataset.profId && x.dataset.profTask === cb.dataset.profTask) x.checked = cb.checked;
+  });
   toggleProfileTask(cb.dataset.profId, cb.dataset.profTask, cb.checked);
 }
 
 /* ---------------- 偏好 / 准确率估算 / 花费 ---------------- */
+let prefsLoadSeq = 0;
 async function loadPreferences() {
   if (!state.live) return;
   // R2-UI3-02：未保存的偏好修改不能被切 tab / 清理后的服务端回填静默覆盖。
   if (state.prefsDirty) return;
+  const seq = ++prefsLoadSeq;
   try {
     const data = await api('/api/preferences');
+    // R11-GUI-02：在途 GET 回来时用户可能已经改了偏好 → 不能再无条件 fillPreferences
+    if (seq !== prefsLoadSeq || state.prefsDirty) return;
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
     loadRetentionStatus();
@@ -5491,6 +5508,7 @@ async function savePreferences() {
   $('prefMsg').textContent = '保存中…';
   try {
     const data = await r892Json('/api/preferences', 'POST', { patch: r892ReadPrefs() });
+    prefsLoadSeq++;  // R11-GUI-02：使在途的更早 GET 失效
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
     r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
@@ -5507,6 +5525,7 @@ async function resetPreferences() {
   if (!confirm('恢复为出厂默认偏好（accuracy_optin 与 feedback_tuning_optin 也会关闭，并清掉本机估算结果）？')) return;
   try {
     const data = await r892Json('/api/preferences/reset', 'POST', {});
+    prefsLoadSeq++;  // R11-GUI-02
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
     r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
@@ -6518,7 +6537,7 @@ function renderThinking(data) {
   if (traceConflicts.length) {
     h += `<div class="banner warn" role="status"><b>时间线的 Agent 冲突 / 降级（${traceConflicts.length} 条）：</b><ul style="margin:6px 0 0;padding-left:18px;">${traceConflicts.map(x => `<li><b>${esc(x.agent)}</b>：${esc(x.text)}</li>`).join('')}</ul></div>`;
   }
-  if (data.analysis_failed) h += '<div class="r892-warnbox">analysis_failed=true：本次不能当作「未发现风险」，已生成「分析失败」事件进人工复核队列。</div>';
+  if (data.analysis_failed) h += `<div class="r892-warnbox">analysis_failed=true：本次不能当作「未发现风险」，${(data.mainpath && data.mainpath.human_review_enabled === false) ? '已生成「分析失败」事件（人工复核已在偏好设置中关闭：仅记录，不入队）。' : '已生成「分析失败」事件进人工复核队列。'}</div>`;
   h += '<p class="hint">说明：以上为系统记录的判定依据与证据，不是模型的原始思维链；自动候选（auto_candidate）也不是已确认结论，高风险一律人工复核。</p></section>';
   box.innerHTML = h;
   box.hidden = false;
@@ -6848,6 +6867,7 @@ function renderReport(data) {
       + conflictNote + errorsHtml + routeNote + persistWarning;
   }
 
+  r11ReviewOff = !!(data.mainpath && data.mainpath.human_review_enabled === false);  // R11-GUI-03
   const findings = data.findings || [];
   const conflicts = data.conflicts || [];
   let html = findings.length ? findings.map(renderRisk).join('')
@@ -6971,6 +6991,7 @@ function renderTracking(tracking) {
   </div>`;
 }
 
+let r11ReviewOff = false;
 function renderRisk(f, i) {
   const sev = f.severity || 'uncertain';
   const st = f.status || 'candidate';
@@ -6989,7 +7010,7 @@ function renderRisk(f, i) {
       <span class="badge ${stCls}">${esc(STATUS_LABELS[st] || st)}</span>
       ${isAnalysisFailed ? '<span class="badge high">分析失败事件</span>' : ''}
       ${f.needs_human_review ? '<span class="badge high">优先复核</span>' : ''}</h3>
-    ${isAnalysisFailed ? '<p class="ux-what"><b>这是什么：</b>模型调用失败 / 超时 / 限流或内部错误，本次没有形成视觉结论。<b>它不是“未发现风险”。</b>该事件已进入人工复核队列。</p>' : ''}
+    ${isAnalysisFailed ? `<p class="ux-what"><b>这是什么：</b>模型调用失败 / 超时 / 限流或内部错误，本次没有形成视觉结论。<b>它不是“未发现风险”。</b>${r11ReviewOff ? '该事件仅记录，不入队（人工复核已在偏好设置中关闭）。' : '该事件已进入人工复核队列。'}</p>` : ''}
     ${ux ? `<p class="ux-what"><b>是什么：</b>${esc(ux.one_liner)}</p>` : ''}
     ${uxFixes.length ? `<div class="ux-fixes"><b>整改建议 · ${esc(ux.review_level || '先整改再复核')}</b><ol>${uxFixes.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
     <dl>

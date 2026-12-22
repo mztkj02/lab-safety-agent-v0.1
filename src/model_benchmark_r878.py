@@ -190,7 +190,7 @@ def extract_json(text: str) -> Optional[dict]:
 def detect_coordinate_scale(coords: Sequence[float], width: int, height: int) -> str:
     """判定一批坐标属于哪种尺度。
 
-    返回 'pixel' | 'norm_0_1000' | 'norm_0_1' | 'out_of_range' | 'empty'
+    返回 'pixel' | 'norm_0_1000' | 'norm_0_1' | 'out_of_range' | 'empty' | 'ambiguous'
     """
     vals = [float(v) for v in coords if v is not None]
     if not vals:
@@ -213,6 +213,10 @@ def detect_coordinate_scale(coords: Sequence[float], width: int, height: int) ->
     # [950,100,990,200] 最大 x=990 但 y=200）。必须两个轴的框都铺到 900+ 才当作
     # 归一化满版框；否则保持 pixel（prompt 协议要的是像素坐标）。
     if 900.0 <= mx <= 1000.0 and longest > 1000 and xmax >= 900.0 and ymax >= 900.0:
+        # R11-EVAL-10：右下角像素框（四边都 ≥900）与 0–1000 归一化无法区分 → 不猜（ambiguous，
+        # 按 pixel 原样保留坐标，绝不放大成整图）。其余情况仍按 0–1000 归一化处理。
+        if min(vals) >= 900.0:
+            return "ambiguous"
         return "norm_0_1000"
     return "pixel"
 
@@ -999,7 +1003,7 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         "note": "GT 是 AI 预标（r786），非人工确认；诊断用，不是验收",
     })
 
-    tk_in = tk_out = 0
+    tk_in = tk_out = tk_total_only = 0
     n_with_usage = 0
     # r896 MB-04：错误响应也可能已经计费并带回 usage；token/钱统计按收到 usage
     # 的全部结果累加，ok 列表只用于成功率 / 成功率相关统计。
@@ -1008,15 +1012,20 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
         if not isinstance(u, dict) or not u:
             continue
         n_with_usage += 1
-        tk_in += int(u.get("prompt_tokens") or u.get("input_tokens") or 0)
-        tk_out += int(u.get("completion_tokens") or u.get("output_tokens") or 0)
+        _p = int(u.get("prompt_tokens") or u.get("input_tokens") or 0)
+        _c = int(u.get("completion_tokens") or u.get("output_tokens") or 0)
+        tk_in += _p
+        tk_out += _c
+        if _p + _c == 0:
+            tk_total_only += int(u.get("total_tokens") or 0)  # R11-EVAL-04
+    tk_total = tk_in + tk_out + tk_total_only
     tokens = {
         "prompt_tokens": tk_in, "completion_tokens": tk_out,
-        "total_tokens": tk_in + tk_out,
+        "total_tokens": tk_total, "total_only_tokens": tk_total_only,
         "n_with_usage": n_with_usage,
         "n_images": total,
-        "per_image_tokens": (round((tk_in + tk_out) / n_with_usage, 1)
-                             if n_with_usage else (round((tk_in + tk_out) / total, 1) if total else None)),
+        "per_image_tokens": (round(tk_total / n_with_usage, 1)
+                             if n_with_usage else (round(tk_total / total, 1) if total else None)),
         "note": "token 按所有带回 usage 的结果累计（含 error 响应）；provider 没回 usage 时为 0，实际以账单为准",
     }
 

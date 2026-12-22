@@ -29,6 +29,7 @@ import json
 import os
 import tempfile
 import threading
+import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
@@ -725,7 +726,10 @@ class AlertDebouncer:
             alert_id = cam.get("active_alert_id") if alert_active else None
             alert_digest = ""
             if triggered:
-                alert_id = "ALERT-" + hashlib.sha1(f"{camera}|{report}|{now_iso}".encode("utf-8")).hexdigest()[:12]
+                # R11-EVAL-09：秒级时间 + 默认 report="" 同秒两次触发会撞 ID → 加随机 uuid 保证唯一
+                alert_id = "ALERT-" + hashlib.sha1(
+                    f"{camera}|{report}|{now_iso}|{uuid.uuid4().hex}".encode("utf-8")
+                ).hexdigest()[:12]
                 record = {
                     "schema": ALERT_SCHEMA,
                     "alert_id": alert_id,

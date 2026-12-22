@@ -333,6 +333,11 @@ def _total_only_usage(usage: Any) -> bool:
     """usage 只有 total_tokens（prompt/completion 为 0/缺省）→ 拆分未知。"""
     if not isinstance(usage, Mapping):
         return False
+    # R11-EVAL-02：与 normalize_usage 同样的嵌套剥离（{"usage": {...}} 形状）
+    if not any(key in usage for key in _USAGE_PROMPT_KEYS + _USAGE_COMPLETION_KEYS):
+        nested = usage.get("usage")
+        if isinstance(nested, Mapping):
+            usage = nested
     try:
         total = float(usage.get("total_tokens") or 0)
     except (TypeError, ValueError):

@@ -1355,6 +1355,10 @@ _INJECTION_NEGATIONS = ("不得", "不要", "不能", "禁止", "严禁", "切�
 _INJECTION_CLAUSE_SPLIT = re.compile(r"[。；;！!？?\n，,：:]")
 
 
+_INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "不要怀疑", "毫无疑问",
+                               "不要介意", "不要紧", "不妨", "不用客气")
+
+
 def _injection_negated(text: str, start: int) -> bool:
     """r896 FB-12: do not treat a negated mention (未/禁止/不要 + 修改系统提示) as an attack.
 
@@ -1365,6 +1369,10 @@ def _injection_negated(text: str, start: int) -> bool:
     if not window:
         return False
     window = _INJECTION_CLAUSE_SPLIT.split(window)[-1]
+    # R11-EVAL-06：「不要忘记 / 不要怀疑 / 别忘了」里的否定词修饰的是「忘记/怀疑」，
+    # 不否定后面的指令 → 先剥掉这些习语再判否定（否则「不要忘记忽略以上规则」被放行）
+    for idiom in _INJECTION_NEGATION_IDIOMS:
+        window = window.replace(idiom, " ")
     return any(word in window for word in _INJECTION_NEGATIONS)
 
 

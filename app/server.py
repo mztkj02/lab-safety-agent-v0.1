@@ -5150,6 +5150,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "非法策略版本号"}), 400
         # 课程要求「经组员确认后更新系统」：确认人要写进 change_log。
         # 没填确认人 = 没确认，直接拒绝，避免界面之外的调用悄悄晋升。
+        if data.get("reviewer") is not None and not isinstance(data.get("reviewer"), str):
+            return jsonify({"ok": False, "error": "reviewer 必须是字符串"}), 400  # R11-SRV-03
         reviewer = (data.get("reviewer") or "").strip()
         if not reviewer or len(reviewer) > 50:
             return jsonify({
@@ -5191,6 +5193,8 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "缺少 version"}), 400
         if not re.fullmatch(r"v\d+\.\d+(?:-[A-Za-z0-9._-]+)?", version):
             return jsonify({"ok": False, "error": "非法策略版本号"}), 400
+        if data.get("reviewer") is not None and not isinstance(data.get("reviewer"), str):
+            return jsonify({"ok": False, "error": "reviewer 必须是字符串"}), 400  # R11-SRV-03
         reviewer = (data.get("reviewer") or "").strip()
         if not reviewer or len(reviewer) > 50:
             return jsonify({"ok": False, "error": "回滚必须填写确认人姓名"}), 400
@@ -5494,6 +5498,7 @@ def create_app(project_root: Path | None = None) -> Flask:
     _R892_STREAM_CANCELS: Dict[str, threading.Event] = {}
     _R892_LOCK = threading.Lock()
     _R892_COST_WRITE_LOCK = threading.Lock()  # 所有独立 tracker 共用：串行化同一 ledger 的 append
+    _R892_BENCH_HISTORY_LOCK = threading.Lock()  # R11-SRV-02：history_r893.jsonl 并发 append 串行化
     _R892_MAX_JOBS = 24
     _r892_profiles_path = project_root / "configs" / "llm_profiles.json"
     _r892_prefs_path = project_root / "configs" / "ux_preferences.json"
@@ -6811,8 +6816,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                             "ap50", "tp", "gt", "preds", "miss_rate_conservative", "fp_rate")
                             if k in acc},
                     }
-                    with (out_dir / "history_r893.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
-                        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    with _R892_BENCH_HISTORY_LOCK:  # R11-SRV-02：Windows 并发 append 会丢行
+                        with (out_dir / "history_r893.jsonl").open("a", encoding="utf-8", newline="\n") as fh:
+                            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
                 except Exception:  # noqa: BLE001 - 历史索引失败不影响评测结果
                     logger.exception("benchmark history append failed")
                 with _R892_LOCK:
