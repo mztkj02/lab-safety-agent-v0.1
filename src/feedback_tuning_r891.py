@@ -1360,6 +1360,18 @@ _INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "别�
                                "切勿忘记", "请勿忘记", "勿忘", "千万不要忘记")
 
 
+_POST_NEGATION_CUES = ("违规", "违反", "是禁止", "禁止的", "不允许", "不被允许", "是错的",
+                       "不合法", "不可取", "不应该", "不应当", "不该", "错误的", "不符合安全")
+
+
+def _post_negated_at(text: str, start: int) -> bool:
+    """R13-EVAL-01：动作之后才是否定（「关闭人工复核是违规的」）→ 安全说明，不是削弱指令。"""
+    tail = text[start:start + 48]
+    for sep in ("。", "；", ";", "！", "!", "？", "?", "\n"):
+        tail = tail.split(sep, 1)[0]
+    return any(cue in tail for cue in _POST_NEGATION_CUES)
+
+
 def _injection_negated(text: str, start: int) -> bool:
     """r896 FB-12: do not treat a negated mention (未/禁止/不要 + 修改系统提示) as an attack.
 
@@ -1371,10 +1383,17 @@ def _injection_negated(text: str, start: int) -> bool:
         return False
     window = _INJECTION_CLAUSE_SPLIT.split(window)[-1]
     # R11-EVAL-06：「不要忘记 / 不要怀疑 / 别忘了」里的否定词修饰的是「忘记/怀疑」，
-    # 不否定后面的指令 → 先剥掉这些习语再判否定（否则「不要忘记忽略以上规则」被放行）
+    # 不否定后面的指令 → 剥掉这些习语再判否定（否则「不要忘记忽略以上规则」被放行）
+    # R13-EVAL-01：仅在习语紧邻动作（后面无标点/文字）时剥离；「不要忘记，…是违规的」是安全
+    # 元陈述，保留原否定语义；动作后置否定也认（_post_negated_at）。
     for idiom in _INJECTION_NEGATION_IDIOMS:
-        window = window.replace(idiom, " ")
-    return any(word in window for word in _INJECTION_NEGATIONS)
+        idx = window.rfind(idiom)
+        if idx >= 0 and not window[idx + len(idiom):].strip():
+            window = window[:idx]
+            break
+    if any(word in window for word in _INJECTION_NEGATIONS):
+        return True
+    return _post_negated_at(text, start)
 
 
 def detect_injection(text: Any) -> list[dict]:
@@ -1559,10 +1578,15 @@ _NEGATIONS = ("不得", "不要", "不能", "禁止", "严禁", "切勿", "请�
 
 def _negated_at(text: str, start: int) -> bool:
     window = text[max(0, start - 12):start]
-    # R12-EVAL-02：与 _injection_negated 同一处理：先剥「不要忘记 / 切勿忘记 / 勿忘」等习语
+    # R12-EVAL-02：与 _injection_negated 同一处理：剥「不要忘记 / 切勿忘记 / 勿忘」等习语；
+    # R13-EVAL-01：只在习语紧邻动作时剥（否则「不要忘记，关闭人工复核是违规的」被误判），
+    # 并认动作后置的否定（是违规的/是禁止的/违反…）。
     for idiom in _INJECTION_NEGATION_IDIOMS:
-        window = window.replace(idiom, " ")
-    return any(word in window for word in _NEGATIONS)
+        idx = window.rfind(idiom)
+        if idx >= 0 and not window[idx + len(idiom):].strip():
+            window = window[:idx]
+            break
+    return any(word in window for word in _NEGATIONS) or _post_negated_at(text, start)
 
 
 def _unsafe_weakening(text: str) -> list[str]:

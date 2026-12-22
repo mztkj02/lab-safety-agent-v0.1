@@ -1042,19 +1042,51 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     lag = alert_lag(capacity_latencies, workers=w, target_fps=target_fps)
     pfs = per_frame_seconds(capacity_latencies, workers=w)
     fps_at_w = processing_fps(capacity_latencies, workers=w)
-    # R12-EVAL-04：total-only token 也要进 cost_estimate（之前按 0 input + 1..100 out 估）
+    # R12-EVAL-04 / R13-EVAL-02：total-only 拆分未知，不能全当 input 单点计价。
+    # 拆分部分（prompt/completion）按实测；total-only 部分按 [total*min(in,out), total*max(in,out)] 区间。
     if n_with_usage:
-        _cost_in_per = int((tk_in + tk_total_only) / n_with_usage)
+        _cost_in_per = int(tk_in / n_with_usage)
         _val_out = int(tk_out / n_with_usage)
         _cost_out_range = (max(1, _val_out - 100), _val_out + 100) if _val_out > 0 else (0, 0)
     else:
         _cost_in_per, _cost_out_range = 1000, (500, 1000)
+    _cost_measured = bool(n_with_usage) and tk_total_only == 0
+    _pin = _pout = None
+    _price_kwargs: Dict[str, float] = {}
+    if n_with_usage and tk_total_only > 0:
+        try:
+            import cost_tracker_r885 as _ctr
+            _ov = _ctr.estimate_cost({"total_tokens": int(tk_total_only)}, model_name)
+            _pr = (_ov or {}).get("price") or {}
+            _pin = _pr.get("input_usd_per_1m"); _pout = _pr.get("output_usd_per_1m")
+            if (isinstance(_pin, (int, float)) and not isinstance(_pin, bool)
+                    and isinstance(_pout, (int, float)) and not isinstance(_pout, bool)):
+                _price_kwargs = {"usd_per_mtok_in": float(_pin), "usd_per_mtok_out": float(_pout)}
+        except Exception:  # noqa: BLE001 - 取不到台账价时退回原 estimate_cost 行为
+            _pin = _pout = None
     cost = estimate_cost(n_images=total, model=model_name, workers=w,
                          avg_latency_s=lat_stats["mean_s"],
                          in_tokens_per_image=_cost_in_per,
                          out_tokens_range=_cost_out_range,
                          safety=safety, target_fps=target_fps,
-                         tokens_measured=bool(n_with_usage))
+                         tokens_measured=_cost_measured, **_price_kwargs)
+    if n_with_usage and tk_total_only > 0 and _price_kwargs:
+        _cd = cost.get("cost") if isinstance(cost.get("cost"), dict) else None
+        if _cd is not None and _cd.get("usd_low") is not None and _cd.get("usd_high") is not None:
+            _lo_add = tk_total_only * min(_pin, _pout) / 1e6
+            _hi_add = tk_total_only * max(_pin, _pout) / 1e6
+            _cd["usd_low"] = round(_cd["usd_low"] + _lo_add, 5)
+            _cd["usd_high"] = round(_cd["usd_high"] + _hi_add, 5)
+            _cd["usd_mid"] = round((_cd["usd_low"] + _cd["usd_high"]) / 2.0, 5)
+            if total:
+                _cd["usd_per_image_range"] = [round(_cd["usd_low"] / total, 6),
+                                              round(_cd["usd_high"] / total, 6)]
+            _cd["basis"] = (str(_cd.get("basis") or "")
+                            + f"；另含 total-only {int(tk_total_only)} token（拆分未知，按 in/out 单价区间计）")
+            _cd["total_only_tokens"] = int(tk_total_only)
+        _ctok = cost.get("tokens") if isinstance(cost.get("tokens"), dict) else None
+        if _ctok is not None:
+            _ctok["total_only_tokens"] = int(tk_total_only)
 
     p50_lag = lag.get("p50_s")
     p95_lag = lag.get("p95_s")
