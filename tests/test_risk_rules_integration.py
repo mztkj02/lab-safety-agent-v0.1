@@ -964,6 +964,7 @@ def test_ppe_zoom_structured_fact_confirms_lab_eye_protection(tmp_path, monkeypa
     monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
         "status": "ok", "people": 1, "any_without_goggles": True,
     })
+    monkeypatch.setattr(ppe_zoom, "enabled", lambda strategy=None: True)  # R2-SC-04: zoom must be explicitly enabled
     first = {
         "scene_description": "实验台前有人操作", "items": [], "relations": [],
         "ppe_precheck": {"people": []}, "reagent_checks": [], "tool_requests": [],
@@ -1012,6 +1013,7 @@ def test_zoom_people_without_structured_row_triggers_full_ppe_followup(tmp_path,
     monkeypatch.setattr(ppe_zoom, "scan_image", lambda *args, **kwargs: {
         "status": "ok", "people": 1, "any_without_goggles": False,
     })
+    monkeypatch.setattr(ppe_zoom, "enabled", lambda strategy=None: True)  # R2-SC-04: zoom must be explicitly enabled
     first = {
         "scene_description": "公共实验室，几名学生俯身在实验台前操作", "items": [],
         "relations": [], "ppe_precheck": {"people": []}, "reagent_checks": [],

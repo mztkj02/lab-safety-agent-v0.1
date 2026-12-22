@@ -240,9 +240,11 @@ class SafetyAnalysisPipeline:
 
         # 登记表命中：把「画面里出现了哪些登记过的试剂」找出来。
         # 文本来源包括物品识别结果，但仍只做保守匹配，不凭空补试剂名。
+        # R2-SC-06：不能把输入文件名（如“乙醇泄漏现场.jpg”）当画面证据；被驳回结论的
+        # evidence 也不能拿来命中登记试剂/相容性告警。
         scene_text = " ".join(
-            [input_path.name]
-            + [f"{f.evidence} {f.location}" for f in merged]
+            [f"{f.evidence} {f.location}" for f in merged
+             if str(getattr(f, "status", "") or "") != "rejected"]
             + [f"{x.get('name', '')} {x.get('label_text', '')} {x.get('evidence', '')}" for x in merged_lab_items]
         )
         inventory_hits = self.inventory.find(scene_text)
@@ -424,6 +426,7 @@ class SafetyAnalysisPipeline:
             lab_items=normalize_item_rows([x.to_dict() for x in (lab_items or [])]),
             inventory_items=getattr(self, "_inventory_items", []),
             template_prompt=getattr(self, "_applied_template_prompt", ""),
+            use_risk_rules=bool(self.flags.get("use_risk_rules", True)),
         )
         perception, trace = perception_agent.run(image_path, scenario)
         traces.append(trace)
@@ -517,21 +520,28 @@ class SafetyAnalysisPipeline:
         from ppe_zoom import enabled as ppe_zoom_enabled
         from ppe_zoom import has_goggles, scan_image
 
+        _zoom_ran_combined = bool(getattr(perception_agent, "last_ppe_zoom_ran", False))
+        zoom = getattr(perception_agent, "last_ppe_zoom_raw", {}) or {} if _zoom_ran_combined else {}
         if ppe_zoom_enabled(self.strategy):
-            import tempfile
+            if not _zoom_ran_combined:
+                import tempfile
 
-            crop_dir = Path(tempfile.gettempdir()) / "safety_ppe_zoom"
-            crop_dir.mkdir(parents=True, exist_ok=True)
-            zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
+                crop_dir = Path(tempfile.gettempdir()) / "safety_ppe_zoom"
+                crop_dir.mkdir(parents=True, exist_ok=True)
+                zoom = scan_image(self.llm, image_path, work_dir=crop_dir)
             if zoom.get("status") == "ok" and zoom.get("any_without_goggles"):
                 if self.flags["use_risk_rules"] and facts:
                     from post_arbitration_audit import ensure_post_arbitration_audit
 
-                    facts.setdefault("ppe_checks", []).append({
-                        "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
-                        "face_visible": True, "goggles": False, "gloves": None, "coat": None,
-                        "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
-                    })
+                    # R2-SC-04：combined 路径已经把这个 ppe_zoom 行并进 facts 时不重复 append；
+                    # 但仍走这里的 rule_reentry 审计路径（避免启用后扫描两次）。
+                    if not any(isinstance(r, dict) and r.get("source") == "ppe_zoom"
+                               for r in (facts.get("ppe_checks") or [])):
+                        facts.setdefault("ppe_checks", []).append({
+                            "person_id": "ppe_zoom", "location": "人物头部", "visible": True,
+                            "face_visible": True, "goggles": False, "gloves": None, "coat": None,
+                            "confidence": 0.85, "check_type": "ppe", "source": "ppe_zoom",
+                        })
                     zoom_findings = evaluate_risk(facts)
                     ppe_rows = [row for row in zoom_findings if row["risk_type"] == "ppe_missing"]
                     if ppe_rows:
@@ -875,9 +885,14 @@ class SafetyAnalysisPipeline:
                 )
             groups.extend(sub.values())
 
+        # R2-SC-05：best 不能只按 confidence —— rejected 0.9 会覆盖 confirmed 0.7，
+        # 已确认风险被跨帧静默吞掉。先按状态优先级，再按置信度。
+        _status_rank = {"confirmed": 4, "warning": 3, "uncertain": 2, "candidate": 1,
+                        "analyzed": 1, "rejected": 0, "simulated": 0}
         merged: List[RiskFinding] = []
         for items in groups:
-            best = max(items, key=lambda x: x[2].confidence)[2]
+            best = max(items, key=lambda x: (_status_rank.get(str(x[2].status or ""), 1),
+                                             float(x[2].confidence or 0.0)))[2]
             item = RiskFinding.from_dict(best.to_dict())
             for attr in ("rule_id", "evidence_chain", "rule_status", "rule_facts", "arbitration"):
                 if hasattr(best, attr):
@@ -921,6 +936,7 @@ class SafetyAnalysisPipeline:
                     prior_confidence = item.confidence
                     prior_status = item.status
                     prior_severity = item.severity
+                    prior_needs_human = bool(getattr(item, "needs_human_review", False))
                     item.confidence = round(item.confidence * TRANSIENT_PENALTY, 3)
                     item.uncertainty = _join(item.uncertainty, "该风险仅在单帧出现，可能是瞬时误检，已降低置信度")
                     if item.status == "confirmed":
@@ -940,7 +956,7 @@ class SafetyAnalysisPipeline:
                                 "status": prior_status,
                                 "severity": prior_severity,
                                 "confidence": prior_confidence,
-                                "needs_human_review": False,
+                                "needs_human_review": prior_needs_human,
                             }
                 elif unique_seen * 2 > unique_total:
                     # 严格多数（>1/2）才加持续置信度；恰好一半（如 2/4）走瞬态分支。

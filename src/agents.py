@@ -238,6 +238,7 @@ class PerceptionAgent:
         lab_items: Optional[List[Any]] = None,
         inventory_items: Optional[List[Dict[str, Any]]] = None,
         template_prompt: str = "",
+        use_risk_rules: bool = True,
     ):
         self.llm = llm
         self.strategy = strategy
@@ -267,6 +268,10 @@ class PerceptionAgent:
         #: R2-SC-01：PT-04 用户模板正文。默认 combined 路径的硬编码提示词必须真正带上它，
         #: 否则 UI 选了模板、报告留痕 prompt_template，实际模型 prompt 却完全没变。
         self.template_prompt = str(template_prompt or "")
+        #: R2-SC-03：use_risk_rules=false 消融时，combined 输出不能再把规则候选当 findings。
+        self.use_risk_rules = bool(use_risk_rules)
+        self.last_ppe_zoom_ran = False
+        self.last_ppe_zoom_raw: Dict[str, Any] = {}
 
     def _build_prompt(self, scenario: str) -> str:
         prompt = _format_prompt(
@@ -854,6 +859,8 @@ class PerceptionAgent:
 
         with tempfile.TemporaryDirectory(prefix="safety_ppe_zoom_") as crop_dir:
             zoom = scan_image(self.llm, image_path, work_dir=Path(crop_dir))
+        self.last_ppe_zoom_ran = True
+        self.last_ppe_zoom_raw = zoom if isinstance(zoom, dict) else {}
         people = int(zoom.get("people") or 0)
         if zoom.get("status") != "ok":
             return {}, f"PPE 头部裁剪复核不可用：{zoom.get('reason') or zoom.get('status')}", people
@@ -1146,7 +1153,8 @@ class PerceptionAgent:
                 except Exception as err:  # noqa: BLE001
                     conflicts.append(f"易燃近热专项预检失败，保留首次事实：{err}")
 
-            if lab_scene and self._needs_ppe_zoom(facts, rule_findings):
+            from ppe_zoom import enabled as _ppe_zoom_enabled
+            if lab_scene and _ppe_zoom_enabled(self.strategy) and self._needs_ppe_zoom(facts, rule_findings):
                 precheck_rounds += 1
                 try:
                     ppe_zoom, zoom_note, zoom_people = self._inspect_ppe_zoom(image_path)
@@ -1251,6 +1259,8 @@ class PerceptionAgent:
                 conflicts.append(failure)
                 rule_findings = []
 
+        if not self.use_risk_rules:
+            rule_findings = []
         self.last_facts = facts
         self.last_rule_findings = rule_findings
         self.last_ppe_checks = facts.get("ppe_checks") or []

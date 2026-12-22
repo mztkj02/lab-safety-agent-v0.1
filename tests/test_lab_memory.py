@@ -152,6 +152,16 @@ def test_pipeline_reports_inventory_hits_and_compatibility(tmp_path, monkeypatch
         strategy_path=root / "configs" / "strategy_current.json",
         force_mock=True,
     )
+    # R2-SC-06：文件名不再算画面证据；命中必须来自画面结论的 evidence。
+    from models import RiskFinding
+
+    def _fake_analyze(*_a, **_k):
+        return ([RiskFinding(
+            risk_type="reagent_management", severity="medium", confidence=0.7,
+            evidence="台面可见丙酮与高锰酸钾试剂瓶", location="实验台", status="confirmed",
+        )], [])
+
+    pipeline._analyze_frame = _fake_analyze
     report = pipeline.analyze(target, scenario="chemistry_lab", output_dir=tmp_path / "out")
 
     names = {item["name"] for item in report.inventory_hits}
