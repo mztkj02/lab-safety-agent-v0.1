@@ -26,6 +26,7 @@ import csv
 import hashlib
 import json
 import sqlite3
+import threading
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -34,6 +35,7 @@ import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = "1.0"
+_BUILD_LOCK = threading.RLock()
 DB_PATH = PROJECT_ROOT / "knowledge" / "lab_kb.sqlite"
 JSON_PATH = PROJECT_ROOT / "knowledge" / "lab_kb.json"
 
@@ -251,24 +253,26 @@ class KnowledgeBase:
 
     def ensure_built(self) -> None:
         """库不存在或比来源旧时自动重建，避免 Agent 读到空库。"""
-        # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
-        if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
-            build(self.root)
-            self.reload()
-            return
-        meta = self.data.get("meta") or {}
-        if meta.get("schema_version") != SCHEMA_VERSION:
-            build(self.root)
-            self.reload()
-            return
-        sources = meta.get("sources") or {}
-        for info in sources.values():
-            if not isinstance(info, dict) or not info.get("path"):
-                continue
-            if _sha256(self.root / str(info["path"])) != str(info.get("sha256") or ""):
+        # R4-EL-04：并发首次使用（sqlite 缺失）会同时 build → PermissionError/表已存在；串行化。
+        with _BUILD_LOCK:
+            # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
+            if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
                 build(self.root)
                 self.reload()
                 return
+            meta = self.data.get("meta") or {}
+            if meta.get("schema_version") != SCHEMA_VERSION:
+                build(self.root)
+                self.reload()
+                return
+            sources = meta.get("sources") or {}
+            for info in sources.values():
+                if not isinstance(info, dict) or not info.get("path"):
+                    continue
+                if _sha256(self.root / str(info["path"])) != str(info.get("sha256") or ""):
+                    build(self.root)
+                    self.reload()
+                    return
 
     # ------------------------------------------------------------ 查询
     def stats(self) -> Dict[str, Any]:

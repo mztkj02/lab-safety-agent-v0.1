@@ -537,7 +537,16 @@ class RiskForecaster:
                 fh.write(payload)
                 fh.flush()
                 _os.fsync(fh.fileno())
-            _os.replace(tmp, path)
+            # R4-EL-05：Windows 上读者正 open 目标文件时 os.replace 会 PermissionError，短暂重试。
+            for _attempt in range(6):
+                try:
+                    _os.replace(tmp, path)
+                    break
+                except PermissionError:
+                    if _attempt == 5:
+                        raise
+                    import time as _time
+                    _time.sleep(0.02 * (_attempt + 1))
         except BaseException:
             try:
                 _os.unlink(tmp)

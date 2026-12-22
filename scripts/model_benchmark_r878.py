@@ -168,11 +168,24 @@ def main(argv=None) -> int:
         rng = tm.get("avg_latency_s_range")
         if isinstance(rng, (list, tuple)) and len(rng) == 2 and rng[0] is not None:
             try:
+                extra = {}
+                tk = pre_est.get("tokens") if isinstance(pre_est.get("tokens"), dict) else {}
+                _basis = str((pre_est.get("cost") or {}).get("basis") or "")
+                _rng_tok = tk.get("out_per_image_range")
+                if ("按实测 token" in _basis and isinstance(tk.get("in_per_image"), int)
+                        and isinstance(_rng_tok, (list, tuple)) and len(_rng_tok) == 2):
+                    # R4-EL-02：CLI 确认门的全量预估也要用 pilot 实测 token（与库返回同口径）。
+                    extra = dict(
+                        in_tokens_per_image=int(tk["in_per_image"]),
+                        out_tokens_range=(int(_rng_tok[0]), int(_rng_tok[1])),
+                        tokens_measured=True,
+                    )
                 return estimate_cost(
                     n_images=n, model=model_name, workers=workers,
                     target_fps=a.target_fps, safety=a.safety,
                     avg_latency_s=float(rng[0]),
                     usd_per_mtok_in=a.price_in, usd_per_mtok_out=a.price_out,
+                    **extra,
                 )
             except (TypeError, ValueError):
                 pass

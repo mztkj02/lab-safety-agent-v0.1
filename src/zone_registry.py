@@ -35,7 +35,12 @@ def _negated_before(text: str, start: int) -> bool:
     window = text[max(0, start - _NEGATION_WINDOW):start]
     for separator in "，,。.;；!！?？\n":
         window = window.rsplit(separator, 1)[-1]
-    if _NEGATIVE_RE.search(window):
+    m = _NEGATIVE_RE.search(window)
+    if m:
+        if m.group(0).strip().lower() in {"no", "without"}:
+            # R4-EL-01：no/without 只在紧贴区域词之前才算否定（"no fume hood 1"），
+            # "no issue on bench 1" 不误杀。
+            return window[m.end():].strip() == ""
         return True
     return bool(_NEGATIVE_TAIL_RE.search(window))
 _UNKNOWN_RE = re.compile(
@@ -233,6 +238,7 @@ class ZoneRegistry:
             return UNKNOWN_ZONE_ID, 0.0
 
         matches: List[Tuple[int, int, str]] = []
+        negated_spans: List[Tuple[int, int]] = []
         numbered_text = _has_number(prepared)
         for zone in self._zones.values():
             for alias in zone.aliases:
@@ -247,8 +253,13 @@ class ZoneRegistry:
                 for match in pattern.finditer(prepared):
                     # W3-MISC-05：否定只在它紧邻这个区域提及之前时才算，不能全句扫一个「无/非」。
                     if _negated_before(prepared, match.start()):
+                        negated_spans.append((match.start(), match.end()))
                         continue
                     matches.append((match.start(), match.end(), zone.zone_id))
+        if negated_spans:
+            # R4-EL-01：「no fume hood 1」里被否定的长别名要连同重叠的短别名(hood 1)一起丢。
+            matches = [m for m in matches
+                       if not any(m[0] < e and s < m[1] for s, e in negated_spans)]
         span_ids: Dict[Tuple[int, int], Set[str]] = {}
         for start, end, zone_id in matches:
             span_ids.setdefault((start, end), set()).add(zone_id)

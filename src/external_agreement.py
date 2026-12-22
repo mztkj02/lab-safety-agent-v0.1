@@ -434,7 +434,9 @@ def render_report(payload: Dict[str, Any]) -> str:
         )
     else:
         lines.append("- 未提供可用的配对差 Δκ 置信区间，不能仅凭边际区间下结论。")
-    if overlap:
+    if not _finite_ci:
+        lines.append("边际区间的上下限不可计算（nan），不能判断是否重叠。")
+    elif overlap:
         lines.append(
             "两个边际区间**有重叠**；区间重叠本身不能证明差异为 0，"
             "是否变化以配对差 Δκ 的 95% CI 为准。"
@@ -536,6 +538,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             "non_normal": round(non_normal_rate(by_model, ids), 4),
         }
 
+    # R4-EL-03：n<5 的 bootstrap 或全 normal 的 fleiss 会得到 nan；不能 rc=0 写出裸 NaN JSON。
+    _bad_metrics = [
+        f"{mode}.{k}" for mode in MODES for k in ("kappa", "kappa_lo", "kappa_hi")
+        if not isinstance(summary[mode].get(k), (int, float))
+        or not math.isfinite(float(summary[mode][k]))
+    ]
+    if _bad_metrics:
+        print(f"n={len(ids)} 个 complete-case 下 κ/CI 不可计算（{', '.join(_bad_metrics)}），不生成一致性报告。",
+              flush=True)
+        return 1
+
     distributions: Dict[str, Dict[str, Dict[str, int]]] = {}
     for model in models:
         distributions[model] = {}
@@ -550,6 +563,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     d_kappa = summary["with_exp"]["kappa"] - summary["zero_shot"]["kappa"]
     delta_lo, delta_hi = paired_kappa_delta_ci(preds, ids)
+    if not (math.isfinite(float(delta_lo)) and math.isfinite(float(delta_hi))):
+        print(f"n={len(ids)} 个 complete-case 下配对差 Δκ 的 CI 不可计算，不生成一致性报告。", flush=True)
+        return 1
     comparison = {
         "delta_kappa": round(d_kappa, 4),
         "delta_kappa_ci": [delta_lo, delta_hi],
