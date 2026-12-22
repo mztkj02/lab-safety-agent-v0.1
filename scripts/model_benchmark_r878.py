@@ -170,9 +170,10 @@ def main(argv=None) -> int:
             try:
                 extra = {}
                 tk = pre_est.get("tokens") if isinstance(pre_est.get("tokens"), dict) else {}
-                _basis = str((pre_est.get("cost") or {}).get("basis") or "")
                 _rng_tok = tk.get("out_per_image_range")
-                if ("按实测 token" in _basis and isinstance(tk.get("in_per_image"), int)
+                _measured = bool(tk.get("tokens_measured")) or "按实测 token" in str(
+                    (pre_est.get("cost") or {}).get("basis") or "")
+                if (_measured and isinstance(tk.get("in_per_image"), int)
                         and isinstance(_rng_tok, (list, tuple)) and len(_rng_tok) == 2):
                     # R4-EL-02：CLI 确认门的全量预估也要用 pilot 实测 token（与库返回同口径）。
                     extra = dict(

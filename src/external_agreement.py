@@ -379,6 +379,16 @@ def build_interpretation(
 # --------------------------------------------------------------------- 报告
 
 
+
+def _fmt_num(value: Any, spec: str = ".4f") -> str:
+    """R5-A-05：退化报告里 null 的指标显示为 —，不能 TypeError。"""
+    try:
+        if value is None or not math.isfinite(float(value)):
+            return "—"
+        return format(float(value), spec)
+    except (TypeError, ValueError):
+        return "—"
+
 def render_report(payload: Dict[str, Any]) -> str:
     meta = payload["meta"]
     lines = [
@@ -408,9 +418,12 @@ def render_report(payload: Dict[str, Any]) -> str:
     ):
         zero = payload["zero_shot"][key]
         exp = payload["with_exp"][key]
+        if zero is None or exp is None:
+            lines.append(f"| {name} | — | — | — | {meaning} |")
+            continue
         delta = exp - zero
         lines.append(
-            f"| {name} | {zero:.4f} | {exp:.4f} | {delta:+.4f} | {meaning} |"
+            f"| {name} | {_fmt_num(zero)} | {_fmt_num(exp)} | {_fmt_num(delta, '+.4f')} | {meaning} |"
         )
     lines.append("")
 
@@ -418,17 +431,17 @@ def render_report(payload: Dict[str, Any]) -> str:
     ez = payload["with_exp"]
     lines.append("### κ 的 95% 边际置信区间（对图重采样）")
     lines.append("")
-    lines.append(f"- 零样本：κ = {kz['kappa']:.4f}，95% CI [{kz['kappa_lo']:+.4f}, {kz['kappa_hi']:+.4f}]")
-    lines.append(f"- 带经验：κ = {ez['kappa']:.4f}，95% CI [{ez['kappa_lo']:+.4f}, {ez['kappa_hi']:+.4f}]")
-    _finite_ci = all(math.isfinite(float(v)) for v in (
+    lines.append(f"- 零样本：κ = {_fmt_num(kz['kappa'])}，95% CI [{_fmt_num(kz['kappa_lo'], '+.4f')}, {_fmt_num(kz['kappa_hi'], '+.4f')}]")
+    lines.append(f"- 带经验：κ = {_fmt_num(ez['kappa'])}，95% CI [{_fmt_num(ez['kappa_lo'], '+.4f')}, {_fmt_num(ez['kappa_hi'], '+.4f')}]")
+    _finite_ci = all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in (
         kz.get("kappa_lo"), kz.get("kappa_hi"), ez.get("kappa_lo"), ez.get("kappa_hi")))
     overlap = _finite_ci and not (ez["kappa_lo"] > kz["kappa_hi"] or ez["kappa_hi"] < kz["kappa_lo"])
     comparison = payload.get("comparison") or {}
     delta_ci = comparison.get("delta_kappa_ci") or []
     lines.append("")
-    if len(delta_ci) == 2 and all(math.isfinite(float(v)) for v in delta_ci):
+    if len(delta_ci) == 2 and all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in delta_ci):
         lines.append(
-            f"- 配对差 Δκ = {comparison.get('delta_kappa', ez['kappa'] - kz['kappa']):+.4f}，"
+            f"- 配对差 Δκ = {_fmt_num(comparison.get('delta_kappa'), '+.4f')}，"
             f"95% CI [{float(delta_ci[0]):+.4f}, {float(delta_ci[1]):+.4f}]"
             "（同一批图、两条件共用重采样的配对 bootstrap）。"
         )
@@ -621,7 +634,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         render_report(payload), encoding="utf-8"
     )
     print(f"\n报告：{REPORT_DIR / f'external_{stamp}.md'}")
-    print(f"κ: 零样本 {summary['zero_shot']['kappa']:.4f} → 带经验 {summary['with_exp']['kappa']:.4f}")
+    print(f"κ: 零样本 {_fmt_num(summary['zero_shot']['kappa'])} → 带经验 {_fmt_num(summary['with_exp']['kappa'])}")
     return 0
 
 

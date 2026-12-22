@@ -581,6 +581,8 @@ def estimate_cost(n_images: int = N_TOTAL, model: Optional[str] = None,
         "in_total": in_total,
         "out_total_range": [n * out_lo, n * out_hi],
         "total_range": [in_total + n * out_lo, in_total + n * out_hi],
+        # R5-B-02：显式标记 token 是否为实测（价格未知时 basis 不含"按实测 token"，CLI 不能据此判断）
+        "tokens_measured": bool(tokens_measured),
         "note": "token 估算按 prompt+图 ≈1000 in、JSON 输出 ≈500–1000 out/张；实际以 provider 账单为准",
     }
     cost: Dict[str, Any] = {"price_known": bool(price.get("known") or p_in is not None),

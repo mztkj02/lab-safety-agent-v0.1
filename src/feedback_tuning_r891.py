@@ -677,7 +677,8 @@ def _read_ledger_records(
                     _urid = _text(_rec.get("undone_review_id"))
                     if _urid:
                         withdrawn_review_ids.add(_urid)
-                    for _wc in _rec.get("withdrawn_cases") or []:
+                    _wcs = _rec.get("withdrawn_cases")
+                    for _wc in (_wcs if isinstance(_wcs, (list, tuple)) else []):
                         if isinstance(_wc, Mapping):
                             if _text(_wc.get("feedback_id")):
                                 withdrawn_feedback_ids.add(_text(_wc.get("feedback_id")))
@@ -2462,11 +2463,18 @@ def run_tuning(
         warnings.append("未接入统筹调度AI：仅产出本地统计、示例与方向性阈值建议。")
     _qs = _quarantined_samples or (ai.get("quarantined_samples") if isinstance(ai, Mapping) else None)
     if _qs:
-        warnings.append(
-            "已隔离疑似指令注入的反馈样本："
-            + "、".join(str(s) for s in (_qs or [])[:3])
-            + "；其余样本仍可生成草案。"
-        )
+        if feedback:
+            warnings.append(
+                "已隔离疑似指令注入的反馈样本："
+                + "、".join(str(s) for s in (_qs or [])[:3])
+                + "；其余样本仍可生成草案。"
+            )
+        else:
+            warnings.append(
+                "已隔离疑似指令注入的反馈样本："
+                + "、".join(str(s) for s in (_qs or [])[:3])
+                + "；全部样本均已隔离，未调用模型，不产出提案。"
+            )
 
     result: dict[str, Any] = {
         "schema": SCHEMA,

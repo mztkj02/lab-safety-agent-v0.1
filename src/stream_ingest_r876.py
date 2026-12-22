@@ -323,6 +323,19 @@ def mask_url(url: str) -> str:
     return redact_url(url)
 
 
+def _looks_like_malformed_userinfo(parts: Any) -> bool:
+    """R5-B-01：netloc 无 @（不是正常 userinfo）但 path/query/fragment 出现 user:secret@host 形态。"""
+    path = getattr(parts, "path", "") or ""
+    if "@" in path:
+        return True
+    for chunk in (getattr(parts, "query", "") or "", getattr(parts, "fragment", "") or ""):
+        if "@" in chunk:
+            pre = chunk.split("@", 1)[0]
+            if "=" not in pre and "&" not in pre:
+                return True
+    return False
+
+
 def _sanitize_error(text: Any) -> str:
     """把任意报错/日志文本里出现的 URL 凭据打码（user:pass@、token/pass/api_key 等）。"""
     if text is None:
@@ -339,7 +352,17 @@ def _sanitize_error(text: Any) -> str:
     last = 0
     for m in _URL_TOKEN_RE.finditer(text):
         out.append(_redact_fragments(text[last:m.start()], scheme_userinfo=True))
-        out.append(redact_url(m.group(0)))
+        token = m.group(0)
+        cleaned_token = redact_url(token)
+        # R5-B-01：urlsplit 成功、端口数字，但 path/query 里藏着 user:secret@host 的畸形串
+        # （如 rtsp://admin:1234/secret@host/live）也要走 scheme 兜底，否则密码明文回显。
+        try:
+            _parts = urlsplit(token)
+        except ValueError:
+            _parts = None
+        if _parts is not None and "@" not in (_parts.netloc or "") and _looks_like_malformed_userinfo(_parts):
+            cleaned_token = _redact_fragments(token, scheme_userinfo=True)
+        out.append(cleaned_token)
         last = m.end()
     out.append(_redact_fragments(text[last:], scheme_userinfo=True))
     return "".join(out)

@@ -35,12 +35,13 @@ def _negated_before(text: str, start: int) -> bool:
     window = text[max(0, start - _NEGATION_WINDOW):start]
     for separator in "，,。.;；!！?？\n":
         window = window.rsplit(separator, 1)[-1]
-    m = _NEGATIVE_RE.search(window)
-    if m:
+    for m in _NEGATIVE_RE.finditer(window):
         if m.group(0).strip().lower() in {"no", "without"}:
-            # R4-EL-01：no/without 只在紧贴区域词之前才算否定（"no fume hood 1"），
-            # "no issue on bench 1" 不误杀。
-            return window[m.end():].strip() == ""
+            # R4-EL-01 + R5-A-02：no/without 只在紧贴区域词之前才算否定；
+            # 要遍历所有否定词（"no risk without bench 1" 的 without 是紧邻的）。
+            if window[m.end():].strip() == "":
+                return True
+            continue
         return True
     return bool(_NEGATIVE_TAIL_RE.search(window))
 _UNKNOWN_RE = re.compile(

@@ -25,9 +25,12 @@
 import csv
 import hashlib
 import json
+import os
 import sqlite3
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -36,6 +39,55 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = "1.0"
 _BUILD_LOCK = threading.RLock()
+_KB_LOCK_TIMEOUT_S = 30.0
+
+
+def _kb_lock_path(root: Path) -> Path:
+    digest = hashlib.sha256(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:24]
+    return Path(tempfile.gettempdir()) / ("labscope-kb-%s.lock" % digest)
+
+
+@contextmanager
+def _kb_process_lock(root: Path):
+    """R5-A-01：跨进程串行化首次构建（threading.RLock 只管同进程线程）。"""
+    fd = os.open(str(_kb_lock_path(root)), os.O_CREAT | os.O_RDWR, 0o600)
+    locked = False
+    try:
+        if os.name == "nt":
+            import msvcrt
+            if os.fstat(fd).st_size == 0:
+                os.write(fd, b"\0")
+            deadline = time.monotonic() + _KB_LOCK_TIMEOUT_S
+            while True:
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("knowledge base is being rebuilt by another process")
+                    time.sleep(0.02)
+        else:
+            import fcntl
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            locked = True
+        yield
+    finally:
+        if locked:
+            try:
+                os.lseek(fd, 0, os.SEEK_SET)
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+        os.close(fd)
+
+
 DB_PATH = PROJECT_ROOT / "knowledge" / "lab_kb.sqlite"
 JSON_PATH = PROJECT_ROOT / "knowledge" / "lab_kb.json"
 
@@ -254,7 +306,7 @@ class KnowledgeBase:
     def ensure_built(self) -> None:
         """库不存在或比来源旧时自动重建，避免 Agent 读到空库。"""
         # R4-EL-04：并发首次使用（sqlite 缺失）会同时 build → PermissionError/表已存在；串行化。
-        with _BUILD_LOCK:
+        with _BUILD_LOCK, _kb_process_lock(self.root):
             # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
             if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
                 build(self.root)
