@@ -25,7 +25,8 @@ PROMPT = (
     '"goggles_position": "on_eyes|on_forehead|around_neck|in_hand|absent|unknown", "reason": "依据"}'
 )
 
-DEFAULT_WEIGHTS = Path(r"D:\XHHinfo\relate-sandbox\weights\yolo26m.pt")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_WEIGHTS = PROJECT_ROOT / "models" / "ppe_zoom_yolo26m.pt"  # r901：COCO yolo26m 内置（原为仓库外绝对路径）
 
 
 def enabled(strategy: Optional[dict] = None) -> bool:
