@@ -420,7 +420,9 @@ def render_report(payload: Dict[str, Any]) -> str:
     lines.append("")
     lines.append(f"- 零样本：κ = {kz['kappa']:.4f}，95% CI [{kz['kappa_lo']:+.4f}, {kz['kappa_hi']:+.4f}]")
     lines.append(f"- 带经验：κ = {ez['kappa']:.4f}，95% CI [{ez['kappa_lo']:+.4f}, {ez['kappa_hi']:+.4f}]")
-    overlap = not (ez["kappa_lo"] > kz["kappa_hi"] or ez["kappa_hi"] < kz["kappa_lo"])
+    _finite_ci = all(math.isfinite(float(v)) for v in (
+        kz.get("kappa_lo"), kz.get("kappa_hi"), ez.get("kappa_lo"), ez.get("kappa_hi")))
+    overlap = _finite_ci and not (ez["kappa_lo"] > kz["kappa_hi"] or ez["kappa_hi"] < kz["kappa_lo"])
     comparison = payload.get("comparison") or {}
     delta_ci = comparison.get("delta_kappa_ci") or []
     lines.append("")
@@ -512,6 +514,12 @@ def main(argv: Optional[List[str]] = None) -> int:
         if all(r["id"] in preds[m][mode] for m in models for mode in MODES)
     ]
     print(f"\n可用于比较的图：{len(ids)}/{len(records)}", flush=True)
+    if not ids:
+        # R2-SEVAL-05：无 complete-case 时 fleiss_kappa([])=nan，不能 rc=0 写出含 NaN 的伪报告。
+        err_counts = {m: {mode: len(errors[m][mode]) for mode in MODES} for m in models}
+        print("没有 complete-case（所有模型在两种条件下都成功的图数为 0），不生成一致性报告。", flush=True)
+        print(f"各模型/模式错误计数：{err_counts}", flush=True)
+        return 1
 
     summary: Dict[str, Any] = {}
     for mode in MODES:

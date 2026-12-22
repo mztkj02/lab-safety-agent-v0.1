@@ -31,7 +31,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -680,8 +680,11 @@ def load_bench(n_images: int = N_TOTAL, root: Path = ROOT,
     if raw is None:
         raw = json.loads(gt_path.read_text(encoding="utf-8-sig"))
         source = str(gt_path)
-    raw_items = raw.get("items", raw if isinstance(raw, list) else [])
+    # R2-SEVAL-03：顶层 list 的 bench JSON 不能先调 .get（旧代码对 list 直接 AttributeError）。
+    raw_items = raw.get("items", []) if isinstance(raw, Mapping) else (raw if isinstance(raw, list) else [])
     for it in raw_items:
+        if not isinstance(it, Mapping):
+            continue
         sid = it.get("sample_id") or it.get("sid") or it.get("id")
         img = it.get("image") or it.get("image_path") or it.get("path") or ""
         if not sid or not img:
@@ -1140,9 +1143,21 @@ def run_with_pilot(llm_call: Callable[[str, str], Dict[str, Any]],
     rest = items[pilot_n:]
     pre_est = None
     if pilot_avg is not None:
+        _extra = {}
+        _ptok = pilot.get("tokens") or {}
+        _nuse = int(_ptok.get("n_with_usage") or 0)
+        if _nuse > 0:
+            # R2-SEVAL-04：确认门的预估必须用 pilot 实测 token，而不是默认 1000/500-1000。
+            _in = int(_ptok.get("prompt_tokens") or 0)
+            _out = int(_ptok.get("completion_tokens") or 0)
+            _extra = {
+                "in_tokens_per_image": int(_in / _nuse),
+                "out_tokens_range": (max(1, int(_out / _nuse) - 100), int(_out / _nuse) + 100),
+                "tokens_measured": True,
+            }
         pre_est = estimate_cost(
             n_images=len(items), model=model_name or "injected_llm",
-            workers=max(1, int(workers)), avg_latency_s=pilot_avg, safety=safety)
+            workers=max(1, int(workers)), avg_latency_s=pilot_avg, safety=safety, **_extra)
     full = None
     if rest:
         if callable(before_full):

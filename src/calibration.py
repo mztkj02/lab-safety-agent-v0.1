@@ -32,6 +32,9 @@ RISK_TYPES: Tuple[str, ...] = (
     "ppe_missing",
     "reagent_management",
     "spill_or_obstruction",
+    # R2-SEVAL-02：补齐当前 7 类视觉风险，否则这两类逐类指标静默缺失
+    "packaging_damage",
+    "container_bulging",
 )
 
 
@@ -238,7 +241,8 @@ def _sample_confidence(report: Mapping[str, Any]) -> Optional[float]:
            if isinstance(f, dict) and f.get("status") == "uncertain"]
     if unc:
         return 1.0 - max(unc)
-    return 1.0
+    # R2-SEVAL-01：无任何正/不确定 finding 的“干净无风险”报告 → P(风险)=0，不能是 1.0。
+    return 0.0
 
 
 def _sample_positive(report: Mapping[str, Any]) -> List[str]:
