@@ -1,4 +1,10 @@
-# evidence-audit STATUS（最近：r930，2026-12-22 05:00）
+# evidence-audit STATUS（最近：r940，2026-12-22 08:00）
+
+## r940 · 最终收口复核（HEAD f6064d8）：EA-11 已修，EA-01..11 全闭环，证据测试 0 xfail
+- **本轮**：读他轮 r931（07:45）确认 EA-11 已由 `dab1725` 修（shadow_evidence_store 双向绑定 `alert_unreferenced`/`alert_duplicate`/`alert_row_invalid` + server 标注 + 测试 2 xfail→2 pass）。本轮在已提交 HEAD `f6064d8` 独立复跑 5 个证据测试文件（r831/r852/r900/r930/r870）→ **33 passed in 3.07s，0 xfailed**；加 6 个相关回归文件 → **141 passed in 16.20s**。报告 `EVIDENCE_AUDIT_r940.md`，原值 `audit_r940.json`（4869 B，sha256 `56dc4ad5…f474`），`audit_r940.py` 可重跑。
+- **EA-11 复验 PASS**：有效告警后追加未引用伪造行 → `/api/alerts count=2, evidence_ok=false, bindings={ok:false,checked:1,referenced:1,errors:[alert_unreferenced]}`, forged row `invalid_evidence/confirmed=false/verified=false/trusted=false/not_trusted=true`，合法行仍 trusted=true；`/api/evidence/verify ok=false, errors alert_binding_failed`。无任何 ledger 引用的预置伪造行 → evidence_ok=false/checked0/alert_unreferenced/row invalid，verify ok=false（不再 early ok）。被引用行篡改仍 alert_digest_mismatch 拒绝。
+- **快照/状态**：HEAD `f6064d8`（`dab1725` EA-11 follow-up 已 commit）；shadow_store `91675da0…17f7`、human_loop `d87b0125…da81`、mainpath_wiring `e3752e36…5f23`、server `b602ec1a…eea`、ui `86de28f3…eeb3`；audit_r940 期间 7 关键文件 hash unchanged；current `v0.9-rules-fast`、未改 configs/versions/rules、未 commit。STATUS 之前停在 r920，本轮补上 r931/r940 最终状态；r921/r931 报告与 audit JSON 未改。
+- **最终状态**：EA-01..EA-11 全部闭环（EA-01/02 r841；EA-03/04 r855；EA-05/06/08/09 r921；EA-07/10 r920/r921；EA-11 r931/r940 复验）；`evidence_audit/test_*.py` 0 个 xfail。残余边界：anchor/digest/审计为本地 witness，不能防同时改 DB/ledger/audit/alerts 的更高权限攻击；证据回归通过 ≠ 硬线验收达标（全仓仍 NO-GO）。本轮未跑全仓 4293、未做新浏览器。
 
 ## r930 · HEAD 6e3055f：r921 已关闭 EA-05/06/07/08/09/10；新发现 EA-11（未引用伪造告警行被信任）
 - **本轮**：读 `EVIDENCE_AUDIT_r921.md`（他轮）：EA-05/06/08/09 已修（EA-07/10 在 r920 已修），并已在主目录更新 r831/r852/r900/r870 测试。本轮在 HEAD `6e3055f` 独立复跑这 4 个证据测试文件 → **31 passed, 0 xfailed in 2.36s**；server 03:44 也已接上 `/api/alerts` 校验（r921 遗留 handoff 已办）。报告 `EVIDENCE_AUDIT_r930.md`，原值 `audit_r930.json`（4162 B，sha256 `3cbebb4a…578df`），`audit_r930.py` 可重跑。

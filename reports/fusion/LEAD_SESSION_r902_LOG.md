@@ -127,3 +127,11 @@
 - 另修 r930 EA-11：verify_alert_bindings 双向，未引用伪造行 alert_unreferenced invalid，/api/alerts/verify 都不 trusted；2 xfail→2 pass，r930回归141，证据135 passed。
 - 最终：full pytest **4293 passed, 2 skipped, 6 warnings in 174.90s**（`full_pytest_final_after_ea11_r896.txt`）；代码 commit **dab1725**（16 files +2168/−58）；主复盘 v2.1（§15.5 追加），文档另 docs commit；未 push。
 - 未做/边界：无独立金标、准确率仍约62% NO-GO；真 RTSP/长时流未验；真 VLM baseline 非 multi_agent Flask 全链；真浏览器 mock+桌面；retention 默认关、仅 tmp、进程内 daemon 无跨进程 leader lock；UI4-18 api旧报告 unknown；旧 report.md 未重写；EA-05 anchor 非外部 witness。
+
+
+## 07:55–08:10 v2.2：真 RTSP 协议实测 + VLM 默认全链（用户追加）
+- RTSP：本地 MediaMTX v1.11.3 + ffmpeg testsrc2 160x120@5fps H264/TCP → rtsp://127.0.0.1:<port>/live；真 cv2 probe/grab_frames 3帧（1/2/3s）；真 Flask /api/stream/start status=done 3帧 simulated（MockLLM）；capturing 时 stop 0.26s 后 stopped/error=已取消采集/frames=[]/线程退；1 new test 25.49s passed。**非真摄像头**；probe fps=5.0 但含建连 wall fps=0.506，meets_1fps=false；不改口径，如实记。
+- VLM：真 create_app(ROOT).test_client 真 multipart POST /api/analyze 默认 multi_agent+combined_precheck，same .env glm-4v-flash；HTTP200，mode=api，is_simulated=false，5次真 analyze_images 全 success（自然跑完；护限12未触发），model_calls=5，usage 11524+1547=13071 tokens，dispatch 35.806s/HTTP 36.3926s，fallback=false，failed=0，analysis_errors=[]，5 findings uncertain。早期 4-call 硬帽 FULLCHAIN 是 partial_budget_capped 保留。21 checks true。
+- r940 evidence 独立复核 EA-11 PASS：OWN evidence_audit 5文件 33 passed 0 xfailed，相关 141 passed；EA-01..11 全 PASS。
+- 最终全量（含新 RTSP test）**4294 passed, 2 skipped, 6 warnings in 193.58s**（full_pytest_final_v22_r896.txt）。RTSP test commit `38c02d9`；主复盘 v2.2（§15.6），doc commit 后一起 push origin/1221night。先前 f6064d8 已 push v2.1。
+- push：origin/1221night = latest after commit。后续最新看 git。

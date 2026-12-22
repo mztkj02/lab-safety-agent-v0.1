@@ -2,19 +2,21 @@
 
 **最终主文档 · `LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222`**
 
+> **v2.2 最新（2026-12-22 08:10）｜先看 §15.6。** 用户追加真测：**本地 MediaMTX RTSP 协议实测通过**（非真摄像头；3 帧、stop 0.26s、但按含建连墙钟 fps=0.506 的 `meets_1fps=false` 如实记录）；**VLM 默认 `/api/analyze` multi_agent 全链成功**：glm-4v-flash 真实 5 次调用、13,071 tokens、36.39s、HTTP 200、无 fallback/analysis_errors。**最终全量 4294 passed / 2 skipped / 6 warnings in 193.58s**。已 push `origin/1221night`。
+
 > **v2.1 最新（2026-12-22 07:50）｜先看 §15.5。** 用户 07:13 点名的 1–5 项已做：UI4-18 旧报告/PDF 回填、UI1-02 retention 自动清理、真浏览器 E2E、真 VLM E2E（glm-4v-flash）、模拟流 E2E；并修 r930 遗留 EA-11。**最终 4293 passed / 2 skipped / 6 warnings，证据链 135 passed / 0 xfailed，代码 HEAD `dab1725`。** 下方 v2.0 增补（04:00）保留为上一时点。
 
 > **v2.0 增补（2026-12-22 04:00）｜先看第 15 章。** 用户 01:37 要求把还没修的都修完；01:37–04:00 完成 P2 334 条处置（305 fixed / 21 already_fixed / 8 wontfix / 0 handoff）＋残余 P1/E2E 修复。当前全量 **4273 passed / 2 skipped / 6 warnings**，证据链 **0 xfailed**。第 1–14 章与附录 A/B.1–B.5 保留 00:40 基线，其中“P2 少量顺带修、3736 passed、2 xfailed”等是历史，当前状态以 §15 为准。
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | **v2.1 终稿**（v2.0/04:00 是上一时点；v2.1 追加 07:13–07:50 的用户点名 1–5 项与 EA-11，**以 §15.5 为最新口径**） |
+| 文档版本 | **v2.2 终稿**（v2.0∈04:00、v2.1∈07:50；v2.2 追加 07:55–08:10 真 RTSP 协议实测 + VLM 默认全链 success，**以 §15.6 为最新**） |
 | 项目 | lab-safety-agent v0.1（工科导论课程项目） |
-| 工程终态 | 分支 `1221night`，代码 HEAD **`dab1725`**（07:13 follow-up）、前有 `8101ee2`（04:00 P2 清零）、`2edce92`、`fc97d37`；未 push |
-| 回归终态 | **最终 4293 passed, 2 skipped, 6 warnings, 174.90s，exit 0，0 xfailed**（`full_pytest_final_after_ea11_r896.txt`）；证据链 **135 passed / 0 xfailed**；v2.0 的 4273 是上一时点 |
-| 数据截点 | v1.2 00:40；v2.0 04:00；**v2.1 增补 2026-12-22 07:50（Asia/Shanghai）** |
+| 工程终态 | 分支 `1221night`，HEAD **`38c02d9`**（RTSP E2E test；前有 `dab1725` follow-up、`8101ee2` P2、`2edce92`、`fc97d37`）；已 push origin/1221night |
+| 回归终态 | **最终 4294 passed, 2 skipped, 6 warnings, 193.58s，exit 0，0 xfailed**（`full_pytest_final_v22_r896.txt`，含新增 RTSP E2E test）；证据 r940 OWN 5 文件 **33 passed / 0 xfailed**、相关 141 passed；v2.1 的 4293 与 135 为上一时点 |
+| 数据截点 | v1.2 00:40；v2.0 04:00；v2.1 07:50；**v2.2 增补 2026-12-22 08:10（Asia/Shanghai）** |
 | 一句话结论 | 工程可信度显著提升、融合研究有真实探索价值；但**没有独立测试集、四条硬线无一按独立口径达标，整体自评约 62%，NO-GO**。 |
-| 性质 | v1.2 为 00:40 终稿的只读历史复盘；v2.0 §15 是 04:00 P2 清零；**v2.1 §15.5 是 07:13 follow-up（已提交代码 dab1725）**。无 API key/cookie/学号/姓名/用户名/内网地址 |
+| 性质 | v1.2 为 00:40 基线；v2.0 §15 是 04:00 P2 清零；v2.1 §15.5 是 07:13 follow-up；**v2.2 §15.6 是真 RTSP 协议 + VLM 默认全链实测（已 push 1221night）**。无 API key/cookie/学号/姓名/用户名/内网地址 |
 
 ## 怎么读
 
@@ -1369,7 +1371,7 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 | `HANDOFF_r901.md`、`LEAD_SESSION_r902_LOG.md` | OOM 后交接与 20:33–00:40 现场流水 | 过程复核 |
 | `docs/失败案例记录.md`、`docs/EXPERIENCE_LADDER_REPORT.md`、`docs/DATASET_CARD.md`、`docs/EVALUATION_PROTOCOL.md` | 早期 E1–E11、经验阶梯、数据卡、评测协议 | 历史坑/数据口径 |
 
-## 15 v2.0–v2.1 增补：P2 清零与残余修复（01:37–04:00；§15.5 为 07:13 追加）
+## 15 v2.0–v2.2 增补：P2 清零与残余修复（01:37–04:00；§15.5=07:13、§15.6=07:55 追加）
 
 > **读者先看本节。** 第 1–14 章、附录 A 与附录 B.1–B.5 是 2026-12-22 00:40 的 v1.2 基线稿；其中“P2 334 只少量顺带修”“2 xfailed”“3736 passed”“P1 残余”等说的是**当时**。用户 01:37 要求“先把这些还没修的都修完……我要一个能用的不是能运行的 bug”后，从 01:37 到 04:00 做完了这一轮。**当前状态以本节为准；前文与本节冲突时，以本节为准。** 准确率/独立测试集结论没有变：仍是研究原型，四条硬线没有独立达标，约 62%、NO-GO。
 
@@ -1440,6 +1442,20 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 **仍然不能说的话 / 未做边界**：无独立金标/独立测试集，准确率仍是约 62%、**NO-GO**；真 RTSP/HLS 摄像头、长时间流、断流重连未验；真 VLM 只验 baseline 单发，不是默认 multi_agent Flask 全链；真浏览器只 1440×900、mock 模型；retention 默认关、只在临时目录测试、无跨进程 leader lock；UI4-18 的 2 个旧 api 报告无证据仍 unknown；旧 `_report.md` 历史归档未重写；EA-05 锚是同库 anchor 不是外部 witness；本地高权限攻击者不在证据 witness 范围。不能称“四条硬线达标/通过独立验收/无 bug”。
 
 **本轮产物**：`FIX_UI418_BACKFILL_FINAL_r896.md`、`FIX_UI102_RETENTION_FINAL_r896.md`、`REAL_BROWSER_E2E_r896.md/.json/_raw.txt` + 4 张截图、`REAL_VLM_E2E_r896.md/.json/_stdout.txt` + 真报告、`SIM_RTSP_E2E_r896.md/.txt`、`EVIDENCE_AUDIT_r931.md` / `audit_r931.*`、`full_pytest_final_after_ea11_r896.txt`。
+
+---
+
+### 15.6 v2.2 追加（07:55–08:10）：真 RTSP 协议实测 + VLM 默认全链
+
+> 用户 07:55 追加：“RTSP 和 VLM 能测一下吗？顺便测一下吧”。v2.1 §15.5 的“真 RTSP 未验 / VLM 只验 baseline 单发”是当时时点；本节是更新。已 push 的 `f6064d8` 是 v2.1；本节随新 commit 再 push。
+
+- **RTSP：本地 RTSP 协议实测通过（非真摄像头）**。本机已有 **MediaMTX v1.11.3** 在 `127.0.0.1` 随机端口启动，ffmpeg 7.1 用 `lavfi testsrc2` 实时生成 160×120 @5fps H.264（zerolatency）并以 TCP 推到 `rtsp://127.0.0.1:<port>/live`；MediaMTX API 确认 `rtspSession/ready=true/H264`。仓库真 `stream_ingest_r876.probe` → `reachable=true, frame_read=true, 160x120, fps=5.0, codec=h264, backend=cv2`；真 `grab_frames(n=3)` 解出 3 帧（时间戳 1.0/2.0/3.0s，各约 6.5KB）。真 Flask `create_app` + test_client `/api/stream/start`→`/api/stream/jobs/<id>`（MockLLM，无外网）`status=done`，3 帧 simulated 无 error，frame_url 返回 JPEG，线程退出。`max_frames=12` 的 capturing 阶段调 `/stop`：**0.26s** 后 `stopped/phase=done`，`error=已取消采集`，frames=[]，线程退出。
+  - **1FPS 口径注意**：`progress.fps=0.506`，`meta.meets_1fps=false`——帧间隔是 1s，但 elapsed 5.93s 从 start 起算包含 RTSP 建连/首帧启动开销，现口径 `len(frames)/wall_s` 不满足 1FPS，如实记录，不改口径。**不是真摄像头**；不验鉴权、公网抖动、防火墙、长时间稳定；test `tests/test_real_rtsp_e2e_r896.py` 1 passed in 25.49s；报告 `REAL_RTSP_E2E_r896.md` + 原始 log。
+- **VLM：真实默认 `/api/analyze` 全链成功（5 次真实调用，自然跑完）**。`create_app(ROOT).test_client()` 真 multipart `POST /api/analyze`（默认 multi_agent + combined_precheck，`mock=false`），同一 `.env` provider **glm-4v-flash @ open.bigmodel.cn**，`DispatcherLLM`，`mode=api`、`is_simulated=false`，**5 次真 analyze_images 全部成功**（lab_inventory / perception_combined / perception_obstruction / perception_combined_followup / perception_confidence_repair），`model_calls=5`、`fallback_used=false`、`failed_calls=0`、`analysis_errors=[]`、HTTP 200。usage **11,524 prompt + 1,547 completion = 13,071 tokens**，5 次总 35.806s，HTTP 墙钟 **36.3926s**；5 条 findings 均 `uncertain`（4 个 reagent_management 标签不确定 + 1 spill_or_obstruction 障碍物；未有人工 gold，不作准确率结论）。本地估算 `est_cost_usd=0.0`，不是 provider 账单。此前 4-call 硬帽的 `FULLCHAIN_r896` 是 partial_budget_capped，已被 `FULLCHAIN2_r896` 的 success 覆盖并保留旧证据。21 项 checks 全 true，key 泄漏扫描 0。
+  - 该 fullchain 与之前 baseline（1 次调用得到 food_or_drink high confirmed）**方向不同**：只说明默认多 agent/结构化预检/规则真运行成功且成本/时延更高，不是准确率结论。没有用 mock/无法核验为替代。
+- **证据复核**：r940 独立复验 r931 EA-11 已修（未引用伪造行 `alert_unreferenced` invalid；r921 的已引用篡改仍拒），OWN evidence_audit 5 文件 **33 passed, 0 xfailed**；EA-01..EA-11 全部 PASS；相关 141 passed。`EVIDENCE_AUDIT_r940.md`。
+
+**版本边界**：本地 RTSP server 是真实 RTSP 协议，但不是真实监控摄像头；VLM 默认全链为 Flask test_client 同进程 HTTP，不是独立监听端口；仍然无独立金标/准确率验收，无长时流/断网重连/鉴权，不能称四条硬线达标。**最终全量（含新增 RTSP 测试）`4294 passed, 2 skipped, 6 warnings in 193.58s`**（`full_pytest_final_v22_r896.txt`）。证据 r940 独立复核 EA-11 通过：OWN evidence_audit 5 文件 33 passed / 0 xfailed，相关回归 141 passed。代码基线 `dab1725` + 本轮 RTSP test commit。
 
 ---
 
@@ -2367,6 +2383,6 @@ git show --stat --oneline 2edce92
 - **结构**：封面/版本/数据截点/怎么读/口径警告/目录/执行摘要齐；多路比较校勘单列第 13 章；附录 A 保留 430 条完整名录（原 H 稿全文、按等级与 28 路分组）；`RETRO_PROGRESS_r896.png` 与 `RETRO_MODEL_TOKENS_ALL22_r896.png` 均嵌入第 8 章并带图注。
 - **脱敏**：无 API key、cookie、学号、姓名、用户名、内网地址；会话只用 sha1 前 8 位；示例引用为用户原话的短摘录，不含凭据。
 - **终审**：Kimi 独立终审 5 项必修已落实（EA 状态统一并注明修复后同口径复跑待补、答辩稿区分单图主链与视频/流旁路、xQc 三层归因、oracle 推论收窄、清理量 119.8GB=旧弱集约 0.7GB+旧池约 119.1GB）；见 `RETRO_FINAL_REVIEW_KIMI_r896.md`。
-- **文档统计**：**213,615 字符（含 Markdown 标记与表格）、2,372 行、汉字 51,234 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.1 已并入 §15.5 增补后重算。v2.0 为 208,983 字符 / 2,349 行 / 汉字 50,492 个）。
+- **文档统计**：**216,793 字符（含 Markdown 标记与表格）、2,388 行、汉字 51,736 个**（以 UTF-8 字符数含 Markdown 标记/表格计；v2.2 已并入 §15.6 增补后重算。v2.1 为 213,615 字符 / 2,372 行 / 汉字 51,234 个）。
 
 <!-- END -->

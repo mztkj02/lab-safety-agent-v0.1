@@ -1,0 +1,859 @@
+{
+  "schema": "real-vlm-e2e-fullchain-r896-v1",
+  "status": "partial_budget_capped",
+  "created_at": "2026-12-22T08:00:34+08:00",
+  "purpose": "用户追加：真实默认 POST /api/analyze（multi_agent + combined_precheck）全链，1 张图，最多 4 次真实调用，不 mock。",
+  "request": {
+    "method": "POST",
+    "path": "/api/analyze",
+    "transport": "Flask create_app(ROOT).test_client() 真 multipart POST（同 server 路由/真实 pipeline；不是独立监听端口）",
+    "form": {
+      "scenario": "chemistry_lab",
+      "mock": "false",
+      "file": "epa_chemicals_above_utensils.jpg"
+    },
+    "server_route": "app/server.py::api_analyze",
+    "analysis_mode_expected": "multi_agent",
+    "combined_precheck_expected": true
+  },
+  "input_image": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\images\\epa_chemicals_above_utensils.jpg",
+  "input_image_bytes": 84647,
+  "input_image_sha256": "02ce783a243dd009bf7f717156caa846a508f32d5700097470c896c092db79ab",
+  "input_image_format": "JPEG",
+  "input_image_width": 768,
+  "input_image_height": 1024,
+  "env_file_var_names": [
+    "SAFETY_LLM_API_KEY",
+    "SAFETY_LLM_BASE_URL",
+    "SAFETY_LLM_MODEL",
+    "SAFETY_LLM_IMAGE_FORMAT",
+    "SAFETY_LLM_TIMEOUT"
+  ],
+  "safe_settings": {
+    "provider": "openai",
+    "model": "glm-4v-flash",
+    "base_url_host": "open.bigmodel.cn",
+    "base_url_scheme": "https",
+    "image_format": "base64",
+    "override_env": false,
+    "has_api_key": true,
+    "timeout_env_present": true,
+    "dispatcher_env_present": false
+  },
+  "call_guard": {
+    "max_calls": 4,
+    "method": "wrap real llm.analyze_images/complete_json only to count; raise on 5th; all allowed calls unchanged real",
+    "calls_started": 4,
+    "calls": [
+      {
+        "n": 1,
+        "method": "analyze_images",
+        "task": "lab_inventory",
+        "started_at": "2026-12-22T08:00:34",
+        "ok": true,
+        "latency_s": 10.9013
+      },
+      {
+        "n": 2,
+        "method": "analyze_images",
+        "task": "perception_combined",
+        "started_at": "2026-12-22T08:00:45",
+        "ok": true,
+        "latency_s": 11.3806
+      },
+      {
+        "n": 3,
+        "method": "analyze_images",
+        "task": "perception_obstruction",
+        "started_at": "2026-12-22T08:00:56",
+        "ok": true,
+        "latency_s": 2.8721
+      },
+      {
+        "n": 4,
+        "method": "analyze_images",
+        "task": "perception_combined_followup",
+        "started_at": "2026-12-22T08:01:00",
+        "ok": true,
+        "latency_s": 2.7667
+      }
+    ],
+    "guard_blocked": {
+      "method": "analyze_images",
+      "task": "perception_confidence_repair_retry"
+    },
+    "blocked_attempts": [
+      {
+        "method": "analyze_images",
+        "task": "perception_confidence_repair"
+      },
+      {
+        "method": "analyze_images",
+        "task": "perception_confidence_repair_retry"
+      }
+    ],
+    "note": "4 real calls allowed; 5th (perception_confidence_repair) and 6th (perception_confidence_repair_retry) were refused by the temporary guard; pipeline caught them as conflict text"
+  },
+  "http": {
+    "status_code": 200,
+    "content_type": "application/json",
+    "elapsed_s": 28.597,
+    "body_bytes": 130659
+  },
+  "llm_preflight": {
+    "note": "captured pipeline.llm after route dispatch; preflight before request unavailable for pool-created pipeline",
+    "class": "DispatcherLLM",
+    "mode": "api",
+    "is_simulated": false,
+    "calls_after": 4
+  },
+  "llm_after": {
+    "class": "DispatcherLLM",
+    "mode": "api",
+    "is_simulated": false,
+    "calls": 4,
+    "model": "glm-4v-flash",
+    "configured_model": "glm-4v-flash"
+  },
+  "response": {
+    "ok": true,
+    "error": null,
+    "mode": "api",
+    "analysis_mode": "multi_agent",
+    "model": null,
+    "model_calls": 4,
+    "tool_calls": 0,
+    "duration_ms": 28383,
+    "generated_at": "2026-12-22 08:01:02",
+    "report_id": "20261222_080034_470574_epa_chemicals_above_utensils",
+    "report_dir": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\sessions\\20261222_080034_470574_epa_chemicals_above_utensils",
+    "sample_id": "epa_chemicals_above_utensils",
+    "scenario": "chemistry_lab",
+    "analysis_errors": [],
+    "summary": {
+      "analysis_error_count": 0,
+      "analysis_failed": false,
+      "by_severity": {
+        "uncertain": 5
+      },
+      "by_status": {
+        "uncertain": 5
+      },
+      "conflict_count": 0,
+      "decision": "human_review_required",
+      "effective": 5,
+      "high_risk": 0,
+      "instrument_count": 1,
+      "lab_item_count": 6,
+      "needs_human_review": 0,
+      "pending_review": 5,
+      "process_state_count": 4,
+      "reagent_count": 0,
+      "sensor_risk_count": 0,
+      "total": 5,
+      "unidentified_reagent_count": 5
+    },
+    "finish_reason": null,
+    "routing_present": true,
+    "model_options_present": false,
+    "event_count": 5,
+    "event_error": null,
+    "markdown_warning": null,
+    "budget_exhausted": null,
+    "budget_warning": null
+  },
+  "routing": {
+    "present": true,
+    "schema": "dispatcher-llm-r884-v1",
+    "enabled": true,
+    "policy": "auto",
+    "model_policy": null,
+    "configured_model": "glm-4v-flash",
+    "model_used": "glm-4v-flash",
+    "calls": 4,
+    "attempts_total": 4,
+    "failed_calls": 0,
+    "fallback_used": false,
+    "total_latency_s": 27.9133,
+    "usage": {
+      "calls": 4,
+      "calls_with_usage": 4,
+      "completion_tokens": 1405,
+      "prompt_tokens": 9908,
+      "total_tokens": 11313
+    },
+    "usage_log": [
+      {
+        "completion_tokens": 551,
+        "model": "glm-4v-flash",
+        "prompt_tokens": 2202,
+        "task": "lab_inventory",
+        "total_tokens": 2753,
+        "ts": "2026-12-22T08:00:45+08:00"
+      },
+      {
+        "completion_tokens": 696,
+        "model": "glm-4v-flash",
+        "prompt_tokens": 4716,
+        "task": "perception_combined",
+        "total_tokens": 5412,
+        "ts": "2026-12-22T08:00:56+08:00"
+      },
+      {
+        "completion_tokens": 84,
+        "model": "glm-4v-flash",
+        "prompt_tokens": 1216,
+        "task": "perception_obstruction",
+        "total_tokens": 1300,
+        "ts": "2026-12-22T08:00:59+08:00"
+      },
+      {
+        "completion_tokens": 74,
+        "model": "glm-4v-flash",
+        "prompt_tokens": 1774,
+        "task": "perception_combined_followup",
+        "total_tokens": 1848,
+        "ts": "2026-12-22T08:01:02+08:00"
+      }
+    ],
+    "task_usage": [
+      {
+        "task": "lab_inventory",
+        "model_used": null,
+        "chosen": "settings_llm",
+        "fallback": null,
+        "usage": {
+          "completion_tokens": 551,
+          "prompt_tokens": 2202,
+          "total_tokens": 2753
+        },
+        "error_kinds": [
+          "ok"
+        ],
+        "attempts_total": 1
+      },
+      {
+        "task": "perception_combined",
+        "model_used": null,
+        "chosen": "settings_llm",
+        "fallback": null,
+        "usage": {
+          "completion_tokens": 696,
+          "prompt_tokens": 4716,
+          "total_tokens": 5412
+        },
+        "error_kinds": [
+          "ok"
+        ],
+        "attempts_total": 1
+      },
+      {
+        "task": "perception_obstruction",
+        "model_used": null,
+        "chosen": "settings_llm",
+        "fallback": null,
+        "usage": {
+          "completion_tokens": 84,
+          "prompt_tokens": 1216,
+          "total_tokens": 1300
+        },
+        "error_kinds": [
+          "ok"
+        ],
+        "attempts_total": 1
+      },
+      {
+        "task": "perception_combined_followup",
+        "model_used": null,
+        "chosen": "settings_llm",
+        "fallback": null,
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 1774,
+          "total_tokens": 1848
+        },
+        "error_kinds": [
+          "ok"
+        ],
+        "attempts_total": 1
+      }
+    ],
+    "attempts": [
+      {
+        "backend": "settings_llm",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "error_kind": null,
+        "latency_s": 10.9007,
+        "usage": {
+          "completion_tokens": 551,
+          "prompt_tokens": 2202,
+          "total_tokens": 2753
+        }
+      },
+      {
+        "backend": "settings_llm",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "error_kind": null,
+        "latency_s": 11.3755,
+        "usage": {
+          "completion_tokens": 696,
+          "prompt_tokens": 4716,
+          "total_tokens": 5412
+        }
+      },
+      {
+        "backend": "settings_llm",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "error_kind": null,
+        "latency_s": 2.871,
+        "usage": {
+          "completion_tokens": 84,
+          "prompt_tokens": 1216,
+          "total_tokens": 1300
+        }
+      },
+      {
+        "backend": "settings_llm",
+        "model": "glm-4v-flash",
+        "ok": true,
+        "error_kind": null,
+        "latency_s": 2.765,
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 1774,
+          "total_tokens": 1848
+        }
+      }
+    ],
+    "routing_log_count": 4,
+    "model_options_count": 1,
+    "top_level_routing": {
+      "attempts_total": 4,
+      "call_log": [
+        {
+          "attempts": 1,
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "fallback": null,
+          "fallback_used": false,
+          "latency_s": 10.9012,
+          "mode": "dispatch",
+          "model_used": "settings_llm",
+          "reason": "首个候选即成功",
+          "task": "lab_inventory",
+          "tried": [
+            "settings_llm"
+          ]
+        },
+        {
+          "attempts": 1,
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "fallback": null,
+          "fallback_used": false,
+          "latency_s": 11.3756,
+          "mode": "dispatch",
+          "model_used": "settings_llm",
+          "reason": "首个候选即成功",
+          "task": "perception_combined",
+          "tried": [
+            "settings_llm"
+          ]
+        },
+        {
+          "attempts": 1,
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "fallback": null,
+          "fallback_used": false,
+          "latency_s": 2.8711,
+          "mode": "dispatch",
+          "model_used": "settings_llm",
+          "reason": "首个候选即成功",
+          "task": "perception_obstruction",
+          "tried": [
+            "settings_llm"
+          ]
+        },
+        {
+          "attempts": 1,
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "fallback": null,
+          "fallback_used": false,
+          "latency_s": 2.7654,
+          "mode": "dispatch",
+          "model_used": "settings_llm",
+          "reason": "首个候选即成功",
+          "task": "perception_combined_followup",
+          "tried": [
+            "settings_llm"
+          ]
+        }
+      ],
+      "calls": 4,
+      "candidate_order": [
+        "settings_llm"
+      ],
+      "configured": true,
+      "configured_model": "glm-4v-flash",
+      "enabled": true,
+      "excluded": [],
+      "explicit_mock": false,
+      "failed_calls": 0,
+      "fallback": null,
+      "fallback_used": false,
+      "mode": "api",
+      "model_options": [
+        {
+          "capabilities": [
+            "vision"
+          ],
+          "cost_tier": "paid_api",
+          "health": "ok",
+          "key_configured": true,
+          "key_env": "SAFETY_LLM_API_KEY",
+          "kind": "api",
+          "model": "glm-4v-flash",
+          "name": "settings_llm",
+          "note": "llm settings 当前模型"
+        }
+      ],
+      "model_used": "glm-4v-flash",
+      "notes": {
+        "candidate_count": 1,
+        "candidate_order": [
+          "settings_llm"
+        ],
+        "candidate_sources": [
+          {
+            "backend": "settings_llm",
+            "base_url": "https://open.bigmodel.cn/api/paas/v4",
+            "kind": "api",
+            "model": "glm-4v-flash",
+            "source": "llm_settings",
+            "source_label": "settings 当前模型（.env / 模型设置）"
+          }
+        ],
+        "deduped": [],
+        "policy": "auto",
+        "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+        "profiles": {
+          "built": [],
+          "enabled": true,
+          "error": null,
+          "skipped": [
+            {
+              "id": "default",
+              "reason": "未配置 API Key（远程档案需填 Key；本机端点除外）",
+              "source": "llm_profile"
+            }
+          ],
+          "source": "model_profiles_r888.profiles_for('risk')",
+          "task": "risk"
+        },
+        "registry": {
+          "built": [],
+          "error": null,
+          "skipped": [
+            {
+              "id": "deepseek_vlm",
+              "reason": "未配置环境变量 COMMANDCODE_API_KEY（无 key 先跳过）"
+            },
+            {
+              "id": "coco_yolo_ens",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "yolo_world",
+              "reason": "enabled=false（已停用）"
+            },
+            {
+              "id": "grounding_dino",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "owlv2",
+              "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"
+            },
+            {
+              "id": "ctg2_yolo11s",
+              "reason": "enabled=false（已停用）"
+            }
+          ]
+        },
+        "schema": "dispatcher-llm-r884-v1",
+        "settings_candidate": {
+          "backend": "settings_llm",
+          "base_url": "https://open.bigmodel.cn/api/paas/v4",
+          "included": true,
+          "key_configured": true,
+          "key_env": "SAFETY_LLM_API_KEY",
+          "kind": "api",
+          "model": "glm-4v-flash",
+          "protocol": "openai"
+        }
+      },
+      "policy": "auto",
+      "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+      "routing_log": [
+        {
+          "attempt_budget": 1,
+          "attempts": [
+            {
+              "backend": "settings_llm",
+              "error": null,
+              "error_kind": null,
+              "error_kind_zh": "",
+              "kind": "api",
+              "latency_s": 10.9007,
+              "model": "glm-4v-flash",
+              "ok": true,
+              "usage": {
+                "completion_tokens": 551,
+                "prompt_tokens": 2202,
+                "total_tokens": 2753
+              }
+            }
+          ],
+          "candidates": [
+            "settings_llm"
+          ],
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "excluded": [],
+          "fallback": null,
+          "fallback_used": false,
+          "model_policy": "auto",
+          "ok": true,
+          "policy": "auto",
+          "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+          "reason": "首个候选即成功",
+          "schema": "model-dispatcher-r880-v1",
+          "task": "lab_inventory",
+          "text_chars": 1840,
+          "total_latency_s": 10.9012,
+          "tried": [
+            "settings_llm"
+          ],
+          "ts": "2026-12-22T08:00:45+08:00",
+          "usage": {
+            "completion_tokens": 551,
+            "prompt_tokens": 2202,
+            "total_tokens": 2753
+          }
+        },
+        {
+          "attempt_budget": 1,
+          "attempts": [
+            {
+              "backend": "settings_llm",
+              "error": null,
+              "error_kind": null,
+              "error_kind_zh": "",
+              "kind": "api",
+              "latency_s": 11.3755,
+              "model": "glm-4v-flash",
+              "ok": true,
+              "usage": {
+                "completion_tokens": 696,
+                "prompt_tokens": 4716,
+                "total_tokens": 5412
+              }
+            }
+          ],
+          "candidates": [
+            "settings_llm"
+          ],
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "excluded": [],
+          "fallback": null,
+          "fallback_used": false,
+          "model_policy": "auto",
+          "ok": true,
+          "policy": "auto",
+          "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+          "reason": "首个候选即成功",
+          "schema": "model-dispatcher-r880-v1",
+          "task": "perception_combined",
+          "text_chars": 2798,
+          "total_latency_s": 11.3756,
+          "tried": [
+            "settings_llm"
+          ],
+          "ts": "2026-12-22T08:00:56+08:00",
+          "usage": {
+            "completion_tokens": 696,
+            "prompt_tokens": 4716,
+            "total_tokens": 5412
+          }
+        },
+        {
+          "attempt_budget": 1,
+          "attempts": [
+            {
+              "backend": "settings_llm",
+              "error": null,
+              "error_kind": null,
+              "error_kind_zh": "",
+              "kind": "api",
+              "latency_s": 2.871,
+              "model": "glm-4v-flash",
+              "ok": true,
+              "usage": {
+                "completion_tokens": 84,
+                "prompt_tokens": 1216,
+                "total_tokens": 1300
+              }
+            }
+          ],
+          "candidates": [
+            "settings_llm"
+          ],
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "excluded": [],
+          "fallback": null,
+          "fallback_used": false,
+          "model_policy": "auto",
+          "ok": true,
+          "policy": "auto",
+          "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+          "reason": "首个候选即成功",
+          "schema": "model-dispatcher-r880-v1",
+          "task": "perception_obstruction",
+          "text_chars": 251,
+          "total_latency_s": 2.8711,
+          "tried": [
+            "settings_llm"
+          ],
+          "ts": "2026-12-22T08:00:59+08:00",
+          "usage": {
+            "completion_tokens": 84,
+            "prompt_tokens": 1216,
+            "total_tokens": 1300
+          }
+        },
+        {
+          "attempt_budget": 1,
+          "attempts": [
+            {
+              "backend": "settings_llm",
+              "error": null,
+              "error_kind": null,
+              "error_kind_zh": "",
+              "kind": "api",
+              "latency_s": 2.765,
+              "model": "glm-4v-flash",
+              "ok": true,
+              "usage": {
+                "completion_tokens": 74,
+                "prompt_tokens": 1774,
+                "total_tokens": 1848
+              }
+            }
+          ],
+          "candidates": [
+            "settings_llm"
+          ],
+          "chosen": "settings_llm",
+          "error_kinds": [
+            "ok"
+          ],
+          "excluded": [],
+          "fallback": null,
+          "fallback_used": false,
+          "model_policy": "auto",
+          "ok": true,
+          "policy": "auto",
+          "policy_hint": "先试云端 API（通常最准），失败按顺序换下一个，最后一个云端不行再退到本机模型；全都不行转人工复核。",
+          "reason": "首个候选即成功",
+          "schema": "model-dispatcher-r880-v1",
+          "task": "perception_combined_followup",
+          "text_chars": 284,
+          "total_latency_s": 2.7654,
+          "tried": [
+            "settings_llm"
+          ],
+          "ts": "2026-12-22T08:01:02+08:00",
+          "usage": {
+            "completion_tokens": 74,
+            "prompt_tokens": 1774,
+            "total_tokens": 1848
+          }
+        }
+      ],
+      "schema": "mainpath-wiring-r884-v1-routing",
+      "simulated": false,
+      "source": "dispatcher_r880",
+      "total_latency_s": 27.9133
+    }
+  },
+  "usage": {
+    "prompt_tokens": 9908,
+    "completion_tokens": 1405,
+    "total_tokens": 11313,
+    "calls": 4,
+    "calls_with_usage": 4
+  },
+  "cost": {
+    "est_cost_usd": 0.0,
+    "usage": {
+      "calls": 4,
+      "calls_with_usage": 4,
+      "calls_without_usage": 0,
+      "completion_tokens": 1405,
+      "prompt_tokens": 9908,
+      "total_tokens": 11313
+    },
+    "cost_recorded": true,
+    "cost_error": null,
+    "cost_note": "按 configs/model_prices_r885.json 估算（est.，不是账单），已写入 reports/cost_ledger_r885.jsonl；未知单价的调用只记 token、est_cost_usd 为 null。",
+    "currency": "USD"
+  },
+  "findings_preview": [
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "location": "上层架子右数第一个",
+      "evidence": "标签状态未知，且没有可见 GHS/可读标签证据",
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "needs_human_review": false,
+      "rule_status": "uncertain"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "location": "上层架子右数第二个",
+      "evidence": "标签状态未知，且没有可见 GHS/可读标签证据",
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "needs_human_review": false,
+      "rule_status": "uncertain"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "location": "上层架子左数第二个",
+      "evidence": "标签状态未知，且没有可见 GHS/可读标签证据",
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "needs_human_review": false,
+      "rule_status": "uncertain"
+    },
+    {
+      "risk_type": "reagent_management",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "location": "上层架子最左边",
+      "evidence": "标签状态未知，且没有可见 GHS/可读标签证据",
+      "recommendation": "停止使用该容器，核对登记表和 SDS，并补贴清晰标签。",
+      "needs_human_review": false,
+      "rule_status": "uncertain"
+    },
+    {
+      "risk_type": "spill_or_obstruction",
+      "severity": "uncertain",
+      "status": "uncertain",
+      "confidence": 0.49,
+      "location": "水槽前",
+      "evidence": "障碍物声明缺少场景或物品清单交叉印证",
+      "recommendation": "移走障碍物，恢复通道和出口畅通。",
+      "needs_human_review": false,
+      "rule_status": "uncertain"
+    }
+  ],
+  "trace_preview": [
+    {
+      "agent": "场景感知 Agent",
+      "output_summary": "5 次 VLM 获取结构化事实，规则候选 5 个，工具调用 0 次",
+      "duration_ms": 17459,
+      "conflicts": [
+        "障碍物专项预检查：独立必执行第二遍",
+        "PPE 头部裁剪复核不可用：no_people",
+        "结构化预检查补漏：flammable",
+        "补漏后 confidence 重试失败，保留 uncertain：real VLM E2E max 4 model calls reached (guard)"
+      ],
+      "error": ""
+    },
+    {
+      "agent": "风险分析 Agent",
+      "output_summary": "保留规则状态与等级 5 个",
+      "duration_ms": 2,
+      "conflicts": [
+        "演示：未调用真实模型，按规则默认等级。"
+      ],
+      "error": ""
+    },
+    {
+      "agent": "证据复核 Agent",
+      "output_summary": "确认 0 个，不确定 5 个，驳回误报 0 个，无意见分歧",
+      "duration_ms": 1,
+      "conflicts": [],
+      "error": ""
+    }
+  ],
+  "checks": {
+    "http_200": true,
+    "payload_ok": true,
+    "mode_api": true,
+    "analysis_mode_multi_agent": true,
+    "llm_captured": true,
+    "llm_is_simulated_false": true,
+    "llm_mode_api": true,
+    "model_calls_ge_1": true,
+    "model_calls_le_4": true,
+    "guard_calls_le_4": true,
+    "guard_not_blocked": false,
+    "model_used_glm": true,
+    "no_fallback": true,
+    "no_failed_calls": true,
+    "no_analysis_errors": true,
+    "usage_tokens_positive": true,
+    "no_simulated_findings": true,
+    "report_json_exists": true,
+    "report_md_exists": true,
+    "http_ok": true,
+    "secret_scan_zero": true,
+    "complete_default_chain": false
+  },
+  "artifacts": {
+    "run_dir": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_fullchain_r896_20261222_080034",
+    "response_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_fullchain_r896_20261222_080034\\response.json",
+    "report_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\sessions\\20261222_080034_470574_epa_chemicals_above_utensils\\epa_chemicals_above_utensils_report.json",
+    "report_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\sessions\\20261222_080034_470574_epa_chemicals_above_utensils\\epa_chemicals_above_utensils_report.md",
+    "report_json_bytes": 183321,
+    "report_md_bytes": 52217,
+    "input_image_copy": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_fullchain_r896_20261222_080034\\input_evidence.jpg",
+    "server_report_copy_json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_fullchain_r896_20261222_080034\\server_report.json",
+    "server_report_copy_md": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\real_vlm_e2e_fullchain_r896_20261222_080034\\server_report.md"
+  },
+  "secret_scan": {
+    "files_scanned": 1,
+    "leaks": 0
+  },
+  "status_detail": "HTTP 200 with 4 real successful calls; default chain wanted >4 calls, so confidence-repair step was budget-blocked; report has 5 uncertain findings and a conflict explaining the skipped repair."
+}

@@ -1,6 +1,6 @@
 # FLOW_STATUS · 常驻优化小队总览（`reports/fusion/resident_optimizer/`）
 
-> 维护：`flow-integration`（本轮 `r900` 刷新，**2026-12-22 06:20 Asia/Shanghai** 快照；上一版 04:20 r899）。
+> 维护：`flow-integration`（本轮 `r901` 刷新，**2026-12-22 08:20 Asia/Shanghai** 快照；上一版 06:20 r900）。**最新状态见文末 §7（HEAD `f6064d8`，EA-01..11 全闭环，r940 复验 33 passed 0 xfailed）。**
 > 读法：本表只做**导航 + 整链断点**，不替各 area 报数字；各 area 的权威状态以各自 `STATUS.md` 为准。**全部数字 not acceptance**，不 claim 完成。
 > 上一版：12-21 22:20（r896）。本轮读了 `qa/CODE_AUDIT_r896_MASTER.md`（23:25）、evidence_audit r910 STATUS（23:05）、各 area 最新 STATUS（risk_recall 22:20、fp_gate 22:25、data_license 22:40、bbox_detect 00:05）并重跑证据 gap 测试。
 
@@ -23,7 +23,7 @@
 | ~~EA-10~~ | GET `/api/evidence/verify` 会 recover 坏尾改写 ledger（非只读） | **已修**：verify 默认 `recover_tail=False`，坏尾 200 但 ok=false、ledger 不变；r920 已移除 xfail 转普通 pass（r898：20 passed, 3 xfailed 之一不再出现）。 |
 | ~~EA-07~~ | queue 首行损坏时 rollback 已截 ledger（非原子） | **已修**（r920）：rollback_to 返回 ok=false/queue_read_failed 时 ledger/queue_events/queue 字节均不变；r898 复跑已普通 pass。 |
 | ~~EA-05/06~~ | 同尾截断无外部锚点；审计豁免伪造 | **已修（r921）**：EA-05 = live `events.sqlite3` 新增 `evidence_review_anchors(review_id, ledger_index, record_hash…)`（`_append_mirror` 成功后写锚，verify_review_bindings 用 DB 锚对抗同时截 ledger+audit 尾部；仍是同库 anchor，不是第三方 witness）；EA-06 = verify_review_bindings 在信 audit 的 `ledger_rolled_back` 前调用 `verify_audit()`，哈希链坏 → `audit_hash_mismatch`。历史 r870 两条 xfail 也移除；证据目录 **0 xfail**。 |
-| **EA-11（新，r930 05:00）** | `verify_alert_bindings` 只检 ledger 引用过的 alert_id：向 alerts.jsonl 追加**未引用**的伪造行后 `/api/alerts` 返回 count=2、evidence_ok=true、伪造行 trusted/confirmed | **strict xfail×2 新开**（r900 复跑 r900+r831+r852+r930 → 29 passed, 2 xfailed）。建议双向校验：alerts.jsonl 每行须被 ledger 引用，未引用报 `alert_unreferenced` → verify ok=false、`/api/alerts` 标 invalid_evidence/confirmed=false。未修。 |
+| ~~EA-11~~（r930 05:00 新发现） | `verify_alert_bindings` 只检 ledger 引用过的 alert_id：向 alerts.jsonl 追加**未引用**的伪造行后 `/api/alerts` 返回 count=2、evidence_ok=true、伪造行 trusted/confirmed | **已修（dab1725，r931/r940 复验）**：双向校验 `alert_unreferenced`/`alert_duplicate`/`alert_row_invalid`，server 标 invalid_evidence/confirmed=false；r940 在 HEAD `f6064d8` 复跑 5 个证据测试文件 **33 passed, 0 xfailed**；**EA-01..11 全闭环**。r901 复跑 r831+r852+r900+r930 → 31 passed in 2.97s。 |
 | P0-1 | 离线 r788 主路径（union-B/bbox 证据）→ EventStore→HumanReviewLoop→GUI 无桥 | r806/r859/r879 原型；r884 在线链是另一套（pipeline findings + judge_risks），两套口径并存。 |
 | P0-2 | bbox 只评测未接入；在线 findings 无 bbox 证据链 | 原型内已 join；benchmark56 内嵌旧 GT v1（439 container）→ data_license r898 确认应用内评测仍旧尺（GT v2 852 未接）；bbox r897：MB-01 坐标缩放误判使 v3/Kimi 部分图掉约 4pp。 |
 | P0-3 | 规则/政策层分叉（r788 保守口径 vs `judge_risks`） | 在线 r884 用 judge_risks 三态；离线 r788 status 口径；未统一。 |
@@ -91,3 +91,11 @@
 - **bbox-detect**（STATUS 05:56，r900）：终稿清单 `FINAL_MANIFEST_bbox_detect_r900.md` 27/27、25 项数字断言 25/25；r899 总账 `BBOX_DETECT_SUMMARY_r899.md`：GT v2 best .3984（TP446/852）、oracle 73.9%、clean52 .6954、dense4 .2712；旧尺退役；硬线 90% 未达、NO-GO。
 - **risk-recall**（STATUS 04:15，r920）：巡检终稿 risk 数字一致（r785 回溯 gated zoom 2/31=6.45%，Wilson 上限 20.7%，非验收）；**fp-gate**（04:25，r913）：终稿指针/manifest 29/29、audit 22/22；两线无新数字，等独立 GT。
 - 本目录本轮（r900）仅刷新 STATUS/FLOW_STATUS，重跑 evidence tests 以确认 EA-11（未新增脚本、未改 mainline、未 commit）。
+
+## 7. 08:05 最终刷新（r901）—— HEAD `f6064d8`，EA 全闭环，真实 E2E 补充
+
+- **HEAD `f6064d8`（retrospective v2.1）**，前一条 `dab1725`（EA-11 follow-up + UI1-02/UI4-18 + real browser/VLM E2E + sim stream）；之后无代码改动。最新源文件：server `b602ec1a…` 07:42、shadow_evidence_store `91675da0…` 07:42；wiring `e3752e36…` 03:06、orchestrator `df22b409…`、autonomous `3bbcad06…`、alert_escalation `cf46f991…`、human_review_loop `d87b0125…`。
+- **EA-11 已修 → EA-01..EA-11 全闭环**：evidence_audit r940（08:00）在 HEAD 独立复跑 5 个证据测试文件（r831/r852/r900/r930/r870）→ **33 passed, 0 xfailed**；加 6 个相关回归文件 141 passed。r901 本目录复跑：`flow_postfix_snapshot_r897.py` → r896 复验 **28/28**（246.54 ms）；r900+r831 **23 passed in 2.62s**；另跑 r831+r852+r900+r930 → **31 passed in 2.97s**。残余边界：anchor/digest/audit 为本地 witness，不防同时改 DB/ledger/audit/alerts 的高权限攻击；证据回归通过 ≠ 硬线验收。
+- **真实 E2E（队友，08:00–08:04）**：`qa/REAL_VLM_E2E_FULLCHAIN2_r896.md` — 真实默认 `/api/analyze` 全链（真 multipart、未 mock、glm-4v-flash 实际 5 次模型调用全成功、fallback 未触发）→ status=success，**HTTP 墙钟 36.39 s**，21 项 checks 全 true；`qa/REAL_RTSP_E2E_r896.md` — 本地 MediaMTX + ffmpeg lavfi 推流、真实 RTSP 协议（**非真摄像头**）。
+- **仍未达**：throughput r899 真实 36 s lab 视频 w8 0.706 / w12 0.823 / w16 0.687 FPS（全 <1 FPS；1.042 仅合成 demo）；无独立 test/人工 GT；benchmark56 仍旧 GT v1 439、licenses 仍错未修。**NO-GO 未变**。
+- 本目录本轮只刷新自身快照 JSON/MD、STATUS、FLOW_STATUS；未新增脚本、未改 mainline、未 commit、未碰活服务。

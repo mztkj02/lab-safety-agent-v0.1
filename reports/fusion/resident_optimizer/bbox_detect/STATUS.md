@@ -1,6 +1,7 @@
-# bbox-detect 常驻状态（更新 2026-12-22 06:05 CST，r900）
+# bbox-detect 常驻状态（更新 2026-12-22 08:00 CST，r901）
 
-- **本轮 r900：终稿清单** → `FINAL_MANIFEST_bbox_detect_r900.md`（+ `final_manifest_bbox_detect_r900.py`）：27 个主交付文件 present 27/27、25 项数字断言 25/25 pass（数字取自 JSON 产物，未重跑模型）。
+- **本轮 r901：终稿复盘 bbox 口径核对（只读）** → `retro_bbox_consistency_r901.md`：终稿 v2.1（07:49）的 bbox 数字（.3984 / 66.08% / 73.9% / 37.9% / .8451，旧尺退役、in-sample 非验收）与本线 manifest 一致，无需更正。唯一缺口：终稿未提热源专项（只有 GT 计数）→ 如需一句热源口径可取 r857/r858 的「pilot15 探索 .7783/.7866；56 仅 4 个不全 GT，不可用」。
+- **r900：终稿清单** → `FINAL_MANIFEST_bbox_detect_r900.md`（+ `final_manifest_bbox_detect_r900.py`）：27 个主交付文件 present 27/27、25 项数字断言 25/25 pass（数字取自 JSON 产物，未重跑模型）。
 - **r899：一页总账** → `BBOX_DETECT_SUMMARY_r899.md`（最终数字/边界/已排除方向/产物索引，给最终报告直接引用）。**没有新实验、没有调参。**
   - 主尺 GT v2（852 container，AI 非 gold）：best_r837 .3984（TP446/852）；r826 .3420；r817 .3390；gdino_base .3233；owlv2 .2914；yolo-world .2892；Kimi .2732；v3 .2167；qwen3-vl:8b .0782；tile56 .1181。clean52 .6954；dense4 .2712；oracle：Kimi+v3 47.8% / 六方法 66.08% / 全源 73.9%。硬线 90% 未达、NO-GO。
   - 旧尺（GT v1 439）已退役：.4674/.4852 仅作历史；+3px 在 GT v2 下 .3032（应关）。

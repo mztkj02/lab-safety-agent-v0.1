@@ -1,0 +1,18 @@
+本地 RTSP server 协议实测（非真摄像头）原始输出
+command: .venv\Scripts\python.exe -m pytest tests/test_real_rtsp_e2e_r896.py -v -s
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- D:\XHHinfo\projects\lab-safety-agent-v0.1\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\XHHinfo\projects\lab-safety-agent-v0.1
+plugins: anyio-4.15.1
+collecting ... collected 1 item
+
+tests/test_real_rtsp_e2e_r896.py::test_local_mediamtx_rtsp_protocol_e2e [RTSP] MediaMTX path ready: {"name": "live", "confName": "all_others", "source": {"type": "rtspSession", "id": "4fafc826-7c52-4447-931a-3cc0a46834ae"}, "ready": true, "readyTime": "2026-12-22T07:58:53.777232+08:00", "tracks": ["H264"], "bytesReceived": 12061, "bytesSent": 0, "readers": []}
+[RTSP] probe: {'reachable': True, 'frame_read': True, 'width': 160, 'height': 120, 'fps': 5.0, 'codec': 'h264', 'backend': 'cv2', 'error': ''}
+[RTSP] grab frames: [(1.0, 160, 120, 6510), (2.0, 160, 120, 6950), (3.0, 160, 120, 6819)]
+[RTSP] flask job done: done frames 3 progress {'elapsed_s': 5.93, 'fps': 0.506, 'lag_s': 2.93, 'processed': 3, 'total': 3} meta {'fps': 0.506, 'frames_analyzed': 3, 'meets_1fps': False, 'simulated': True, 'wall_s': 5.927}
+[RTSP] stop-> stopped done '��ȡ���ɼ�' 0.26s frames 0
+PASSED
+
+============================= 1 passed in 25.49s ==============================

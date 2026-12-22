@@ -243,3 +243,10 @@
 ## v2.1 后记（2026-12-22 07:50）：用户点名 1–5 项落地 + EA-11
 
 07:13 用户要求做 1 UI4-18 旧报告/PDF 回填、2 UI1-02 retention 自动清理、3 真浏览器 E2E、4 真 VLM E2E；5 真 RTSP 做不了→模拟流。四项均已补做（详见主复盘 §15.5 / `RETRO_FOLLOWUP_0713_ADDENDUM_r896.md`）：旧报告 6 mock 回填/2 api unknown+PDF同口径；retention_auto 默认 false 的安全 daemon/API/UI（仅 tmp 测试，未真实 apply）；真 Flask+Edge headless 14/14；glm-4v-flash 真实 1 次调用成功；本地 HTTP+真 cv2 模拟流 3 帧/stop 3s 内已取消。另修 r930 EA-11 未引用伪造告警→双向绑定 invalid，证据 135 passed/0 xfailed。最终全量 **4293 passed, 2 skipped, 6 warnings in 174.90s**；代码 **dab1725**；未 push。准确率仍约 62% NO-GO，真 RTSP/独立金标未验。
+
+
+---
+
+## v2.2 后记（2026-12-22 08:10）：真 RTSP 协议 + VLM 默认全链
+
+用户追加“RTSP 和 VLM 能测一下吗”。已做：本地 MediaMTX v1.11.3 RTSP 协议实测（ffmpeg testsrc2→TCP→cv2 3帧、Flask /api/stream start/done/stop 0.26s；**非真摄像头**；含建连 fps=0.506+meets_1fps=false 如实）；VLM 默认 `/api/analyze` multi_agent 全链 HTTP200，glm-4v-flash 5次真调用成功，13071 tokens，36.39s，无 fallback/analysis_errors。r940 复核 EA-01..11 全 PASS（33 passed 0 xfailed）。最终全量 **4294 passed, 2 skipped, 6 warnings in 193.58s**；RTSP test commit `38c02d9`。已 push origin/1221night。仍无独立金标、准确率 NO-GO；本地 RTSP 非真摄像头；无长时流/鉴权；VLM test_client 非独立监听端口。

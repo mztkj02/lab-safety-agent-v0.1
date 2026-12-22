@@ -274,13 +274,15 @@
 
 **07:31 补记（UI1-02 后续）**：`FIX_UI102_RETENTION_FINAL_r896.md` 显示 00:40 时只做「如实说明 + 手动命令」的 UI1-02 已升级为真实保留期清理：新增 `scripts/retention_cleanup_r896.py`；`preferences.retention_auto` 默认 false；server 启动+周期 daemon（`SAFETY_RETENTION_INTERVAL_S` 默认 3600s，测试可调）+ `/api/retention/status|preview|run(confirm:true)`；analyze active/teardown 保护；保护 events/ledger/active/git/未知/共享 upload，DB 坏 fail-closed，删除先原子改名到 trash；state+audit 写 reports/logs。新测 8 passed、相关 25 文件 415 passed。**只 tmp 测试、未真实 apply；未 commit**；边界：只清有 report 的旧 sessions+对应 uploads，孤儿 uploads/其它实验目录不清；进程内 daemon，无跨进程锁。P0/P1 与 3736 passed 终态不变（该轮之后改动不在 00:40 终态内）。
 
+**08:00 补记（监控流）**：`REAL_RTSP_E2E_r896.md` 用本机 MediaMTX + ffmpeg 造 RTSP 流，`probe` 得 160x120/H264/5fps，`grab_frames(n=3)` 得 3 帧（t=1.0/2.0/3.0），`/api/stream/start`（mock:true）3 帧全 `simulated` 无 error、JPEG 200。**这是本机 RTSP server 协议实测，不是真摄像头**；`progress.fps=0.506`、`meets_1fps=false`（elapsed 5.93s 含建连/启动开销；帧时间戳间隔 1s，墙钟口径未改）；stop 在 0.26s 内变 `stopped/phase=done/error=已取消采集`、frames=[]。新测 1 passed（25.49s）；未改 src/server/ui、未 commit。
+
 **提交链（终态）**：`d8d31e7`（828 files）→ `3a7df0d` 是 **23:25 在 `1218noon` 上**的两笔；`1221night` 于 **23:56:27** 从 HEAD 创建（用户 23:55:53 后），所以包含这两笔；**`2edce92`（00:39:18）在 `1221night` 上**，收尾第二轮（commit 信息写明 91/91 IDs、87/87 unique、tests 3736 passed）。`git status` 仍有未跟踪/未提交的复盘与材料文件（**工作区不是 clean**），但第二轮修复本身已经 commit。此前「第二轮未 commit / 未全量」均为中间态，已被本条取代。
 
 ### 6.2 还没完成 / 不可验收的事（与「P1 清零」不矛盾）
 
 - **没有独立测试集**：bbox 与 risk 同一卡点；无人工确认 gold、无未用池；GT v2 仍是 AI 共识；fresh60/60b 无 gold 且已用；r785 回溯。任何「达标」都不可 claim（`METRICS_WEAK_r894.md` §3；`GOALS_r879.md` §0）。
 - **硬线未达**：bbox .3984（距 90% 差 50.2pp）；风险 6.45% 但 CI 上限 20.7%；吞吐 w24 in-stream 1.000、含尾 .817、p95 14.86s/max 27.10s（平均贴线、尾部无余量）。证据链硬线**未全收口**：r900 evidence-audit 自跑 19 passed / 3 xfailed，EA-10 后已修、EA-08/09 未收口，修复后同口径复跑未见落盘（全量另有 2 个旧 xfailed，不能与之混为一谈）；**P1 清零不等于四条硬线达标**（`METRICS_WEAK_r894.md` R1/T1/T2/§3.5；`GOALS_r879.md` §0）。
-- **功能边界仍在**：视频结果不进「分析记录」；监控流未连真 RTSP 摄像头；webhook 已接但只在测试内验（无真实外部通道）；feedback_tuning 默认 off、只读 preview / 待确认 draft、不自动应用（UI 已接）；model_roles 只接 `review.secondary` shadow；accuracy_estimator 真实 n=0；事件级评测不可用；cancel/timeout 的 UI 入口仍是 P2；`RiskLedger/IncidentService` 零生产调用（`CODE_AUDIT_r896_MASTER.md` §4、`LEAD_SESSION_r902_LOG.md` 待办）。
+- **功能边界仍在**：视频结果不进「分析记录」；监控流未连真摄像头（08:00 只有本机 MediaMTX/ffmpeg 的 RTSP 协议 e2e；见 §6.1 补记）；webhook 已接但只在测试内验（无真实外部通道）；feedback_tuning 默认 off、只读 preview / 待确认 draft、不自动应用（UI 已接）；model_roles 只接 `review.secondary` shadow；accuracy_estimator 真实 n=0；事件级评测不可用；cancel/timeout 的 UI 入口仍是 P2；`RiskLedger/IncidentService` 零生产调用（`CODE_AUDIT_r896_MASTER.md` §4、`LEAD_SESSION_r902_LOG.md` 待办）。
 - **安全边界**：r896 是静态审查 + 子 agent 最小复现，**不是独立安全认证**；S4-01 等修复有回归仍不等于全站安全。PF-03：00:40 时是「主文件明文按用户接受保留 + DACL/.bak 收紧」（`FIX_PF03_r896.md`）；**03:07 用户改口后升级为 Windows DPAPI（CurrentUser）磁盘静态加密 + 旧明文自动迁移**，`.bak` 不落明文、损坏密文当空 Key（`FIX_PF03_FINAL_r896.md`；15 新回归、277 passed）；**以 FINAL 为准**。报告注明 server 写路径有「先明文、随后自动加密」的极端崩溃窗口（未改 server/ui）。
 - **数据发布**：benchmark56 许可 15 条待回源、`external_release_ready=false`；仓库转 private 是用户侧待办，报告里未见完成确认（`LEAD_SESSION_r902_LOG.md` 待办；`METRICS_WEAK_r894.md` §3.4）。
 - **P2 未清**：r896 P2 334 条绝大多数仍未逐条修；UX 8 条 P2 仍未修。说「P1 全修」时不要顺带说成「全部 430 条都修完」。

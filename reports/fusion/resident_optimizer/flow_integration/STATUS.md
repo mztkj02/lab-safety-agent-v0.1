@@ -1,6 +1,13 @@
-# flow-integration STATUS（最近轮 r900 刷新，2026-12-22 06:10；上一轮 r899 04:06、r898 02:05、r897 00:15、r896 12-21 22:15、r893 20:08、r891 18:11、r879 16:08、r871 14:10、r859 12:07、r847 10:08、r838 08:07、r827 07:25、r806 00:06）
+# flow-integration STATUS（最近轮 r901 刷新，2026-12-22 08:10；上一轮 r900 06:10、r899 04:06、r898 02:05、r897 00:15、r896 12-21 22:15、r893 20:08、r891 18:11、r879 16:08、r871 14:10、r859 12:07、r847 10:08、r838 08:07、r827 07:25、r806 00:06）
 
-## 最近一轮 r900（06:05 终稿刷新：主线冻结在 `6e3055f`；EA 全收口后又新发现 EA-11；真实视频 1FPS 未过）
+## 最近一轮 r901（08:05 快照刷新：HEAD `f6064d8`，EA-11 已修→EA-01..11 全闭环（r940 复验 33 passed 0 xfailed）；真实 VLM 全链与本地 RTSP 实测完成）
+- **HEAD `f6064d8`（retrospective v2.1）**，前一条 `dab1725`（EA-11 follow-up + real browser/VLM E2E + sim stream）；之后无代码改动（src 最新 07:42 server、shadow_store；wiring 03:06）。
+- **evidence_audit r940（08:00）**：EA-11 已由 `dab1725` 修（verify_alert_bindings 双向：未引用行 `alert_unreferenced`/`alert_duplicate`/`alert_row_invalid`，server 标 invalid_evidence/confirmed=false）；在 HEAD 独立复跑 5 个证据测试文件 → **33 passed, 0 xfailed**；加 6 相关回归文件 141 passed。**EA-01..EA-11 全部闭环，evidence_audit/test_*.py 0 xfail**。残余：anchor/digest/audit 为本地 witness，不防同时改 DB/ledger/audit/alerts 的高权限攻击；证据回归通过 ≠ 硬线验收。
+- **本轮复跑**：`flow_postfix_snapshot_r897.py`（08:05）→ r896 复验 **28/28**（246.54 ms）；r900+r831 gap tests **23 passed in 2.62s**（总 3271.33 ms）；另单独跑 r831+r852+r900+r930 → **31 passed in 2.97s**。当前快照：server `b602ec1a…`（07:42）、shadow_store `91675da0…`（07:42）、wiring `e3752e36…`、orchestrator `df22b409…`、autonomous `3bbcad06…`、alert_escalation `cf46f991…`、human_review_loop `d87b0125…`。
+- **真实 E2E（队友，08:00–08:04 报告）**：`qa/REAL_VLM_E2E_FULLCHAIN2_r896.md`：真实默认 `/api/analyze`（真 multipart、未 mock、glm-4v-flash 实际 5 次模型调用、全部成功、fallback 未触发）→ status=success，HTTP 墙钟 **36.39 s**，21 项 checks 全 true；`qa/REAL_RTSP_E2E_r896.md`：本地 MediaMTX + ffmpeg lavfi 推流、真实 RTSP 协议（**非真摄像头**）。
+- **仍未达**：真实 36 s lab 视频 w8 0.706 / w12 0.823 / w16 0.687 FPS 均 <1 FPS（throughput r899）；无独立 test/人工 GT；数据/许可仍旧尺未修。**NO-GO 未变**。本轮只刷新自身 snapshot JSON/MD/STATUS/FLOW_STATUS；未改 mainline、未 commit。
+
+## 上一轮 r900（06:05 终稿刷新：主线冻结在 `6e3055f`；EA 全收口后又新发现 EA-11；真实视频 1FPS 未过）
 - **主线状态**：HEAD `6e3055f`（03:57 后无代码改动；src 最新 03:44 server / 03:11 shadow_store / 03:06 wiring）；全量 4273 passed / 2 skipped；复盘终稿 `qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md`；P2 334 = fixed 305 / already 21 / wontfix 8 / handoff 0。
 - **证据链**：evidence_audit r930（05:00）在 HEAD 独立复跑 4 个证据测试文件 → 31 passed 0 xfailed（EA-05/06/07/08/09/10 已关闭）；**新发现 EA-11（中高，strict xfail×2）**：`verify_alert_bindings` 只查 ledger 引用过的 alert_id，向 alerts.jsonl 追加**未引用**的伪造行后 `/api/alerts` count=2、evidence_ok=true、伪造行 trusted/confirmed；建议双向校验（未引用行 → `alert_unreferenced`，verify ok=false、标 invalid_evidence）。**本轮复跑 r900+r831+r852+r930 → 29 passed, 2 xfailed（EA-11×2）**。
 - **视频吞吐（新数字）**：throughput r899（04:58）在真实 36 s lab 视频（36 帧，真实 API，无 mock）实测：w8 **0.706 FPS**、w12 0.823、w16 0.687 → **三档全不过 1 FPS（meets_1fps=False）**；r876 的 1.042/1.674 只是合成 demo，不能对外写通用 1FPS 承诺。
