@@ -294,6 +294,12 @@ def notify(
         # generic gateway may return e.g. {"code": 200} and 2xx is success.
         if fmt in ("wecom", "dingtalk"):
             errcode, errmsg = _provider_status(raw_body)
+            if errcode is None:
+                # R2-EV-07：2xx 但非 JSON / 缺 errcode 不是成功（门户登录页/劫持）。
+                return _result(status="error", reason="provider_response_invalid",
+                               http_status=http_status or None,
+                               error="provider response missing errcode (non-JSON or malformed)",
+                               fmt=fmt, host=host, provider_errcode=None, provider_errmsg=None)
         else:
             errcode, errmsg = None, None
         if errcode not in (None, 0, "0"):

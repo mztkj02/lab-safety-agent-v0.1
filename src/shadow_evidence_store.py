@@ -1090,6 +1090,22 @@ class ShadowEvidenceStore:
                 "removed_alert_ids": list(alert_plan.get("removed_alert_ids") or []),
                 "alert_rewind": alert_rewind,
             })
+            if isinstance(alert_rewind, Mapping) and alert_rewind.get("ok") is False:
+                # R2-EV-08：ledger 已截断但 alert 状态没回卷 → 顶层必须 ok=False，调用方才知道要重试/告警。
+                return {
+                    "ok": False, "partial": True,
+                    "error": f"alert_rewind_failed:{alert_rewind.get('error') or 'unknown'}",
+                    "kept": len(keep), "backup": str(bak),
+                    "verify": self.verify_ledger(),
+                    "queue": {"before": len(q_before), "kept": len(q_keep),
+                              "dropped": len(q_before) - len(q_keep)},
+                    "queue_events": {"before": len(ev_before), "kept": len(ev_keep),
+                                     "dropped": len(ev_before) - len(ev_keep)},
+                    "queue_backup": str(q_bak), "queue_events_backup": str(ev_bak),
+                    "removed_review_ids": removed_review_ids,
+                    "removed_feedback_ids": removed_feedback_ids,
+                    "alert_rewind": alert_rewind,
+                }
             return {
                 "ok": True, "kept": len(keep), "backup": str(bak),
                 "verify": self.verify_ledger(),

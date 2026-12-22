@@ -7,6 +7,8 @@ entries are marked stale and not usable as a prior. No pipeline/API wiring.
 """
 from __future__ import annotations
 
+_UNSET = object()  # R2-EV-06：区分“未提供 last_decision”与显式 None
+
 import copy
 import hashlib
 import json
@@ -212,7 +214,7 @@ class RiskLedger:
         container_id: str,
         *,
         visible_image_evidence: Optional[Iterable[Any]] = None,
-        last_decision: Optional[Mapping[str, Any]] = None,
+        last_decision: Optional[Mapping[str, Any]] = _UNSET,
     ) -> Dict[str, Any]:
         """Add image evidence to an entry **without wiping its registered facts**.
 
@@ -239,6 +241,9 @@ class RiskLedger:
                     continue
                 seen.add(fp)
                 merged.append(copy.deepcopy(dict(item)))
+            if last_decision is _UNSET:
+                # R2-EV-06：未传 last_decision 时保留当前最近决策，不能静默清成 None。
+                last_decision = (current.get("entry") or {}).get("last_decision")
             return self.put(cid, ledger_registered_facts=dict(reg or {}),
                             visible_image_evidence=merged, last_decision=last_decision)
 
