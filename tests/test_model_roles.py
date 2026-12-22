@@ -1988,12 +1988,13 @@ def test_decision_and_outcome_to_dict_shapes():
     assert set(dd) == {
         "allowed", "reason", "role", "sample_id", "fallback",
         "remaining_sample_calls", "remaining_total_calls", "remaining_tokens", "circuit_open",
+        "reservation_id",
     }
     assert dd["allowed"] is True and dd["reason"] == "allowed" and dd["fallback"] is None
     assert dd["role"] == mr.REVIEW_SECONDARY and dd["sample_id"] == "s1"
     json.dumps(dd)
 
-    ok = b.record_success("s1", tokens=10, elapsed_s=1.0)
+    ok = b.record_success("s1", tokens=10, elapsed_s=1.0, reservation_id=dd["reservation_id"])
     okd = ok.to_dict()
     assert set(okd) == {
         "ok", "reason", "role", "sample_id", "timed_out", "fallback", "circuit_opened",

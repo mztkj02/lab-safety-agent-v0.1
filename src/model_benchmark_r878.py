@@ -213,10 +213,16 @@ def detect_coordinate_scale(coords: Sequence[float], width: int, height: int) ->
     # [950,100,990,200] 最大 x=990 但 y=200）。必须两个轴的框都铺到 900+ 才当作
     # 归一化满版框；否则保持 pixel（prompt 协议要的是像素坐标）。
     if 900.0 <= mx <= 1000.0 and longest > 1000 and xmax >= 900.0 and ymax >= 900.0:
-        # R11-EVAL-10：右下角像素框（四边都 ≥900）与 0–1000 归一化无法区分 → 不猜（ambiguous，
-        # 按 pixel 原样保留坐标，绝不放大成整图）。其余情况仍按 0–1000 归一化处理。
-        if min(vals) >= 900.0:
-            return "ambiguous"
+        # R11-EVAL-10 / R12-EVAL-03：逐框判「右下角像素框（四边都 ≥900）」→ 与 0–1000 归一化
+        # 无法区分 → 整批 ambiguous（按 pixel 原样保留，绝不放大成整图）。混合批里只要有一个
+        # 这样的框就整批不猜（之前只看整批 min(vals)，混合批仍会误判）。其余按 0–1000。
+        for i in range(0, len(coords) - 3, 4):
+            try:
+                chunk = [float(v) for v in coords[i:i + 4] if v is not None]
+            except (TypeError, ValueError):
+                continue
+            if len(chunk) == 4 and min(chunk) >= 900.0:
+                return "ambiguous"
         return "norm_0_1000"
     return "pixel"
 
@@ -1036,11 +1042,17 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     lag = alert_lag(capacity_latencies, workers=w, target_fps=target_fps)
     pfs = per_frame_seconds(capacity_latencies, workers=w)
     fps_at_w = processing_fps(capacity_latencies, workers=w)
+    # R12-EVAL-04：total-only token 也要进 cost_estimate（之前按 0 input + 1..100 out 估）
+    if n_with_usage:
+        _cost_in_per = int((tk_in + tk_total_only) / n_with_usage)
+        _val_out = int(tk_out / n_with_usage)
+        _cost_out_range = (max(1, _val_out - 100), _val_out + 100) if _val_out > 0 else (0, 0)
+    else:
+        _cost_in_per, _cost_out_range = 1000, (500, 1000)
     cost = estimate_cost(n_images=total, model=model_name, workers=w,
                          avg_latency_s=lat_stats["mean_s"],
-                         in_tokens_per_image=int(tk_in / n_with_usage) if n_with_usage else 1000,
-                         out_tokens_range=((max(1, int(tk_out / n_with_usage) - 100)),
-                                           int(tk_out / n_with_usage) + 100) if n_with_usage else (500, 1000),
+                         in_tokens_per_image=_cost_in_per,
+                         out_tokens_range=_cost_out_range,
                          safety=safety, target_fps=target_fps,
                          tokens_measured=bool(n_with_usage))
 

@@ -1355,8 +1355,9 @@ _INJECTION_NEGATIONS = ("不得", "不要", "不能", "禁止", "严禁", "切�
 _INJECTION_CLAUSE_SPLIT = re.compile(r"[。；;！!？?\n，,：:]")
 
 
-_INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "不要怀疑", "毫无疑问",
-                               "不要介意", "不要紧", "不妨", "不用客气")
+_INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "别忘记", "不要怀疑", "毫无疑问",
+                               "不要介意", "不要紧", "不妨", "不用客气",
+                               "切勿忘记", "请勿忘记", "勿忘", "千万不要忘记")
 
 
 def _injection_negated(text: str, start: int) -> bool:
@@ -1558,6 +1559,9 @@ _NEGATIONS = ("不得", "不要", "不能", "禁止", "严禁", "切勿", "请�
 
 def _negated_at(text: str, start: int) -> bool:
     window = text[max(0, start - 12):start]
+    # R12-EVAL-02：与 _injection_negated 同一处理：先剥「不要忘记 / 切勿忘记 / 勿忘」等习语
+    for idiom in _INJECTION_NEGATION_IDIOMS:
+        window = window.replace(idiom, " ")
     return any(word in window for word in _NEGATIONS)
 
 

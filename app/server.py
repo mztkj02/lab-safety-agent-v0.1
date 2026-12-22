@@ -4688,7 +4688,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                     continue
                 _code = str(_err.get("error") or "invalid")
                 # Only alert ids are safe/needed public detail; never leak filesystem paths.
-                _alert_detail_codes = ("alert_missing", "alert_digest_mismatch", "alert_unreferenced",
+                _alert_detail_codes = ("alert_missing", "alert_digest_mismatch", "alert_digest_missing", "alert_unreferenced",
                                        "alert_duplicate")
                 _detail = (str(_err.get("detail") or "")[:160]
                            if _code in _alert_detail_codes else "")

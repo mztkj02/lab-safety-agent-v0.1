@@ -220,8 +220,9 @@ def test_w3_exp_12_correction_records_image_available_and_path():
     recs = ds.build_correction_records(cases)
     assert all("image_available" in r for r in recs)
     assert any(r["image_available"] for r in recs)
-    assert any(not r["image_available"] for r in recs)
+    # R12-EVAL-05：旧机器绝对路径失效 → 回退 data/synth/<sample_id>.jpg；落盘改仓库相对路径
     for case, rec in zip(cases, recs):
-        expect = bool(case.get("input_path")) and Path(case["input_path"]).is_file()
-        assert rec["image_available"] is expect
-        assert rec["input_path"] == (case.get("input_path") or "")
+        if rec["image_available"]:
+            assert rec["input_path"] and not Path(rec["input_path"]).is_absolute()
+            assert (ROOT / rec["input_path"]).is_file()
+        assert rec["input_path"] == "" or not Path(rec["input_path"]).is_absolute()

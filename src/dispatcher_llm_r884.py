@@ -405,6 +405,13 @@ def _norm_usage(usage: Any) -> Dict[str, int]:
     except (TypeError, ValueError):
         return {}
     if p == 0 and c == 0:
+        # R12-CORE-01：已归一的 total-only dict 再过一次 _norm_usage 会把 total 抹掉 → 幂等
+        try:
+            _t = int(usage.get("total_tokens") or 0)
+        except (TypeError, ValueError):
+            return {}
+        if _t > 0:
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": _t}
         return {}
     return {"prompt_tokens": p, "completion_tokens": c, "total_tokens": p + c}
 
@@ -1287,10 +1294,13 @@ class SecondaryReviewRuntime:
             elapsed = 0.0
         ok = bool(raw.get("ok"))
         if ok:
-            outcome = self.budget.record_success(sample_id, tokens=tokens, elapsed_s=elapsed)
+            outcome = self.budget.record_success(
+                sample_id, tokens=tokens, elapsed_s=elapsed,
+                reservation_id=decision.reservation_id)
         else:
             outcome = self.budget.record_failure(
                 sample_id, reason=str(raw.get("error_kind") or "error"), tokens=tokens, elapsed_s=elapsed,
+                reservation_id=decision.reservation_id,
             )
         audit["call"] = {
             "attempted": True,

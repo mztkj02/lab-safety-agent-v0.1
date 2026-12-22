@@ -1648,6 +1648,7 @@ class JobRuntime:
                     "pending": self._buffer.pending_count if self._buffer is not None else 0,
                     "truncated": self._truncated,
                     "limit_reached": self._limit_reached,
+                    "truncated_unknown": bool(self._limit_reached and self._total is None),
                     "cost_limit_hit": self._cost_limit_hit,
                     "invalid_jobs": self._invalid_jobs,
                     "invalid_job_reasons": list(self._invalid_job_reasons),
@@ -1677,6 +1678,7 @@ class JobRuntime:
                 "stop_reason": self._stop_reason,
                 "truncated": self._truncated,
                 "limit_reached": self._limit_reached,
+                "truncated_unknown": bool(self._limit_reached and self._total is None),
                 "cost_limit_hit": self._cost_limit_hit,
                 "completed": bool(
                     not self._stop_event.is_set() and not self._truncated and not self._cost_limit_hit

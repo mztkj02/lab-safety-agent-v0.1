@@ -1161,6 +1161,7 @@ class CallDecision:
     remaining_total_calls: int = 0
     remaining_tokens: int = 0
     circuit_open: bool = False
+    reservation_id: str = ""
 
     @property
     def fallback(self) -> Optional[str]:
@@ -1177,6 +1178,7 @@ class CallDecision:
             "remaining_total_calls": self.remaining_total_calls,
             "remaining_tokens": self.remaining_tokens,
             "circuit_open": self.circuit_open,
+            "reservation_id": self.reservation_id,
         }
         return data
 
@@ -1319,10 +1321,10 @@ class CallBudget:
         self._lock = threading.RLock()
         self._reserved_tokens = 0
         self._pending_estimates: Dict[str, List[int]] = {}
-        # R11-CORE-03：并发回执可能乱序 → 用「本线程的准入 id」精确匹配，而不是按 sample FIFO pop(0)
+        # R11-CORE-03 / R12-CORE-02：并发回执可能乱序 → begin_call 返回 reservation_id，
+        # 回执带回该 id 精确匹配（线程身份不可靠：同线程可非 LIFO、回执也可能在别的线程）
         self._pending_aids: Dict[str, List[int]] = {}
         self._admission_seq = 0
-        self._thread_admissions = threading.local()
         self._circuit_opened_at: Optional[float] = None
         self._half_open_probe = False
 
@@ -1524,24 +1526,26 @@ class CallBudget:
             self.consecutive_failures = 0
             self._event("circuit_half_open", consecutive_failures=0, total_failures=self.total_failures)
 
-    def _take_admission(self, sample_id: str, action: str) -> None:
-        """MR-05：回执必须有对应的 begin_call 准入（每样本次序一一对应）。"""
+    def _take_admission(self, sample_id: str, action: str,
+                        reservation_id: Optional[str] = None) -> None:
+        """MR-05：回执必须有对应的 begin_call 准入；带 reservation_id 时精确匹配该次准入。"""
         pending = self._pending_estimates.get(sample_id)
         if not pending:
             raise ValueError(
                 f"no admitted call for sample '{sample_id}' before record_{action}; call begin_call first"
             )
         aids = self._pending_aids.get(sample_id) or []
-        stack = getattr(self._thread_admissions, "stack", None) or []
         idx = 0
-        for i in range(len(aids) - 1, -1, -1):
-            if aids[i] in stack:
-                idx = i
-                break
+        if reservation_id not in (None, ""):
+            try:
+                idx = [str(a) for a in aids].index(str(reservation_id))
+            except ValueError:
+                raise ValueError(
+                    f"unknown reservation_id {reservation_id!r} for sample '{sample_id}'"
+                ) from None
         estimate = pending.pop(idx)
-        aid = aids.pop(idx) if idx < len(aids) else None
-        if aid is not None and aid in stack:
-            stack.remove(aid)
+        if idx < len(aids):
+            aids.pop(idx)
         if not pending:
             self._pending_estimates.pop(sample_id, None)
         if not aids:
@@ -1577,11 +1581,6 @@ class CallBudget:
         self._pending_estimates.setdefault(sample_id, []).append(estimated_tokens)
         self._admission_seq += 1
         self._pending_aids.setdefault(sample_id, []).append(self._admission_seq)
-        _stack = getattr(self._thread_admissions, "stack", None)
-        if _stack is None:
-            _stack = []
-            self._thread_admissions.stack = _stack
-        _stack.append(self._admission_seq)
         self._event(
             "call_allowed",
             sample_id=sample_id,
@@ -1599,18 +1598,20 @@ class CallBudget:
             remaining_total_calls=self._remaining_total_calls(),
             remaining_tokens=self._remaining_tokens(),
             circuit_open=False,
+            reservation_id=str(self._admission_seq),
         )
 
     # -- 回执 -------------------------------------------------------------
 
     @_budget_locked
-    def record_success(self, sample_id: str = "default", *, tokens: int = 0, elapsed_s: float = 0.0) -> CallOutcome:
+    def record_success(self, sample_id: str = "default", *, tokens: int = 0, elapsed_s: float = 0.0,
+                       reservation_id: Optional[str] = None) -> CallOutcome:
         """回执一次成功调用；超时或 token 预算违规会被拒绝并给出 fallback 信号。"""
         sample_id = self._validate_sample_id(sample_id)
         tokens = _nonneg_int("tokens", tokens)
         elapsed_s = _nonneg_seconds("elapsed_s", elapsed_s)
 
-        self._take_admission(sample_id, "success")
+        self._take_admission(sample_id, "success", reservation_id)
         self.calls_recorded += 1
         self._add_tokens(tokens)
 
@@ -1669,6 +1670,7 @@ class CallBudget:
         reason: str = "error",
         tokens: int = 0,
         elapsed_s: float = 0.0,
+        reservation_id: Optional[str] = None,
     ) -> CallOutcome:
         """回执一次失败调用；失败/超时参与熔断计数并返回 fallback 信号。"""
         sample_id = self._validate_sample_id(sample_id)
@@ -1678,7 +1680,7 @@ class CallBudget:
             raise ValueError("reason must be a string")
         reason = reason.strip()[:64] or "error"
 
-        self._take_admission(sample_id, "failure")
+        self._take_admission(sample_id, "failure", reservation_id)
         self.calls_recorded += 1
         self._add_tokens(tokens)
 
@@ -1696,6 +1698,7 @@ class CallBudget:
         *,
         elapsed_s: Optional[float] = None,
         tokens: int = 0,
+        reservation_id: Optional[str] = None,
     ) -> CallOutcome:
         """回执一次超时（显式声明，即使 elapsed_s 未记录）；返回 fallback 信号。"""
         if elapsed_s is None:
@@ -1703,7 +1706,8 @@ class CallBudget:
         elapsed_s = _nonneg_seconds("elapsed_s", elapsed_s)
         tokens = _nonneg_int("tokens", tokens)
         return self.record_failure(
-            sample_id, reason="timeout", tokens=tokens, elapsed_s=elapsed_s
+            sample_id, reason="timeout", tokens=tokens, elapsed_s=elapsed_s,
+            reservation_id=reservation_id,
         )
 
     @_budget_locked

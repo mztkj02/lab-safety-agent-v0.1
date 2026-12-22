@@ -647,6 +647,27 @@ def build_eval_records(test: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]]
     return zero, test
 
 
+def _resolve_case_image(input_path: str, sample_id: str) -> str:
+    """R12-EVAL-05：落到仓库相对路径；旧机器的绝对路径失效时回退 data/synth/<sample_id>.jpg。"""
+    candidates: List[Path] = []
+    if input_path:
+        candidates.append(Path(input_path))
+    sid = (sample_id or "").strip()
+    if sid:
+        candidates.append(PROJECT_ROOT / "data" / "synth" / f"{sid}.jpg")
+        candidates.append(PROJECT_ROOT / "data" / "synth" / f"{sid}.png")
+    for cand in candidates:
+        try:
+            if cand.is_file():
+                try:
+                    return cand.resolve().relative_to(PROJECT_ROOT).as_posix()
+                except ValueError:
+                    return str(cand)
+        except OSError:
+            continue
+    return ""
+
+
 def build_correction_records(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """纠错样本：把「系统错判 → 人工纠正」也做成可微调样本。
 
@@ -656,9 +677,10 @@ def build_correction_records(cases: List[Dict[str, Any]]) -> List[Dict[str, Any]
     """
     out: List[Dict[str, Any]] = []
     for i, case in enumerate(cases, 1):
-        input_path = (case.get("input_path") or "").strip()
+        input_path = _resolve_case_image(
+            (case.get("input_path") or "").strip(), str(case.get("sample_id") or ""))
         try:
-            image_available = bool(input_path) and Path(input_path).is_file()
+            image_available = bool(input_path) and (PROJECT_ROOT / input_path).is_file()
         except OSError:
             image_available = False
         out.append({

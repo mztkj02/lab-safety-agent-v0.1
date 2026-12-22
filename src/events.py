@@ -6,6 +6,7 @@ import hashlib
 import json
 import math
 import sqlite3
+import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime
@@ -148,6 +149,9 @@ class EventStore:
     def __init__(self, path: Path | str):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        # R12-SRV-01：sync_reports 的 stat→read→import 与 final import 必须同一临界区，
+        # 否则读过旧报告的在途 sync 会在 final 导入之后把已豁免的 finding 写回。
+        self._import_lock = threading.RLock()
         self._synced_mtimes: Dict[Path, int] = {}
         with self._connect() as conn:
             self._ensure_schema(conn)
@@ -239,6 +243,16 @@ class EventStore:
         sessions_dir: Optional[Path] = None,
     ) -> int:
         """按 report_id + finding 稳定身份幂等导入；已有人工复核不会被覆盖。"""
+        with self._import_lock:
+            return self._import_report_impl(report, report_id, report_path, sessions_dir)
+
+    def _import_report_impl(
+        self,
+        report: Dict[str, Any],
+        report_id: str = "",
+        report_path: Optional[Path] = None,
+        sessions_dir: Optional[Path] = None,
+    ) -> int:
         if not isinstance(report, dict):
             return 0
         sample_id = _text(report.get("sample_id"), "unknown")
@@ -347,19 +361,20 @@ class EventStore:
         if not sessions_dir.exists():
             return 0
         imported = 0
-        for path in sessions_dir.rglob("*_report.json"):
-            try:
-                mtime = path.stat().st_mtime_ns
-            except OSError:
-                continue
-            if self._synced_mtimes.get(path) == mtime:
-                continue
-            try:
-                report = json.loads(path.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                continue
-            imported += self.import_report(report, report_path=path, sessions_dir=sessions_dir)
-            self._synced_mtimes[path] = mtime
+        with self._import_lock:  # R12-SRV-01：整个 stat→read→import 串行化
+            for path in sessions_dir.rglob("*_report.json"):
+                try:
+                    mtime = path.stat().st_mtime_ns
+                except OSError:
+                    continue
+                if self._synced_mtimes.get(path) == mtime:
+                    continue
+                try:
+                    report = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    continue
+                imported += self.import_report(report, report_path=path, sessions_dir=sessions_dir)
+                self._synced_mtimes[path] = mtime
         return imported
 
     def list_events(
