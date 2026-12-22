@@ -1037,7 +1037,10 @@ class Dispatcher:
         """PREFS-14 的排序键。auto 与旧实现逐项一致；policy 的硬约束仍先于 model_policy。"""
         tier = self._tier(backend)
         if self.model_policy == "cheap":
-            # 健康优先，其次成本档（free_local→free_api→paid_api），再 locality 层级。
+            # R3-LLM-04：local_first 的 tier 必须在 cheap 的 health/cost 之前，否则会先发云端。
+            # auto 的 cheap 仍按成本档排序（既有语义，见 test_prefs14）。
+            if self.policy == "local_first":
+                return (tier, health_rank, cost_rank, order)
             return (health_rank, cost_rank, tier, order)
         if self.model_policy == "quality":
             # 保持 locality 策略层级（local_first/api_only/local_only 不被覆盖）；
@@ -1300,6 +1303,15 @@ def _is_local_url(base_url: Any) -> bool:
     return bool(addr.is_loopback or addr.is_unspecified)
 
 
+def _is_insecure_remote_http(base_url: Any) -> bool:
+    """R3-LLM-11：http:// 且非 loopback → 明文泄露。"""
+    try:
+        scheme = urllib.parse.urlsplit(str(base_url or "")).scheme.lower()
+    except ValueError:
+        return False
+    return scheme == "http" and not _is_local_url(base_url)
+
+
 def backend_from_llm_settings(
     settings: Mapping[str, Any] | None = None,
     *,
@@ -1446,6 +1458,10 @@ def build_backends_from_registry(
             skipped.append({"id": entry_id, "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"})
             continue
         if kind == "api":
+            if _is_insecure_remote_http(base_url):
+                # R3-LLM-11：历史 registry 条目的远程 http 同样会明文发 Key 与图片。
+                skipped.append({"id": entry_id, "reason": "远程 http:// 会明文发送 API Key 与图片；请改用 https://"})
+                continue
             key = str(source_env.get(key_env) or "") if key_env else ""
             if require_key and not key:
                 skipped.append({"id": entry_id, "reason": f"未配置环境变量 {key_env}（无 key 先跳过）"})

@@ -16,6 +16,7 @@
 
 import base64
 import io
+import ipaddress
 import json
 import logging
 import mimetypes
@@ -66,6 +67,28 @@ ANTHROPIC_DEFAULT_MODEL = "claude-sonnet-4-5"
 ANTHROPIC_IMAGE_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 
 
+_LOCAL_HTTP_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
+
+
+def is_insecure_remote_http(base_url: Any) -> bool:
+    """R3-LLM-02：http:// 且非本机回环 → API Key 与图片会明文出网。"""
+    try:
+        parts = urlparse(str(base_url or "").strip())
+        host = (parts.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    if parts.scheme.lower() != "http" or not host:
+        return False
+    if host in _LOCAL_HTTP_HOSTS or host.endswith(".localhost"):
+        return False
+    try:
+        if ipaddress.ip_address(host).is_loopback:
+            return False
+    except ValueError:
+        pass
+    return True
+
+
 def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[str, str]:
     """校验 GUI/配置文件设置；空 Key 表示保留原 Key。"""
     settings = {key: str(data.get(key) or LLM_DEFAULTS[key]).strip()
@@ -75,6 +98,8 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
     parsed = urlparse(settings["base_url"])
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise ValueError("接口地址必须是完整的 http(s) URL")
+    if is_insecure_remote_http(settings["base_url"]):
+        raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     if not settings["model"] or len(settings["model"]) > 200:
         raise ValueError("模型名称不能为空且不能超过 200 字符")
     if settings["image_format"] not in ("data_uri", "base64"):
@@ -913,6 +938,7 @@ class OpenAICompatibleVisionLLM(BaseLLM):
                     response_format = False
                     payload.pop("response_format", None)
                     body = json.dumps(payload).encode("utf-8")
+                    attempt -= 1  # R3-LLM-01：降级重试不消耗 attempt（_tune_client max_attempts=1）
                     continue
                 if err.code not in RETRYABLE_STATUS:
                     # 其余 4xx（模型名写错、请求体非法等）重试无益

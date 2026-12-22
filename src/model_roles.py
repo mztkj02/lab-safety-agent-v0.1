@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import copy
+import ipaddress
 import math
 import re
 import threading
@@ -422,6 +423,18 @@ def _base_url_field(
     if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
         errors.append(_error("invalid_base_url", "base_url must be a complete http(s) URL with a host", role=role, field=field_name))
         return "", ""
+    if parts.scheme.lower() == "http":
+        _host = (parts.hostname or "").lower().rstrip(".")
+        _is_local = _host in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
+        if not _is_local:
+            try:
+                _is_local = ipaddress.ip_address(_host).is_loopback
+            except ValueError:
+                _is_local = False
+        if not _is_local:
+            # R3-LLM-03：角色端点远程 http 会明文发送凭据/图片。
+            errors.append(_error("insecure_remote_http", "remote base_url must use https:// (loopback may use http)", role=role, field=field_name))
+            return "", ""
     if parts.username is not None or parts.password is not None:
         errors.append(_error(
             "base_url_userinfo_not_allowed",

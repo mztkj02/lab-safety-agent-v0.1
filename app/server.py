@@ -1430,6 +1430,14 @@ def validate_llm_base_url(value: str) -> str:
     host = (parsed.hostname or "").lower().rstrip(".")
     if parsed.scheme not in {"http", "https"} or not host:
         raise ValueError("接口地址必须是完整的 http(s) URL")
+    if parsed.scheme == "http" and host not in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}:
+        try:
+            _loop = ipaddress.ip_address(host).is_loopback
+        except ValueError:
+            _loop = False
+        if not _loop:
+            # R3-LLM-02：远程 http 会明文发送 API Key 与图片。
+            raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     if os.getenv("SAFETY_ALLOW_PRIVATE_LLM") == "1":
         return value
     if host == "localhost" or host.endswith(".local"):
@@ -7763,7 +7771,8 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 固定 preview 的 cutoff，随后再算一次候选并比对 hash；任何新增/消失/保护状态
         # 变化都失败关闭，token 已消费，409 响应绝不会进入删除。
         res = _retention_execute(apply=True, trigger="manual", now=preview["preview_now"],
-                                 expected_delete_paths=preview["delete_paths"])
+                                 expected_delete_paths=preview["delete_paths"],
+                                 days_override=preview["days"])
         if (not res.get("ok")
                 or _retention_candidates_fingerprint(res) != preview["candidates_hash"]):
             if any(int((res.get("deleted") or {}).get(k) or 0)
