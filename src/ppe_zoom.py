@@ -139,12 +139,14 @@ has_goggles.cache = {}
 def _head_crop(image, box: Tuple[float, float, float, float]):
     x1, y1, x2, y2 = box
     height = y2 - y1
+    if height <= 0 or (x2 - x1) <= 0:  # R2-SRC-LAB-04：零/负高度裁剪会 ValueError，跳过该框
+        return None
     left = int(max(0, x1 - 0.05 * (x2 - x1)))
     top = int(max(0, y1 - 0.05 * height))
     right = int(min(image.width, x2 + 0.05 * (x2 - x1)))
     bottom = int(min(image.height, y1 + 0.6 * height))
     crop = image.crop((left, top, right, bottom))
-    if crop.width < 60:
+    if crop.width < 60 or crop.height < 1:
         return None
     return crop.resize((crop.width * 2, crop.height * 2))
 

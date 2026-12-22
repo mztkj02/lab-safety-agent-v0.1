@@ -116,7 +116,8 @@ def _chinese_alias_hit(text: str, alias: str) -> bool:
         while run_end < len(text) and _CJK_RE.match(text[run_end]):
             run_end += 1
         run = text[run_start:run_end]
-        if _strip_cn_alias_qualifiers(run) == alias:
+        # R2-SRC-LAB-03：alias 自带限定词（无水乙醇/乙醇溶液）时先做精确相等，否则剥完永远不等。
+        if run == alias or _strip_cn_alias_qualifiers(run) == alias:
             return True
     return False
 

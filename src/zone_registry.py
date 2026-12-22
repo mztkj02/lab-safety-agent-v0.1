@@ -21,7 +21,7 @@ DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "zones.j
 _ZONE_ID_RE = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*\Z")
 #: 英文否定词带边界；中文多字否定词在「匹配到的区域词」之前一小段里才算数（W3-MISC-05）。
 _NEGATIVE_RE = re.compile(
-    r"(?<![a-z0-9])(?:other|different|outside|not|except|excluding|another|non)(?![a-z0-9])"
+    r"(?<![a-z0-9])(?:other|different|outside|not|except|excluding|another|non|no|without)(?![a-z0-9])"
     r"|不是|并非|不在|未在|除了|除外|其他|别的|不同|另一个|另外一个|没在"
 )
 #: 单字/短词否定（无/非/没有）只在紧邻区域提及之前才算：
@@ -39,7 +39,7 @@ def _negated_before(text: str, start: int) -> bool:
         return True
     return bool(_NEGATIVE_TAIL_RE.search(window))
 _UNKNOWN_RE = re.compile(
-    r"(?:^|\s)(?:unknown|none|null|n/?a|unregistered|不确定|未知|无法确定|无区域)(?:\s|$)",
+    r"(?<![a-z0-9])(?:unknown|none|null|n/?a|unregistered|不确定|未知|无法确定|无区域)(?![a-z0-9])",
     re.IGNORECASE,
 )
 #: 中文没有空格，不能沿用 _UNKNOWN_RE 的 (?:^|\s)…(?:\s|$) 边界：

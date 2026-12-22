@@ -251,7 +251,8 @@ class KnowledgeBase:
 
     def ensure_built(self) -> None:
         """库不存在或比来源旧时自动重建，避免 Agent 读到空库。"""
-        if not self.json_path.exists():
+        # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
+        if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
             build(self.root)
             self.reload()
             return
