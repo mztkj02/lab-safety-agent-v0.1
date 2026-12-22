@@ -1459,6 +1459,27 @@ P2 334 条只有少量随批顺手修（PIPE-04/05/06、VID-02/04/06、S4-03、S
 
 ---
 
+## 15.7 v2.3 增补：R2–R6 重审与修复（2026-12-22 下午）
+
+v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连续两遍找不到 bug」又做了多轮独立逐行复审：
+
+| 轮 | 对象 | 新增 | 修复 |
+|---|---|---:|---:|
+| R2 | server / UI / src 全量 | P1 18、P2 83、P3 25 | P1 全部 + 绝大多数 P2 |
+| R3 | 补审 llm/fusion/reporting + facts/feedback/experience | 48（P2 25、P3 23） | P2 25 + 1 P3 |
+| R4 | 复审 R3 修复 | 15（P2 9、P3 6） | 14 |
+| R5 | 复审 R4 修复 | 9（P2 3、P3 6） | 7 |
+| R6 | 复审 R5 修复 | 7（P2 3、P3 4） | 5 |
+| R7 | 复审 R6 修复 + R2 遗留 P2 | 见 reaudit7/ | — |
+
+- R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting（合计 29245 行逐行）。
+- 修完 R2 遗留 P2（stream close/stop、JobRuntime stop/成本护栏、chemical_phase、focused storage 门、
+  external_labels 源、reagent bottle、orchestrator 幂等缓存/checkpoint、UI pending YOLO 纠错多条）。
+- 全量：**4397 passed / 2 skipped**（ull_pytest_r6_after_fixes.txt）。
+- 仍未做：R2-UI4-04（fusion run_artifacts 的 MD 下载 404）；R2F-01 wontfix（既有契约锁定）。
+- 详细说明：REAUDIT_R2_R6_说明_r896.md；每轮报告在 
+eaudit2..7/，closure 文档在各目录 R?_CLOSURE_r896.md。
+
 ## 附录 A：r896 审计 430 条完整名录
 
 > 说明：本附录由原 H 稿 `RETRO_APPENDIX_FINDINGS_TABLE_r896.md` 全文并入，仅调整标题层级与附录称法；小节编号 A.x 对应原 H.x，便于与底稿对照。
