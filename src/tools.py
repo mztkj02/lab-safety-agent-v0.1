@@ -236,9 +236,11 @@ class VideoFrameExtractor:
             if frame_count <= 0:
                 positions = list(range(self.max_frames))
             else:
+                # R3-REP-04：分母用 min(max_frames, frame_count)，否则 max_frames > frame_count 时重复取同一帧
+                _n = min(self.max_frames, frame_count)
                 positions = [
-                    min(int(frame_count * (i + 0.5) / self.max_frames), max(frame_count - 1, 0))
-                    for i in range(self.max_frames)
+                    min(int(frame_count * (i + 0.5) / _n), max(frame_count - 1, 0))
+                    for i in range(_n)
                 ]
 
             saved: List[Tuple[Path, float]] = []

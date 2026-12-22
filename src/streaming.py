@@ -556,7 +556,14 @@ class StreamingAnalyzer:
                     # 关闭时未送达事件本来就只能丢 → 清空队列再放哨兵。
                     try:
                         while True:
-                            self._event_queue.get_nowait()
+                            _dropped = self._event_queue.get_nowait()
+                            # R7-A-02：被丢的可能有并发 flush_events() 的 barrier，必须 set 否则永久挂。
+                            if (isinstance(_dropped, tuple) and len(_dropped) == 2
+                                    and _dropped[0] is None and _dropped[1] is not None):
+                                try:
+                                    _dropped[1].set()
+                                except Exception:  # noqa: BLE001
+                                    pass
                     except queue.Empty:
                         pass
                     try:
@@ -564,6 +571,9 @@ class StreamingAnalyzer:
                     except queue.Full:
                         pass
             self._event_thread.join(timeout=2.0)
+            if self._event_thread.is_alive():
+                # R7-A-03：close 已超时返回 → 之后不再把排队事件交给 event_sink。
+                self._event_abandoned = True
         try:
             self.tracker.reset()
         except Exception:  # noqa: BLE001 - shutdown must still complete
@@ -590,6 +600,10 @@ class StreamingAnalyzer:
                 if barrier is not None:
                     barrier.set()
                     continue
+                break
+            if getattr(self, "_event_abandoned", False):
+                if barrier is not None:
+                    barrier.set()
                 break
             try:
                 self.event_sink(row)
@@ -694,39 +708,42 @@ class StreamingAnalyzer:
             threading.Thread(target=_feed_iter, name="stream-iter-feeder", daemon=True).start()
             index = 0
             _want = False
-            while not self._stop.is_set():
-                if not _want:
-                    _iter_credit.release()
-                    _want = True
-                try:
-                    item = _iter_q.get(timeout=0.1)
-                except queue.Empty:
-                    if _iter_done.is_set():
+            try:
+                while not self._stop.is_set():
+                    if not _want:
+                        _iter_credit.release()
+                        _want = True
+                    try:
+                        item = _iter_q.get(timeout=0.1)
+                    except queue.Empty:
+                        if _iter_done.is_set():
+                            break
+                        continue
+                    _want = False
+                    if isinstance(item, StreamFrame):
+                        frame = item
+                    else:
+                        timestamp = index / fps
+                        frame = StreamFrame(index, item, timestamp, self._observation_start + timedelta(seconds=timestamp))
+                    index += 1
+                    if realtime:
+                        if pace_origin is None:
+                            pace_origin = frame.timestamp
+                        delay = wall_started + (frame.timestamp - pace_origin) - self._clock()
+                        if delay > 0:
+                            self._stop.wait(delay)
+                    self._queue.offer(frame)
+                    if max_frames and index >= max_frames:
+                        _iter_limited = True
                         break
-                    continue
-                _want = False
-                if isinstance(item, StreamFrame):
-                    frame = item
-                else:
-                    timestamp = index / fps
-                    frame = StreamFrame(index, item, timestamp, self._observation_start + timedelta(seconds=timestamp))
-                index += 1
-                if realtime:
-                    if pace_origin is None:
-                        pace_origin = frame.timestamp
-                    delay = wall_started + (frame.timestamp - pace_origin) - self._clock()
-                    if delay > 0:
-                        self._stop.wait(delay)
-                self._queue.offer(frame)
-                if max_frames and index >= max_frames:
-                    _iter_limited = True
-                    break
-                if duration > 0 and frame.timestamp >= duration:
-                    _iter_limited = True
-                    break
-            _iter_stop.set()
-            if _iter_err and not _iter_limited:
-                raise _iter_err[0]
+                    if duration > 0 and frame.timestamp >= duration:
+                        _iter_limited = True
+                        break
+                if _iter_err and not _iter_limited:
+                    raise _iter_err[0]
+            finally:
+                # R8-A-05：异常路径也要停 feeder（之前只在正常 break 后 set）
+                _iter_stop.set()
         except Exception as exc:  # noqa: BLE001 - source failures are explicit degraded results
             self._source_error = _redact_url_credentials(f"{type(exc).__name__}: {exc}")
             self._degrade("source", self._source_error)

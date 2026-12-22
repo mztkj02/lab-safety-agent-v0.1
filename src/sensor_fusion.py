@@ -678,7 +678,12 @@ def fuse_events(
             if risk is not None:
                 risks.append(risk)
 
-    for zone in dict.fromkeys(visual["zone"] for visual in visuals if visual["zone"] != "unknown"):
+    # R3-FUS-03：视觉和传感器都要参与（没有 visual 时传感器区域的 gas_monitoring_expected 也要查）
+    for zone in dict.fromkeys(
+        [v["zone"] for v in visuals] + [s["zone"] for s in sensors]
+    ):
+        if zone == "unknown":
+            continue
         if _scene_profile(zone, scene_model, registry)["gas_monitoring_expected"]:
             has_gas = any(
                 _zones_match(sensor["zone"], zone) and _sensor_kind(sensor["type"]) in _GAS_TYPES

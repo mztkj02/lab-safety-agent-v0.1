@@ -325,6 +325,27 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         if not evidence.strip():
             continue
         candidate_status, candidate_severity = "confirmed", "high" if risk_type in {"flammable_near_heat", "spill_or_obstruction", "container_bulging"} else "medium"
+        # R7-B-03：storage 回退的置信度由验证过的 item confidence 推导（之前固定 0.85）。
+        candidate_confidence = 0.85
+        _storage = answer.get("storage")
+        if risk_type == "flammable_near_heat" and isinstance(_storage, dict):
+            _confs = []
+            for _row in _storage.get("items") or []:
+                if not isinstance(_row, dict):
+                    continue
+                if _row.get("is_combustible") is not True or _row.get("on_or_touching_equipment") is not True:
+                    continue
+                _c = _row.get("confidence")
+                if isinstance(_c, bool) or not isinstance(_c, (int, float)):
+                    continue
+                try:
+                    _cf = float(_c)
+                except (OverflowError, ValueError):
+                    continue
+                if math.isfinite(_cf):
+                    _confs.append(_cf)
+            if _confs:
+                candidate_confidence = max(0.0, min(1.0, max(_confs)))
         rule_id = f"FOCUSED-DS-{risk_type.upper()}"
         if risk_type == "reagent_management" and _reagent_liquid_hit(answer):
             rule_id = "FOCUSED-DS-REAGENT-UNLABELED-LIQUID"
@@ -346,7 +367,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
         audit = {
             "input": {
                 "risk_type": risk_type, "rule_id": rule_id, "status": "candidate",
-                "severity": candidate_severity, "confidence": 0.85,
+                "severity": candidate_severity, "confidence": candidate_confidence,
                 "evidence": f"Focused DeepSeek 复核：{evidence}",
                 "evidence_chain": copy.deepcopy(chain), "source_image": image_path.name,
             },
@@ -364,7 +385,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
             severity="uncertain",
             evidence=f"Focused DeepSeek 复核：{evidence}",
             location=image_path.name,
-            confidence=0.85 if candidate_status == "confirmed" else 0.6,
+            confidence=candidate_confidence if candidate_status == "confirmed" else 0.6,
             recommendation="按对应风险类型复核现场并处置。",
             status="uncertain",
             source_image=image_path.name,

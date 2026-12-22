@@ -390,7 +390,15 @@ def _norm_usage(usage: Any) -> Dict[str, int]:
     if completion is None:
         completion = usage.get("output_tokens")
     if prompt is None and completion is None:
-        return {}
+        # R3-LLM-06：只有 total_tokens 的网关 usage 不能整条丢（花费台账漏记）
+        total = usage.get("total_tokens")
+        try:
+            t = int(total)
+        except (TypeError, ValueError):
+            return {}
+        if t <= 0:
+            return {}
+        return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": t}
     try:
         p = max(0, int(prompt or 0))
         c = max(0, int(completion or 0))
@@ -416,6 +424,13 @@ def _capture_client_usage(client: Any, sink: Dict[str, Any]) -> None:
     post = getattr(client, "_post", None)
     if not callable(post):
         return
+    if getattr(post, "_usage_capture_wrapped", False):
+        # R3-LLM-05：已经包过 → 只把 sink 指到这次调用的 dict，不再套一层
+        holder = getattr(post, "_usage_capture_holder", None)
+        if isinstance(holder, dict):
+            holder["sink"] = sink
+        return
+    holder = {"sink": sink}
 
     def _wrapped(*args: Any, **kwargs: Any) -> Any:
         raw = post(*args, **kwargs)
@@ -424,9 +439,13 @@ def _capture_client_usage(client: Any, sink: Dict[str, Any]) -> None:
         except Exception:  # noqa: BLE001 - 取 usage 失败不能影响正常调用
             norm = {}
         if norm:
-            sink["usage"] = norm
+            target = holder.get("sink")
+            if isinstance(target, dict):
+                target["usage"] = norm
         return raw
 
+    _wrapped._usage_capture_wrapped = True  # type: ignore[attr-defined]
+    _wrapped._usage_capture_holder = holder  # type: ignore[attr-defined]
     try:
         client._post = _wrapped
     except Exception:  # noqa: BLE001 - 只读/无 __dict__ 的客户端就放弃采集
@@ -1122,7 +1141,9 @@ class SecondaryReviewRuntime:
             for path in paths:
                 if path.name == name or str(path) == name:
                     return path
-        return paths[0]
+        # R3-LLM-09：匹配不到 source_image 不能静默回退第一帧（会拿错图做 shadow 复核）；
+        # 只有唯一一张图时才无歧义可回退。
+        return paths[0] if len(paths) == 1 else None
 
     @staticmethod
     def _prompt_payload(finding: Any) -> Dict[str, Any]:

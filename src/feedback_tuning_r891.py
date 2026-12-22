@@ -457,6 +457,8 @@ def _read_sqlite_records(
                     "SELECT rowid AS _rowid, * FROM human_review_actions ORDER BY created_at, rowid"
                 )
             ]
+            # R3-FB-10：created_at 是 TEXT，混用空格/ISO 格式时 SQL 排序会把旧裁决排后面 → 按解析后的时间重排
+            rows.sort(key=lambda r: (_time_sort_key(r.get("created_at")), r.get("_rowid") or 0))
             ds["human_review_actions_total"] = len(rows)
             latest: dict[str, dict] = {}
             for row in rows:
@@ -520,6 +522,7 @@ def _read_sqlite_records(
                     "SELECT rowid AS _rowid, * FROM event_reviews ORDER BY reviewed_at, rowid"
                 )
             ]
+            rows.sort(key=lambda r: (_time_sort_key(r.get("reviewed_at")), r.get("_rowid") or 0))
             ds["event_reviews_total"] = len(rows)
             grouped: dict[str, list[dict]] = defaultdict(list)
             for row in rows:

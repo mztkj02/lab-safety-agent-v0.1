@@ -44,7 +44,9 @@ _KB_LOCK_TIMEOUT_S = 30.0
 
 def _kb_lock_path(root: Path) -> Path:
     digest = hashlib.sha256(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:24]
-    return Path(tempfile.gettempdir()) / ("labscope-kb-%s.lock" % digest)
+    # R6-A-03：锁文件不能放 tempfile.gettempdir()（不同 TEMP 的进程会锁不同文件）。
+    # 放用户主目录：同一用户的所有进程一致，且不依赖 TEMP/TMP/TMPDIR。
+    return Path.home() / ("labscope-kb-%s.lock" % digest)
 
 
 _kb_lock_state = threading.local()
@@ -81,8 +83,17 @@ def _kb_process_lock(root: Path):
                     time.sleep(0.02)
         else:
             import fcntl
-            fcntl.flock(fd, fcntl.LOCK_EX)
-            locked = True
+            # R6-A-04：POSIX 也要有超时（LOCK_NB 轮询），不能无限等。
+            _deadline = time.monotonic() + _KB_LOCK_TIMEOUT_S
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= _deadline:
+                        raise RuntimeError("knowledge base is being rebuilt by another process")
+                    time.sleep(0.02)
         _kb_lock_state.depth = 1
         try:
             yield

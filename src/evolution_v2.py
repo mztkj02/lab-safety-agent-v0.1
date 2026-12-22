@@ -28,6 +28,7 @@ from src.evaluate import (  # noqa: E402
     ABSTAIN_STATUSES,
     POSITIVE_STATUSES,
     RISK_TYPES as EVAL_RISK_TYPES,
+    RISK_TYPE_WHITELIST,
     _iter_report_data,
     bootstrap_macro_f1,
     evaluate_run,
@@ -223,8 +224,9 @@ def _macro_f1(labels: Mapping[str, Set[str]], preds: Mapping[str, Set[str]]) -> 
     只平均有金标准支持的白名单类别；调用方把 failed/缺失报告的 preds 置空，
     真风险失败自然计 FN（与 evaluate_run 对 failed 样本的处理一致）。
     """
+    # R3-FB-07：与 evaluate_run 同一白名单（12 类，含 sensor 类），不能只算视觉 7 类
     classes = sorted({rt for truth in labels.values() for rt in truth
-                      if rt in RISK_TYPES})
+                      if rt in RISK_TYPE_WHITELIST})
     scores: List[float] = []
     for rt in classes:
         tp = fp = fn = 0
@@ -254,6 +256,8 @@ def paired_gate(a_reports: Path, b_reports: Path, labels_path: Path,
     - Macro F1 差值及配对 bootstrap 95% CI（按样本重采样，固定种子）；
     - 晋升建议 passed（显著为正或至少非负且达到 min_delta）。
     """
+    if isinstance(n_boot, bool) or not isinstance(n_boot, int) or n_boot < 1:
+        raise ValueError("n_boot 必须 >= 1")  # R3-FB-08
     labels = load_labels(Path(labels_path))
     a_rep = _read_reports(Path(a_reports))
     b_rep = _read_reports(Path(b_reports))

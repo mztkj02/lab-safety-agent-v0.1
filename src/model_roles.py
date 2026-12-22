@@ -32,6 +32,8 @@ from __future__ import annotations
 import copy
 import ipaddress
 import math
+import os
+from url_safety import is_local_http_host
 import re
 import threading
 import time
@@ -425,14 +427,10 @@ def _base_url_field(
         return "", ""
     if parts.scheme.lower() == "http":
         _host = (parts.hostname or "").lower().rstrip(".")
-        _is_local = _host in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
-        if not _is_local:
-            try:
-                _is_local = ipaddress.ip_address(_host).is_loopback
-            except ValueError:
-                _is_local = False
-        if not _is_local:
+        _is_local = is_local_http_host(_host)
+        if not _is_local and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
             # R3-LLM-03：角色端点远程 http 会明文发送凭据/图片。
+            # R5-B-04：与 settings 路径一致，SAFETY_ALLOW_PRIVATE_LLM=1 是逃生门。
             errors.append(_error("insecure_remote_http", "remote base_url must use https:// (loopback may use http)", role=role, field=field_name))
             return "", ""
     if parts.username is not None or parts.password is not None:

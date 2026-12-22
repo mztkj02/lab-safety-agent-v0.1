@@ -16,6 +16,7 @@ import shutil
 import socket
 import sys
 import ipaddress
+from url_safety import is_local_http_host
 import threading
 import time
 import uuid
@@ -1431,12 +1432,8 @@ def validate_llm_base_url(value: str) -> str:
     if parsed.scheme not in {"http", "https"} or not host:
         raise ValueError("接口地址必须是完整的 http(s) URL")
     if (parsed.scheme == "http" and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1"
-            and host not in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}):
-        try:
-            _loop = ipaddress.ip_address(host).is_loopback
-        except ValueError:
-            _loop = False
-        if not _loop:
+            and not is_local_http_host(host)):
+        if True:
             # R3-LLM-02 + R4-LF-01：远程 http 明文；SAFETY_ALLOW_PRIVATE_LLM=1 仍是逃生门。
             raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     if os.getenv("SAFETY_ALLOW_PRIVATE_LLM") == "1":
@@ -4957,7 +4954,8 @@ def create_app(project_root: Path | None = None) -> Flask:
                     reviewer=reviewer,
                     aliases=aliases,
                     sample_id=sample_id,
-                    report_id=str(data.get("report_id") or report.get("report_id") or ""),
+                    report_id=str(data.get("report_id") or report.get("report_id")
+                                  or report_id_for_path(report_path, sessions_dir, report)),
                     frame=frame,
                 )
         except (ValueError, OSError) as err:
@@ -5410,6 +5408,18 @@ def create_app(project_root: Path | None = None) -> Flask:
     def api_report(sample_id: str):
         fmt = request.args.get("format", "json")
         path = _find_report_json(sessions_dir, sample_id, request.args.get("report_id"))
+        if path is None:
+            # R2-UI4-04：fusion run_artifacts 等其它 session root 的记录不在 reports/sessions。
+            # 用 load_analysis_record（扫所有 root）按 record_id 兜底。
+            try:
+                import report_pdf_r875 as _rp
+                _rid = request.args.get("report_id") or sample_id
+                _loaded = _rp.load_analysis_record(_rid, root=project_root)
+                _rpath = (_loaded.get("record") or {}).get("report_path")
+                if _rpath:
+                    path = Path(_rpath)
+            except Exception:  # noqa: BLE001
+                path = None
         if path is None:
             return jsonify({"ok": False, "error": "找不到报告"}), 404
         if fmt == "md":
@@ -7449,8 +7459,16 @@ def create_app(project_root: Path | None = None) -> Flask:
             logger.exception("analysis record detail failed")
             return jsonify({"ok": False, "error": f"读取分析记录失败：{type(err).__name__}"}), 500
         rec = dict(loaded.get("record") or {})
-        rec.pop("report_path", None)
-        return jsonify({"ok": True, "record": rec, "report": loaded.get("report") or {}})
+        report_path = rec.pop("report_path", None)
+        report = loaded.get("report") or {}
+        if isinstance(report, dict) and not report.get("report_id") and report_path:
+            # R8-B-02：旧报告 JSON 没有 report_id → 与 /api/report 一样按路径兜底
+            try:
+                report = dict(report)
+                report["report_id"] = report_id_for_path(Path(report_path), sessions_dir, report)
+            except Exception:  # noqa: BLE001
+                pass
+        return jsonify({"ok": True, "record": rec, "report": report})
 
     @app.get("/api/report/<path:record_key>/pdf")
     def api_report_pdf(record_key: str):

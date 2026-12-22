@@ -281,10 +281,13 @@ def run_active_evidence(findings, image=None, llm=None, evaluator=None, *, cfg=N
                 else:
                     parsed, resp_tokens, err = _parse_result(raw)
                     reported = _reported_usage_total(raw)
-                    if reported is not None:
+                    if reported is not None and reported > 0:
                         # usage.total_tokens is authoritative and already includes prompt tokens.
                         # Replace this attempt's prompt pre-charge with the true total (do not add both).
                         budget.tokens = attempt_t0 + reported
+                    elif reported is not None:
+                        # R3-FACT-06：0 或小于 prompt 预扣的 total 不可信（不能退掉预扣）
+                        budget.tokens = attempt_t0 + max(int(reported), int(prompt_tokens))
                     else:
                         budget.charge_tokens(resp_tokens)
                     if budget.tokens > budget.max_tokens: err = "token_budget_exceeded"; stop = True

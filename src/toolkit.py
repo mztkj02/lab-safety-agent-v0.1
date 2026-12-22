@@ -588,7 +588,7 @@ class ToolRegistry:
                 summary="无历史案例",
             )
         text = "；".join(
-            f"{c.get('original_risk_type')}→{c.get('correct_risk_type') or '未改'}（{c.get('note', '')[:40]}）"
+            f"{c.get('original_risk_type')}→{c.get('correct_risk_type') or '未改'}（{(c.get('note') or '')[:40]}）"
             for c in cases
         )
         return ToolResult(

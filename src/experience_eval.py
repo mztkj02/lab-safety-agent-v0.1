@@ -168,7 +168,7 @@ def call_model(
     try:
         raw = llm.analyze_image(prompt, image_path, task="experience_eval")
         elapsed = round(time.time() - started, 2)
-        if not isinstance(raw, dict) or not raw.get("risk_type"):
+        if not isinstance(raw, dict) or not str(raw.get("risk_type") or "").strip():
             return {"ok": False, "error": f"返回缺少 risk_type：{str(raw)[:160]}",
                     "answer": {}, "seconds": elapsed}
         return {"ok": True, "answer": _normalize_answer(raw), "error": "",
@@ -319,9 +319,8 @@ def run_model(
         labels = list(dict.fromkeys(r["gold"]["risk_type"] for r in records))
         metrics = score(rows, labels)
         errors = [{"id": r["id"], "error": r["error"]} for r in rows if not r["ok"]]
-        avg_seconds = round(
-            sum(r["seconds"] for r in rows if r["ok"]) / max(1, sum(1 for r in rows if r["ok"])), 2
-        )
+        # R3-EXP-04：对全部 rows 求均值（失败/超时行也计时；只算 ok 会系统性低估）
+        avg_seconds = round(sum(r["seconds"] for r in rows) / len(rows), 2) if rows else 0.0
         results["modes"][mode] = {
             "metrics": metrics,
             "rows": rows,
@@ -349,6 +348,8 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     lines.append("")
     lines.append(f"- 生成时间：{meta['generated_at']}")
     lines.append(f"- 测试集：`{meta['eval_file']}`（{meta['total_records']} 张，全部未进入经验包）")
+    if meta.get("subset"):
+        lines.append(f"- ⚠ 本报告为 --limit {meta.get('limit')} 的分层抽样**子集**（非全量评测）。")
     lines.append(f"- 经验包：教训 {meta['lessons']} 条 / 硬负样本 {meta['hard_negatives']} 条 / "
                  f"规则 {meta['rules']} 条 / 提示块 {meta['prompt_chars']} 字符")
     lines.append(f"- 模型：{', '.join(r['model'] for r in payload['results'])}")
@@ -855,6 +856,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "eval_file": "dataset/eval_test.jsonl",
             "total_records": len(records),
+            # R3-EXP-07：--limit 抽样要能看出来（否则 10 条冒烟写成全量）
+            "limit": int(args.limit or 0),
+            "subset": bool(args.limit and args.limit > 0 and args.limit < len(records)),
+            "record_ids": [r.get("id") for r in records],
             "lessons": len(experience.get("confusion_lessons", [])),
             "hard_negatives": len(experience.get("hard_negatives", [])),
             "rules": len(experience.get("rules", [])),

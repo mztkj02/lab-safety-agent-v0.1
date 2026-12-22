@@ -81,6 +81,9 @@ def _flags_of(row: Mapping[str, Any], violations: Dict[str, int]) -> List[str]:
         if any(p not in {"liq", "heat", "comb"} for p in parts):
             violations["flags_offlist"] += 1
         flags.extend(p for p in parts if p in {"liq", "heat", "comb"})
+    elif raw is not None:
+        # R3-FACT-07：flags 写成对象/数字等非法类型 → 记 violation（之前静默丢）
+        violations["flags_bad_type"] += 1
     attrs = row.get("attrs") if isinstance(row.get("attrs"), Mapping) else {}
     for key, code in (("contains_liquid", "liq"), ("is_active_heat", "heat"), ("material_combustible", "comb")):
         cell = attrs.get(key) if isinstance(attrs, Mapping) else None
@@ -90,14 +93,18 @@ def _flags_of(row: Mapping[str, Any], violations: Dict[str, int]) -> List[str]:
     return flags
 
 
-def _label_of(row: Mapping[str, Any]) -> str:
+def _label_of(row: Mapping[str, Any], violations: Optional[Dict[str, int]] = None) -> str:
     raw = row.get("label")
     if isinstance(raw, Mapping):
         raw = raw.get("status")
     if raw is None and isinstance(row.get("attrs"), Mapping) and isinstance(row["attrs"].get("label"), Mapping):
         raw = row["attrs"]["label"].get("status")
     text = str(raw or "").strip().lower()
-    return text if text in LABELS else ""
+    if text in LABELS:
+        return text
+    if text and violations is not None:
+        violations["label_offlist"] += 1  # R3-FACT-07：表外 label 不能静默清空
+    return ""
 
 
 def _evidence_of(row: Mapping[str, Any]) -> str:
@@ -148,7 +155,7 @@ def _parse_inventory(raw_obj: Mapping[str, Any], violations: Dict[str, int]) -> 
         elif not any(abs(conf - a) < 1e-6 for a in CONF_ANCHORS):
             violations["confidence_offanchor"] += 1
         flags = _flags_of(row, violations)
-        label = _label_of(row)
+        label = _label_of(row, violations)
         ev = _evidence_of(row)
         bb_raw = row.get("bb", row.get("approx_bbox", row.get("bbox_norm_xyxy")))
         bb = None

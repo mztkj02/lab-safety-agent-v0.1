@@ -10,10 +10,14 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import shutil
 import tempfile
+import threading
+import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -116,6 +120,49 @@ class CorrectionRecord:
         )
 
 
+_CS_LOCK = threading.RLock()
+
+
+@contextmanager
+def _correction_lock(path: Path):
+    """R3-FB-09：CorrectionStore 的 load-modify-save 要跨线程 + 跨进程串行。"""
+    with _CS_LOCK:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(path) + ".lock", os.O_CREAT | os.O_RDWR, 0o600)
+        locked = False
+        try:
+            deadline = time.monotonic() + 10.0
+            while True:
+                try:
+                    if os.name == "nt":
+                        import msvcrt
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    else:
+                        import fcntl
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("corrections file is busy")
+                    time.sleep(0.01)
+            yield
+        finally:
+            if locked:
+                try:
+                    if os.name == "nt":
+                        import msvcrt
+                        os.lseek(fd, 0, os.SEEK_SET)
+                        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                    else:
+                        import fcntl
+                        fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+            os.close(fd)
+
+
 class CorrectionStore:
     """纠错记录读写。人工确认前默认 ``pending``，不会影响识别。"""
 
@@ -141,7 +188,8 @@ class CorrectionStore:
             "corrections": [record.to_dict() for record in records],
         }
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
+        # R3-FB-09：唯一 tmp 名，避免并发 save 互踩同一个 .tmp
+        tmp = self.path.with_name(self.path.name + "." + uuid.uuid4().hex[:8] + ".tmp")
         tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp.replace(self.path)
 
@@ -168,9 +216,10 @@ class CorrectionStore:
             report_id=report_id,
             frame=frame,
         )
-        records = self.load()
-        records.append(record)
-        self.save(records)
+        with _correction_lock(self.path):
+            records = self.load()
+            records.append(record)
+            self.save(records)
         return record
 
     def _set_status(self, correction_id: str, status: str, reviewer: str) -> CorrectionRecord:
@@ -180,14 +229,15 @@ class CorrectionStore:
         reviewer = str(reviewer or "").strip()
         if not reviewer:
             raise ValueError("人工确认必须填写 reviewer")
-        records = self.load()
-        for record in records:
-            if record.correction_id == correction_id:
-                record.status = status
-                record.reviewer = reviewer
-                record.reviewed_at = _now()
-                self.save(records)
-                return record
+        with _correction_lock(self.path):
+            records = self.load()
+            for record in records:
+                if record.correction_id == correction_id:
+                    record.status = status
+                    record.reviewer = reviewer
+                    record.reviewed_at = _now()
+                    self.save(records)
+                    return record
         raise KeyError(f"找不到纠错记录：{correction_id}")
 
     def approve(self, correction_id: str, reviewer: str) -> CorrectionRecord:

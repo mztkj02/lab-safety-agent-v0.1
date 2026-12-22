@@ -333,11 +333,23 @@ def cmd_dataset(args) -> None:
 
 def cmd_evaluate(args) -> None:
     labels = load_labels(Path(args.labels))
-    names = args.names.split(",") if args.names else None
+    # R3-REP-03：--names 校验与 evaluate.py 的独立入口一致（否则重名静默覆盖 out-json）
+    if args.names is not None:
+        names = [name.strip() for name in args.names.split(",")]
+        if len(names) != len(args.reports):
+            raise SystemExit("--names 的数量必须与 --reports 相同")
+        if any(not name for name in names):
+            raise SystemExit("--names 中不能有空名称")
+        if len(set(names)) != len(names):
+            raise SystemExit("--names 不能有重复名称（会覆盖 out-json 中的结果）")
+    else:
+        names = [Path(r).name for r in args.reports]
+        if len(set(names)) != len(names):
+            raise SystemExit("多个 --reports 目录同名，请用 --names 指定唯一实验组名称")
     runs = []
     for idx, reports in enumerate(args.reports):
         reports_dir = Path(reports)
-        name = names[idx] if names and idx < len(names) else reports_dir.name
+        name = names[idx]
         predictions = load_predictions(reports_dir)
         runs.append((name, reports_dir, evaluate_run(labels, predictions, load_costs(reports_dir))))
     print(render_console(runs))

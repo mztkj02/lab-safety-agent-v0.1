@@ -63,6 +63,7 @@ import threading
 import time
 import urllib.error
 import urllib.parse
+from url_safety import is_local_http_host
 import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -1304,12 +1305,14 @@ def _is_local_url(base_url: Any) -> bool:
 
 
 def _is_insecure_remote_http(base_url: Any) -> bool:
-    """R3-LLM-11：http:// 且非 loopback → 明文泄露。"""
+    """R3-LLM-11：http:// 且非 loopback → 明文泄露。R4-LF-07：与其它三处同一名单。"""
     try:
-        scheme = urllib.parse.urlsplit(str(base_url or "")).scheme.lower()
+        _parts = urllib.parse.urlsplit(str(base_url or ""))
+        scheme = _parts.scheme.lower()
+        host = _parts.hostname or ""
     except ValueError:
         return False
-    return scheme == "http" and not _is_local_url(base_url)
+    return scheme == "http" and not is_local_http_host(host)
 
 
 def backend_from_llm_settings(
@@ -1461,7 +1464,7 @@ def build_backends_from_registry(
             skipped.append({"id": entry_id, "reason": "本地权重只出框，不是对话后端（走 bbox_fusion）"})
             continue
         if kind == "api":
-            if _is_insecure_remote_http(base_url):
+            if _is_insecure_remote_http(base_url) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
                 # R3-LLM-11：历史 registry 条目的远程 http 同样会明文发 Key 与图片。
                 skipped.append({"id": entry_id, "reason": "远程 http:// 会明文发送 API Key 与图片；请改用 https://"})
                 continue
@@ -1485,7 +1488,7 @@ def build_backends_from_registry(
                     health=_registry_health(entry), note=str(entry.get("display_name") or ""),
                 )
         elif kind == "local_endpoint":
-            if _is_insecure_remote_http(base_url):
+            if _is_insecure_remote_http(base_url) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
                 # R4-LF-06：local_endpoint 指向远程 http 同样明文。
                 skipped.append({"id": entry_id, "reason": "local_endpoint 远程 http:// 会明文发送图片；请改用 https://"})
                 continue

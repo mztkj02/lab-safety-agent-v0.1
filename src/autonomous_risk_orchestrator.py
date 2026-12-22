@@ -628,6 +628,9 @@ class ShadowRiskOrchestrator:
         self._tracks: dict[str, dict[str, Any]] = {}
         self._ledger = EvidenceLedger()
         self._human_review_queue: list[dict[str, Any]] = []
+        # R8-A-04：每帧结果里的 human_review_queue 快照共享这份「已拷贝」条目列表（浅拷贝列表头），
+        # 避免每帧 deepcopy 整个队列 → O(n²) 内存。外部改动结果快照不会触达内部队列。
+        self._queue_snapshot_cache: list[dict[str, Any]] = []
         # r896 ORCH-01: snapshot of mutable runtime state after each ledger record.
         # Keyed by ledger index so a ledger rollback can restore heat/debounce/queue
         # together with the truncated evidence chain.
@@ -722,6 +725,7 @@ class ShadowRiskOrchestrator:
                 self._human_review_queue[:int(checkpoint["human_review_queue_len"])])
         else:
             self._human_review_queue = copy.deepcopy(checkpoint.get("human_review_queue", []))
+        self._queue_snapshot_cache = [copy.deepcopy(e) for e in self._human_review_queue]
 
     # -- internal track helpers --------------------------------------------- #
     def _get_track(self, key: str, camera_id: str, track_id: str) -> dict[str, Any]:
@@ -748,6 +752,7 @@ class ShadowRiskOrchestrator:
         bucket = self._recent_frames.setdefault(key, {})
         cached = copy.deepcopy(result)
         if isinstance(cached, dict) and isinstance(cached.get("human_review_queue"), list):
+            cached["human_review_queue_len"] = len(cached["human_review_queue"])
             cached["human_review_queue"] = []  # R7-A-07：幂等缓存不存整队列深拷贝（O(n²) 内存）
         bucket[frame_key] = cached
         # R2-AUX-02：不再按 64 条 FIFO 逐出 —— 被挤出的 frame_id 重放会重新计 debounce 造假告警。
@@ -1037,6 +1042,7 @@ class ShadowRiskOrchestrator:
                 "auto_confirm": False,
             }
             self._human_review_queue.append(queue_entry)
+            self._queue_snapshot_cache.append(copy.deepcopy(queue_entry))
 
         # Capture AFTER the ledger entry and any queue append so index i describes
         # the runtime state immediately after record i.
@@ -1065,7 +1071,7 @@ class ShadowRiskOrchestrator:
             "alert_triggered_this_frame": alert_triggered,
             "alert_status": ALERT_STATUS_PENDING if alert else None,
             "human_review_enqueued": frame_decision == FRAME_HUMAN,
-            "human_review_queue": copy.deepcopy(self._human_review_queue),
+            "human_review_queue": list(self._queue_snapshot_cache),
             "ledger_index": entry["index"],
             "prev_hash": entry["prev_hash"],
             "record_hash": entry["record_hash"],
@@ -1214,7 +1220,13 @@ class ShadowRiskOrchestrator:
             cached = self._recent_frames.get(key, {}).get(frame_key)
             if cached is not None:
                 duplicate = copy.deepcopy(cached)
-                duplicate["human_review_queue"] = copy.deepcopy(self._human_review_queue)
+                _qlen = duplicate.pop("human_review_queue_len", None)
+                if isinstance(_qlen, int):
+                    # R8-A-06：重放要还原「当时的」队列快照（队列只 append，取前缀即可），
+                    # 不能拿当前更长的队列（同输入输出不再一致）。
+                    duplicate["human_review_queue"] = list(self._queue_snapshot_cache[:_qlen])
+                else:
+                    duplicate["human_review_queue"] = list(self._queue_snapshot_cache)
                 duplicate["duplicate_ignored"] = True
                 duplicate["duplicate_of_ledger_index"] = cached.get("ledger_index")
                 duplicate["alert_triggered_this_frame"] = False

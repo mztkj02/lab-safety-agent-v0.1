@@ -123,7 +123,9 @@ def test_flammable_unverified_distance_requires_calibrated_confidence():
 
 
 def test_flammable_storage_second_opinion_requires_visible_contact():
-    assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": True}]}) is True
+    # R2-SRC-LAB-05：storage 回退也要求逐项 confidence + evidence。
+    assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": True}]}) is False
+    assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": True, "confidence": 0.9, "evidence": "纸张贴在加热板表面"}]}) is True
     assert _flammable_storage_hit({"heating_equipment": True, "combustible_on_equipment": True, "items": [{"is_combustible": True, "on_or_touching_equipment": False}]}) is False
 
 

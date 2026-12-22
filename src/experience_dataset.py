@@ -28,6 +28,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import hashlib
 import json
 import time
@@ -778,7 +779,10 @@ def check_no_leakage(experience: Dict[str, Any], test_ids: set) -> None:
     就变成了「模型背下了答案」，指标再漂亮也没意义。
     """
     blob = json.dumps(experience, ensure_ascii=False)
-    leaked = sorted(sid for sid in test_ids if sid in blob)
+    # R3-EXP-05：按标识符边界匹配（dev id 以 test id 为前缀不再误报）
+    leaked = sorted(
+        sid for sid in test_ids if sid and re.search(r"(?<![A-Za-z0-9_])" + re.escape(sid) + r"(?![A-Za-z0-9_])", blob)
+    )
     if leaked:
         raise RuntimeError(
             f"经验包泄漏了 {len(leaked)} 个 test 样本：{leaked[:5]}…"

@@ -17,6 +17,7 @@
 import base64
 import io
 import ipaddress
+from url_safety import is_local_http_host
 import json
 import logging
 import mimetypes
@@ -79,13 +80,8 @@ def is_insecure_remote_http(base_url: Any) -> bool:
         return False
     if parts.scheme.lower() != "http" or not host:
         return False
-    if host in _LOCAL_HTTP_HOSTS or host.endswith(".localhost"):
+    if is_local_http_host(host):
         return False
-    try:
-        if ipaddress.ip_address(host).is_loopback:
-            return False
-    except ValueError:
-        pass
     return True
 
 
@@ -121,7 +117,12 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
         raise ValueError("API Key 过长")
     settings["api_key"] = key
     # 只有用户显式选择时，GUI 保存的配置才允许覆盖环境变量。
-    settings["override_env"] = bool(data.get("override_env", False))
+    _override = data.get("override_env", False)
+    if isinstance(_override, str):
+        # R3-LLM-10：bool("false") 是 True → 严格解析字符串布尔
+        settings["override_env"] = _override.strip().lower() in {"1", "true", "yes", "on"}
+    else:
+        settings["override_env"] = bool(_override)
     return settings
 
 
@@ -163,6 +164,8 @@ def load_llm_settings(project_root: Path | None = None) -> Dict[str, str]:
     if path.exists():
         try:
             raw_payload = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(raw_payload, dict):
+                raise ValueError("llm_config.json 必须是 JSON 对象")  # R3-LLM-07
             saved = validate_llm_settings(raw_payload)
         except (OSError, ValueError, TypeError):
             saved = {}
@@ -287,9 +290,9 @@ def _is_intranet_host(host: str) -> bool:
     """判断主机是否属于内网/本机，需要绕过系统代理直连。"""
     if not host:
         return False
-    host = host.lower().strip("[]")
-    if host in ("localhost",):
-        return True
+    host = host.lower().strip("[]").rstrip(".")
+    if host in ("localhost",) or is_local_http_host(host):
+        return True  # R3-LLM-08：::1 / 0.0.0.0 / localhost. 也走直连
     for prefix, _ in _PRIVATE_NETS:
         if host.startswith(prefix):
             return True

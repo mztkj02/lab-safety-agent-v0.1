@@ -261,7 +261,8 @@ def validate_base_url(base_url: Any, *, allow_insecure_remote: bool = False) -> 
     netloc = parts.netloc.lower()
     path = parts.path.rstrip("/")
     normalized = urlunsplit((scheme, netloc, path, "", ""))
-    if not allow_insecure_remote and _is_insecure_remote_url(normalized):
+    if (not allow_insecure_remote and _is_insecure_remote_url(normalized)
+            and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1"):
         raise ProfileError("远程端点必须使用 https://（本机回环地址可用 http://）；明文传输会泄露 API Key 与图片")
     return normalized
 
@@ -1578,7 +1579,7 @@ def build_llm_callable(
     else:
         raise ProfileError("profile 必须是 profile id 或 profile 对象")
 
-    if _is_insecure_remote_url(raw.get("base_url")):
+    if _is_insecure_remote_url(raw.get("base_url")) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
         raise ProfileError("该模型档案的 base_url 使用远程 http://，会明文发送 API Key 与图片；请改用 https://")
 
     protocol = raw["protocol"] if raw["protocol"] in PROTOCOLS else _infer_protocol(raw["provider"], raw["base_url"])

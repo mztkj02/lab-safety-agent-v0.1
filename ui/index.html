@@ -4156,12 +4156,18 @@ async function approveBboxCorrection() {
     try {
       const pending = await api('/api/yolo/corrections?status=pending');
       if (token !== state.bboxLoadToken) return;
+      // R7-B-05：回包期间用户可能已切到新提交的纠错卡 → 不能拿旧 pending 覆盖它。
+      if (!state.bboxCorrection || state.bboxCorrection.correction_id !== record.correction_id) return;
       const mine = (pending.corrections || []).filter(c => (!c.sample_id || c.sample_id === state.report.sample_id) &&
         (!c.report_id || c.report_id === (state.report.report_id || '')));
       state.bboxPending = mine;
       const next = mine.find(c => c.correction_id !== record.correction_id);
       if (next) { state.bboxCorrection = next; renderBboxCorrection(); }
-    } catch (e) { /* pending 列表不可用时保留已批准卡片 */ }
+    } catch (e) {
+      // R7-B-06：重拉失败 → 清掉"还有 N 条"提示（已批准卡没有批准按钮）。
+      state.bboxPending = [];
+      renderBboxCorrection();
+    }
   } catch (err) {
     if (token === state.bboxLoadToken) renderBboxCorrection('批准失败：' + err.message + '。未改变状态，可重试。');
   } finally { if (button) button.disabled = false; }

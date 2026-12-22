@@ -136,14 +136,29 @@ def merge_frame_states(frame_results) -> List[Dict[str, Any]]:
                     continue
                 candidates.append((score, det_index, row_index))
 
-        candidates.sort(key=lambda item: item[0], reverse=True)
-        used_rows = set()
+        # R7-A-08：Kuhn 增广路求最大匹配（贪心只是极大匹配，不是最大）。邻接表按分数降序。
+        adjacency: List[List[int]] = [[] for _ in dets]
+        for _score, det_index, row_index in sorted(candidates, key=lambda item: -item[0]):
+            adjacency[det_index].append(row_index)
+        match_row: Dict[int, int] = {}
+
+        def _augment(det_index: int, seen: set) -> bool:
+            for row_index in adjacency[det_index]:
+                if row_index in seen:
+                    continue
+                seen.add(row_index)
+                other = match_row.get(row_index)
+                if other is None or _augment(other, seen):
+                    match_row[row_index] = det_index
+                    return True
+            return False
+
+        for det_index in range(len(dets)):
+            _augment(det_index, set())
+
         assigned = set()
-        for _score, det_index, row_index in candidates:
-            if det_index in assigned or row_index in used_rows:
-                continue
+        for row_index, det_index in match_row.items():
             assigned.add(det_index)
-            used_rows.add(row_index)
             det = dets[det_index]
             row = merged[row_index]
             row["confidence"] = max(float(row.get("confidence") or 0), float(det.get("confidence") or 0))

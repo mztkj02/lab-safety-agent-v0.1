@@ -657,19 +657,25 @@ def _safe_float(value: Any, default: float = 0.0) -> float:
 def _summary_counts(result: Dict[str, Any]) -> Dict[str, Any]:
     summary = result.get("summary") if isinstance(result.get("summary"), dict) else {}
     findings = result.get("findings") if isinstance(result.get("findings"), list) else []
+    active = [f for f in findings if isinstance(f, dict)
+              and str(f.get("status")).lower() not in {"rejected", "resolved"}]
     high = summary.get("high_risk")
     if high is None:
         high = sum(1 for f in findings if isinstance(f, dict) and str(f.get("severity")).lower() == "high"
                    and str(f.get("status")).lower() not in {"rejected", "resolved"})
     needs_review = summary.get("needs_human_review")
     if needs_review is None:
-        needs_review = sum(1 for f in findings if isinstance(f, dict) and f.get("needs_human_review"))
+        needs_review = sum(1 for f in active if f.get("needs_human_review"))
     total = summary.get("total")
     if total is None:
-        total = len(findings)
+        total = len(active)  # R3-REP-06：无 summary 的回退不再把 rejected/resolved 计入
+    effective = summary.get("effective")
+    if effective is None:
+        effective = sum(1 for f in findings if isinstance(f, dict)
+                        and str(f.get("status")).lower() in {"confirmed", "simulated", "uncertain"})
     return {
         "total": int(_safe_float(total)),
-        "effective": int(_safe_float(summary.get("effective", total))),
+        "effective": int(_safe_float(effective)),
         "high": int(_safe_float(high)),
         "needs_review": int(_safe_float(needs_review)),
         "conflict": int(_safe_float(summary.get("conflict_count", len(result.get("conflicts") or [])))),
@@ -1389,7 +1395,7 @@ def _default_session_roots(root: Path) -> List[Path]:
     roots: List[Path] = [root / "reports" / "sessions"]
     fusion = root / "reports" / "fusion"
     for pattern in ("*/run_artifacts/sessions", "*/*/run_artifacts/sessions",
-                    "*/run_artifacts/sessions", "*/*/*/run_artifacts/sessions"):
+                    "*/*/*/run_artifacts/sessions"):  # R3-REP-05：去掉重复 pattern
         try:
             roots.extend(sorted(path for path in fusion.glob(pattern) if path.is_dir()))
         except OSError:
