@@ -186,6 +186,10 @@ def test_settings_clear_saved_key_button_and_wiring():
 def test_settings_clear_saved_key_node_confirm_and_reload(tmp_path):
     script = _PRELUDE + r"""
 let settingsBusy = false;
+let settingsLoadSeq = 0;
+global.renderLocalWeightsNotice = () => {};
+global.renderEnv = () => {};
+global.fetch = async () => ({ ok: true, json: async () => ({ backend: 'mock' }) });
 const state = { live: true, settings: { has_saved_key: true, has_api_key: true, key_source: 'file' } };
 let confirms = 0, confirmMessage = '', apiCalls = [], errMessage = '';
 global.confirm = (m) => { confirms += 1; confirmMessage = String(m); return true; };

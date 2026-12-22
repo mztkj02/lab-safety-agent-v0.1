@@ -77,10 +77,12 @@ def test_ui2_01_duty_alerts_not_from_filtered_event_array():
     assert "state.dutyAlerts" in duty
     assert "loadDutyAlertCount()" in load, "loadEvents 必须刷新全库告警计数"
     counter = _fn("loadDutyAlertCount")
-    assert "/api/events?limit=100000" in counter
+    # R2-UI2-01：改读服务端全库 SQL 聚合端点，不再把截断的 /api/events 单页当全库。
+    assert "/api/events/duty-alert-count" in counter
     assert "state.dutyAlertsError" in counter
+    assert "duty_alert_count" in counter
     # 失败不得把 old 值改成 0；只有成功才覆盖 dutyAlerts。
-    assert "state.dutyAlerts = (data.events || []).filter(dutyAlertEvent).length" in counter
+    assert "state.dutyAlerts = n" in counter
 
 
 def test_ui2_01_global_count_survives_filter_and_error(tmp_path):
@@ -91,7 +93,7 @@ const st = {
 };
 global.state = st;
 global.reportReviewCount = () => 0;
-let apiImpl = async () => ({ ok: true, events: [{ severity: 'high' }, { severity: 'low' }] });
+let apiImpl = async () => ({ ok: true, duty_alert_count: 1, count: 1 });
 global.api = (...a) => apiImpl(...a);
 (async () => {
   await loadDutyAlertCount();

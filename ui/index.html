@@ -1529,10 +1529,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <div class="r892-row"><button type="button" class="secondary" id="retentionPreviewBtn">预览可清理项（不删除）</button><button type="button" class="secondary" id="retentionApplyBtn" disabled>确认清理…</button><span class="hint" id="retentionMsg" aria-live="polite"></span></div>
           <pre class="cleanup-cmd" id="retentionSummary">尚未预览。</pre>
           <p class="hint" id="retentionLast">上次清理：—</p>
-          <details><summary style="cursor:pointer;">旧版命令行（可选，等效命令）</summary>
-            <pre class="cleanup-cmd" id="cleanupPreviewCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py</pre>
-            <pre class="cleanup-cmd" id="cleanupApplyCmd">.venv/Scripts/python.exe scripts/cleanup_by_prefs_r885.py --apply</pre>
-          </details>
+          <p class="hint" style="margin:6px 0 0;">R2-UI1-01：<code>scripts/cleanup_by_prefs_r885.py --apply</code> 是旧版白名单清理，只按修改时间判断，<b>不检查 events / ledger / 当前 run 引用</b>，会删掉上面承诺保护的历史报告与上传——<b>不等效，已不再提供，切勿用于保留策略</b>。清理只走上面的“预览 → 确认清理”（新服务端清理）。</p>
         </details>
         <label class="switch" for="prefAccuracyOptin"><input id="prefAccuracyOptin" type="checkbox" /> 用我的复核反馈在本机估算这套配置的准确率</label>
         <p class="hint">只在本机计算，不上传云端；默认关闭；不开启时不会读取本地复核记录。</p>
@@ -1733,7 +1730,7 @@ const state = {
   dutyAlerts: null, dutyAlertsError: '', dutyAlertsSeq: 0,
   bboxFrame: '', bboxDrawing: false, bboxStart: null, bboxCorrection: null, bboxLoadToken: 0, bboxLoadedKey: '',
   aiOverview: null, aiError: '', pendingAiPreset: null, aiOverviewSeq: 0,
-  settings: null, settingsDirty: false, versionsError: '',
+  settings: null, settingsDirty: false, prefsDirty: false, versionsError: '',
   modelAccuracy: null, fusionSources: null, modelRefError: '', modelRefSeq: 0,
   fusionBusy: '', fusionDraft: {}, fusionMsg: null,
   gatewayStatus: null, gatewayError: '', gatewayLoading: false, gatewaySeq: 0,
@@ -2494,16 +2491,19 @@ function dutyAlertEvent(event) {
 
 /**
  * 值班台「需关注告警」必须是全库口径：事件页的筛选/分页结果会写进 state.events，
- * 不能用它来数告警。这里单独拉一次不带筛选的事件（limit 取大值），并单独记错误，
- * 读取失败时保留上一次读数、在界面写明可能过期，绝不把失败当成 0。
+ * 不能用它来数告警。R2-UI2-01：旧代码 GET /api/events?limit=100000 实际被 server 截成
+ * 最新 1000 条，1000+ 时旧告警被静默漏数/假清零。现在读 server 的全库 SQL 聚合端点
+ * /api/events/duty-alert-count（不分页/不受筛选）。读取失败保留上次读数并标可能过期。
  */
 async function loadDutyAlertCount() {
   if (!state.live) { state.dutyAlerts = null; state.dutyAlertsError = ''; state.dutyAlertsSeq++; return; }
   const seq = ++state.dutyAlertsSeq;
   try {
-    const data = await api('/api/events?limit=100000');
+    const data = await api('/api/events/duty-alert-count');
     if (seq !== state.dutyAlertsSeq) return;
-    state.dutyAlerts = (data.events || []).filter(dutyAlertEvent).length;
+    const n = data && (data.duty_alert_count != null ? data.duty_alert_count : data.count);
+    if (typeof n !== 'number' || !isFinite(n) || n < 0) throw new Error('告警计数响应无效');
+    state.dutyAlerts = n;
     state.dutyAlertsError = '';
     renderDutyOverview();
   } catch (err) {
@@ -2550,7 +2550,7 @@ async function loadSettings() {
   const seq = ++settingsLoadSeq;
   try {
     const data = await api('/api/settings');
-    if (seq !== settingsLoadSeq) return false;
+    if (seq !== settingsLoadSeq || state.settingsDirty) return false;
     renderSettings(data.settings);
     if (state.pendingAiPreset) {
       const preset = state.pendingAiPreset;
@@ -2622,6 +2622,7 @@ function readSettings() {
 async function saveSettings(testOnly = false) {
   if (settingsBusy) return;
   settingsBusy = true;
+  settingsLoadSeq++;  // R2-UI2-02：写操作开始即作废所有在途 GET，旧响应不得覆盖新值
   const button = $(testOnly ? 'testSettings' : 'saveSettings');
   for (const id of ['saveSettings', 'testSettings', 'clearSavedApiKey']) if ($(id)) $(id).disabled = true;
   try {
@@ -2662,17 +2663,36 @@ async function clearSavedApiKey() {
   if (!btn || btn.hidden || btn.disabled) return;
   if (!confirm('确定清除 configs/llm_config.json 中已保存的 API Key？\n\n只清除这个旧单模型配置里保存的 Key（保留服务商 / 地址 / 模型等其它设置），不会删除模型档案或环境变量中的 Key。清除后本页将重新读取设置，若没有其它 Key 将进入演示模式。')) return;
   settingsBusy = true;
+  settingsLoadSeq++;  // 作废旧 GET，避免把 has_saved_key=true 又填回来
   for (const id of ['saveSettings', 'testSettings', 'clearSavedApiKey']) if ($(id)) $(id).disabled = true;
   try {
     const data = await api('/api/settings/clear_api_key', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
     });
-    renderSettings(data.settings || state.settings || {});
+    if (state.settingsDirty) {
+      // R2-UI2-03：用户有未保存修改时只更新 Key 相关状态，不能整表回填吞掉输入。
+      state.settings = Object.assign({}, state.settings || {}, data.settings || {});
+      const s = state.settings;
+      $('setApiKey').placeholder = s.has_api_key ? '已配置 Key（留空保留）' : '请输入 API Key';
+      if (btn) { btn.hidden = !s.has_saved_key; btn.disabled = !s.has_saved_key || !state.live; }
+    } else {
+      renderSettings(data.settings || state.settings || {});
+    }
     const envStill = !!(data.settings && data.settings.has_api_key);
-    $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.cleared ? '已清除 configs/llm_config.json 中保存的 API Key。' : '没有已保存的 API Key（幂等，无变化）。'}${envStill ? ' 环境变量中的 Key 仍然生效。' : ' 已重新读取设置；当前没有生效的 Key，将进入演示模式。'}${data.note ? ' ' + esc(data.note) : ''}</div>`;
+    $('settingsMsg').innerHTML = `<div class="banner info" role="status">${data.cleared ? '已清除 configs/llm_config.json 中保存的 API Key。' : '没有已保存的 API Key（幂等，无变化）。'}${envStill ? ' 环境变量中的 Key 仍然生效。' : ' 已重新读取设置；当前没有生效的 Key，将进入演示模式。'}${data.note ? ' ' + esc(data.note) : ''}${state.settingsDirty ? ' 其它未保存修改已保留。' : ''}</div>`;
     loadAiOverview();
     loadModelRef();
     loadGatewayStatus(false);
+    // R2-UI2-04：清 Key 后与保存路径一致刷新运行模式 / 上传目的地，不能继续宣称真实 API。
+    try {
+      const res = await fetch('/api/status');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const status = await res.json();
+      renderLocalWeightsNotice(status);
+      renderEnv(status.backend, true);
+    } catch (e2) {
+      $('settingsMsg').innerHTML += `<div class="banner warn" role="alert">Key 已清除，但运行状态刷新失败：${esc(e2.message || e2)}；请刷新页面确认当前模式。</div>`;
+    }
   } catch (err) {
     $('settingsMsg').innerHTML = `<div class="banner err" role="alert">清除已保存的 API Key 失败：${humanErrorHtml(err)}</div>`;
   } finally {
@@ -3342,12 +3362,17 @@ function applyAiPreset(key) {
 }
 
 /* ---------------- 试剂登记表 ---------------- */
+let inventorySeq = 0;
 async function loadInventory() {
+  const seq = ++inventorySeq;
   try {
     const res = await fetch('/api/inventory');
     if (!res.ok) throw new Error('bad inventory');
-    renderInventory(await res.json());
+    const data = await res.json();
+    if (seq !== inventorySeq) return;  // R2-UI2-05：迟到旧 GET 不得覆盖写后的新列表
+    renderInventory(data);
   } catch (e) {
+    if (seq !== inventorySeq) return;
     $('invWarnings').innerHTML = '';
     $('invList').innerHTML = '<p class="empty">登记表读取失败（后端未连接？）。旧相容性提醒已清除，避免把过期结果当真。</p><button type="button" class="ghost" id="invRetry">重试</button>';
     const retry = $('invRetry'); if (retry) retry.addEventListener('click', loadInventory);
@@ -3391,6 +3416,7 @@ function renderInventory(data) {
 async function submitInventory() {
   const name = $('invName').value.trim();
   if (!name) { $('invMsg').textContent = '先填名称'; return; }
+  inventorySeq++;  // 使在途 GET 失效
   const payload = {
     name,
     hazard_class: $('invHazard').value,
@@ -3417,6 +3443,7 @@ async function submitInventory() {
 
 async function removeInventory(name) {
   if (!confirm(`从登记表删除「${name}」？删除后系统不会再记得它。`)) return;
+  inventorySeq++;  // 使在途 GET 失效
   try {
     const data = await api('/api/inventory/' + encodeURIComponent(name), { method: 'DELETE' });
     $('invMsg').textContent = `已删除 ${name}`;
@@ -4079,7 +4106,8 @@ async function submitBboxCorrection(event) {
     state.bboxCorrection = data.correction;
     renderBboxCorrection();
   } catch (err) {
-    $('bboxResult').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
+    if (state.bboxCorrection) renderBboxCorrection('提交失败：' + err.message);
+    else $('bboxResult').innerHTML = `<div class="banner err" role="alert">${esc(err.message)}</div>`;
   } finally {
     button.disabled = false;
     button.textContent = '记录 YOLO 纠错（待确认）';
@@ -4110,7 +4138,8 @@ async function approveBboxCorrection() {
   const record = state.bboxCorrection;
   const token = state.bboxLoadToken;
   const reviewer = $('bboxReviewer').value.trim();
-  if (!record || !reviewer) { $('bboxResult').innerHTML = '<div class="banner err">请先填写提交人/复核人。</div>'; return; }
+  if (!record) return;
+  if (!reviewer) { renderBboxCorrection('请先填写提交人/复核人。'); const rv = $('bboxReviewer'); if (rv) rv.focus(); return; }
   const button = $('approveBbox');
   button.disabled = true;
   try {
@@ -4910,7 +4939,9 @@ async function runConnectionTestFromGuide() {
   button.disabled = true;
   try {
     const loaded = await loadSettings();
-    if (!loaded) return;
+    // R2-UI3-05：loadSettings 在 settingsDirty 时按设计返回 false（不覆盖未保存输入）；
+    // 此时应直接用当前表单测连接，而不是静默空转。
+    if (!loaded && !state.settingsDirty) return;
     await saveSettings(true);
   } finally {
     button.disabled = wasDisabled;
@@ -5265,7 +5296,9 @@ function openRecommendedProfile(key) {
   try { wrap.scrollIntoView({ block: 'start' }); } catch (e) { /* 忽略 */ }
   $('profileApiKey').focus();
 }
+let profileSaveBusy = false;
 async function saveProfile(withTest) {
+  if (profileSaveBusy) return;  // R2-UI3-S03：防双击重复 POST 生成重复档案
   const name = $('profileName').value.trim();
   const model = $('profileModel').value.trim();
   const nameErr = $('profileNameError');
@@ -5285,6 +5318,7 @@ async function saveProfile(withTest) {
   body.protocol = $('profileProtocol').value || inferProfileProtocol(body.provider, body.base_url);
   const key = $('profileApiKey').value.trim();
   if (key) body.api_key = key;
+  profileSaveBusy = true;
   try {
     const data = editing
       ? await r892Json('/api/profiles/' + encodeURIComponent(editing), 'PATCH', body)
@@ -5305,6 +5339,8 @@ async function saveProfile(withTest) {
     }
   } catch (err) {
     r892SetMsg('profilesMsg', `<div class="banner err">保存失败：${esc(err.message)}</div>`);
+  } finally {
+    profileSaveBusy = false;
   }
 }
 async function testProfileById(id, quiet) {
@@ -5355,6 +5391,10 @@ async function clearProfileKey(id) {
 async function toggleProfileTask(id, task, checked) {
   const p = r892ProfileById(id); if (!p) return;
   const tasks = { recognition: !!(p.tasks || {}).recognition, risk: !!(p.tasks || {}).risk, orchestrator: !!(p.tasks || {}).orchestrator };
+  // R2-UI3-03：连续勾选时 p.tasks 还是旧的；以当前 DOM 勾选状态为准，避免后一 PATCH 覆盖前一修改。
+  document.querySelectorAll('input[data-prof-task]').forEach(cb => {
+    if (cb.dataset.profId === id) tasks[cb.dataset.profTask] = !!cb.checked;
+  });
   tasks[task] = !!checked;
   try {
     const res = await r892Json('/api/profiles/' + encodeURIComponent(id) + '/tasks', 'PATCH', tasks);
@@ -5385,6 +5425,8 @@ function onProfilesChange(e) {
 /* ---------------- 偏好 / 准确率估算 / 花费 ---------------- */
 async function loadPreferences() {
   if (!state.live) return;
+  // R2-UI3-02：未保存的偏好修改不能被切 tab / 清理后的服务端回填静默覆盖。
+  if (state.prefsDirty) return;
   try {
     const data = await api('/api/preferences');
     r892.prefs = data.prefs || {};
@@ -5395,6 +5437,7 @@ async function loadPreferences() {
   loadAccuracyEstimate(false);
 }
 function fillPreferences(p) {
+  state.prefsDirty = false;
   $('prefHumanReview').checked = p.human_review_enabled !== false;
   $('prefHighRiskImmediate').checked = p.high_risk_immediate === true;
   $('prefDebounce').value = p.alert_debounce_frames ?? 2;
@@ -5419,6 +5462,12 @@ function r892ReadPrefs() {
     feedback_tuning_optin: $('prefFeedbackTuning').checked,
   };
 }
+function invalidateRetentionPreview(msg) {
+  state.retentionPreview = null;
+  const b = $('retentionApplyBtn'); if (b) b.disabled = true;
+  const s = $('retentionSummary'); if (s) s.textContent = msg || '偏好已更改，请重新预览。';
+  const m = $('retentionMsg'); if (m && msg) m.textContent = msg;
+}
 async function savePreferences() {
   $('prefMsg').textContent = '保存中…';
   try {
@@ -5426,6 +5475,8 @@ async function savePreferences() {
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
     r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
+    // R2-UI3-01：偏好变了，旧预览的 token 已绑定旧 prefs 指纹 → 必须重新预览。
+    invalidateRetentionPreview('偏好已保存，旧清理预览已失效，请重新预览。');
     loadAccuracyEstimate(false);
     loadCostSummary();
     loadRetentionStatus();
@@ -5440,6 +5491,7 @@ async function resetPreferences() {
     r892.prefs = data.prefs || {};
     fillPreferences(r892.prefs);
     r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
+    invalidateRetentionPreview('偏好已恢复默认，旧清理预览已失效，请重新预览。');
     loadAccuracyEstimate(false);
     loadCostSummary();
     loadRetentionStatus();
@@ -5497,7 +5549,7 @@ function renderFeedbackTuningPreview(data) {
   const neg = Array.isArray(ex.negative) ? ex.negative : [];
   const sug = Array.isArray(data.threshold_suggestions) ? data.threshold_suggestions : [];
   const per = (stats.per_type && typeof stats.per_type === 'object') ? stats.per_type : {};
-  const pct = v => Number.isFinite(Number(v)) ? (Number(v) * 100).toFixed(1) + '%' : '—';
+  const pct = v => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) ? '—' : (Number(v) * 100).toFixed(1) + '%';
   let h = `<div class="banner info"><b>只读预览 · 不自动应用</b> · status ${esc(data.status || '—')} · n_feedback ${esc(data.n_feedback ?? stats.n_records ?? '—')} · preview_only=${data.preview_only === true}</div>`;
   if (warnings.length) h += `<div class="banner warn" role="status"><b>警告（${warnings.length}）：</b><ul style="margin:5px 0 0;padding-left:18px;">${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   h += `<h4>复核统计（stats）</h4><dl class="r892-kv"><dt>记录 / 纠正率</dt><dd>n=${esc(stats.n_records ?? '—')} · confirmed ${esc(stats.n_confirmed ?? '—')} · rejected ${esc(stats.n_rejected ?? '—')} · changed ${esc(stats.n_changed ?? '—')} · correction_rate ${esc(pct(stats.correction_rate))} · human_reviewed ${esc(stats.human_reviewed ?? stats.n_human_reviewed ?? '—')} · auto_case ${esc(stats.auto_case ?? '—')}</dd></dl>`;
@@ -5969,6 +6021,7 @@ async function runVideoAnalysis() {
     r892.videoTimer = setInterval(pollVideoJob, 1000);
     await pollVideoJob();
   } catch (err) {
+    $('waiting').hidden = true;  // R2-UI4-02：失败时不能继续显示“正在分析素材”
     $('videoBox').hidden = false;
     $('videoBox').innerHTML = `<div class="banner err" role="alert">视频分析失败：${esc(err.message)}</div>`;
     setStatus('分析失败', 'failed');
@@ -6462,6 +6515,11 @@ function bindR892() {
   on('profileCancel', 'click', closeProfileForm);
   on('prefSave', 'click', savePreferences);
   on('prefReset', 'click', resetPreferences);
+  ['prefHumanReview', 'prefHighRiskImmediate', 'prefDebounce', 'prefWorkers', 'prefMaxCost',
+   'prefRetention', 'prefRetentionAuto', 'prefAccuracyOptin', 'prefFeedbackTuning'].forEach(id => {
+    on(id, 'input', () => { state.prefsDirty = true; });
+    on(id, 'change', () => { state.prefsDirty = true; });
+  });
   on('feedbackTuningPreview', 'click', () => loadFeedbackTuningPreview(true));
   on('feedbackTuningDraft', 'click', requestFeedbackTuningDraft);
   on('accuracyRefresh', 'click', () => loadAccuracyEstimate(true));
@@ -6481,8 +6539,11 @@ function bindR892() {
   on('retentionPreviewBtn', 'click', previewRetention);
   on('retentionApplyBtn', 'click', applyRetention);
   on('recordsOpenCleanup', 'click', () => {
+    // R2-UI1-02 / UI4-01：cleanupBox 在隐藏的 settings panel 里，必须先切 tab 再展开/滚动。
+    const tab = $('tab-settings'); if (tab) selectTab(tab);
     const box = $('cleanupBox'); if (box) box.open = true;
-    const pref = $('prefsBox'); if (pref && pref.scrollIntoView) pref.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const pref = $('prefsBox');
+    if (pref && pref.scrollIntoView) requestAnimationFrame(() => pref.scrollIntoView({behavior: 'smooth', block: 'start'}));
   });
   on('dlPdf', 'click', downloadCurrentPdf);
   const pb = $('profilesBox'); if (pb) { pb.addEventListener('click', onProfilesClick); pb.addEventListener('change', onProfilesChange); }
@@ -6492,6 +6553,12 @@ function bindR892() {
 function retentionBrief(r) {
   if (!r) return '尚无清理结果。';
   const c = r.counts || {};
+  const d0 = r.deleted || {};
+  if (r.partial === true || (r.ok === false && ((d0.sessions || 0) + (d0.uploads || 0) > 0))) {
+    // R2-UI4-03：partial=true 表示已经删了一部分，不能再显示“清理未执行”。
+    return `清理部分完成：已删除 ${d0.sessions || 0} 个旧报告目录、${d0.uploads || 0} 个上传目录；有错误：` +
+      (r.error || ((r.errors || [])[0] || {}).error || '未知错误');
+  }
   if (r.ok === false) {
     return '清理未执行：' + (r.error || ((r.errors || [])[0] || {}).error || '未知错误');
   }
@@ -6512,7 +6579,7 @@ async function loadRetentionStatus() {
   try {
     const st = await api('/api/retention/status');
     $('retentionLast').textContent = retentionLastText(st);
-    $('prefRetentionAuto').checked = st.retention_auto === true;
+    if (!state.prefsDirty) $('prefRetentionAuto').checked = st.retention_auto === true;
     return st;
   } catch (err) {
     $('retentionLast').textContent = '读取 retention 状态失败：' + err.message;
@@ -6524,7 +6591,8 @@ function setRetentionPreview(r) {
   $('retentionSummary').textContent = retentionBrief(r);
   const c = (r && r.counts) || {};
   const n = (c.sessions_to_delete || 0) + (c.uploads_to_delete || 0);
-  $('retentionApplyBtn').disabled = !(r && r.ok !== false && r.dry_run !== false && n > 0);
+  const hasToken = !!(r && (r.preview_token || r.preview_id));
+  $('retentionApplyBtn').disabled = !(r && r.ok !== false && r.dry_run !== false && n > 0 && hasToken);
 }
 async function previewRetention() {
   $('retentionMsg').textContent = '预览中…';
@@ -6548,15 +6616,23 @@ async function applyRetention() {
   const n = (c.sessions_to_delete || 0) + (c.uploads_to_delete || 0);
   if (!n) { $('retentionMsg').textContent = '没有可清理项。'; return; }
   if (!confirm(`确认删除 ${c.sessions_to_delete || 0} 个旧报告目录与 ${c.uploads_to_delete || 0} 个上传目录？此操作不可恢复；被引用的项目已保护。`)) return;
+  const token = r.preview_token || r.preview_id;
+  if (!token) { invalidateRetentionPreview('预览缺少 token，已失效，请重新预览。'); return; }
   $('retentionMsg').textContent = '清理中…';
   try {
-    const out = await r892Json('/api/retention/run', 'POST', {confirm: true});
+    const out = await r892Json('/api/retention/run', 'POST', {confirm: true, preview_token: token});
     setRetentionPreview(out);
     $('retentionMsg').textContent = out.ok === false ? '清理有错误：' + (out.error || ((out.errors || [])[0] || {}).error || '未知错误') : '清理完成。';
     await loadRetentionStatus();
     if (typeof loadAnalysisRecords === 'function') loadAnalysisRecords();
   } catch (err) {
-    $('retentionMsg').textContent = '清理失败：' + err.message;
+    if (err && (err.status === 409 || String(err.code || '').indexOf('retention_') === 0)) {
+      // R2-RET-01：token 过期/重放、偏好或候选清单变化 → 409 且不删任何东西；清掉旧预览。
+      invalidateRetentionPreview('预览已失效（偏好或候选清单已变化），未执行清理；请重新预览。');
+      $('retentionMsg').textContent = err.message || '预览已失效，请重新预览。';
+    } else {
+      $('retentionMsg').textContent = '清理失败：' + err.message;
+    }
   }
 }
 
@@ -7338,11 +7414,15 @@ async function loadIncidentLedger() {
     else html += incRows.map(x => `<div class="event-detail" style="display:block;margin-top:8px;"><b>${esc(x.incident_id)}</b> · ${esc(x.state)} · ${esc(x.risk_type)} · ${esc(x.severity)}<div class="hint">区域 ${esc(x.zone || '—')} · 次数 ${esc(x.event_count ?? 0)} · 最近事件 ${esc(x.last_event_id || '—')}</div></div>`).join('');
     html += `<h4 style="margin-top:14px;">风险台账（${esc(led.count ?? ledRows.length)}）</h4>`;
     if (!ledRows.length) html += '<p class="hint">暂无台账记录。</p>';
-    else html += ledRows.slice(0, 100).map(x => {
-      const ev = Array.isArray(x.visible_image_evidence) ? x.visible_image_evidence : [];
-      const dec = x.last_decision || {};
-      return `<div class="event-detail" style="display:block;margin-top:8px;"><b>${esc(x.container_id)}</b> · ${esc(x.status)} · v${esc(x.version)} · 证据 ${ev.length} 条<div class="hint">风险 ${esc(dec.risk_type || '—')} · 状态 ${esc(dec.status || '—')} · 指纹 ${esc(x.fingerprint || '—')}</div></div>`;
-    }).join('');
+    else {
+      const shown = ledRows.slice(0, 100);
+      html += shown.map(x => {
+        const ev = Array.isArray(x.visible_image_evidence) ? x.visible_image_evidence : [];
+        const dec = x.last_decision || {};
+        return `<div class="event-detail" style="display:block;margin-top:8px;"><b>${esc(x.container_id)}</b> · ${esc(x.status)} · v${esc(x.version)} · 证据 ${ev.length} 条<div class="hint">风险 ${esc(dec.risk_type || '—')} · 状态 ${esc(dec.status || '—')} · 指纹 ${esc(x.fingerprint || '—')}</div></div>`;
+      }).join('');
+      if (ledRows.length > shown.length) html += `<p class="hint">R2-UI4-05：仅显示前 ${shown.length} 条，共 ${ledRows.length} 条（服务端上限）。</p>`;
+    }
     box.innerHTML = html;
   } catch (err) { box.innerHTML = `<div class="banner err" role="alert">读取事件/台账失败：${esc(err.message || err)}</div>`; }
 }
