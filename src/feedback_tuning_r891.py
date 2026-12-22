@@ -648,6 +648,7 @@ def _read_ledger_records(
     ds["files"] = [p.name for p in files]
     # R3-FB-02：先收集 ledger 里的 withdraw 镜像，被撤回的手工 feedback 不能再计入。
     withdrawn_feedback_ids: set[str] = set()
+    withdrawn_review_ids: set[str] = set()
     for _p in files:
         try:
             _lines = _p.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -664,10 +665,24 @@ def _read_ledger_records(
             if not isinstance(_rec, Mapping):
                 continue
             _rt = _text(_rec.get("record_type") or _rec.get("type"))
-            if _rt in _REVIEW_MIRROR_TYPES and _norm_action(_rec.get("action")) == "withdraw":
-                _fid = _text(_rec.get("feedback_id"))
-                if _fid:
-                    withdrawn_feedback_ids.add(_fid)
+            if _rt in _REVIEW_MIRROR_TYPES:
+                _act = _norm_action(_rec.get("action"))
+                if _act == "withdraw":
+                    _fid = _text(_rec.get("feedback_id"))
+                    if _fid:
+                        withdrawn_feedback_ids.add(_fid)
+                elif _act == "undo":
+                    # R4-FF-02：复核 undo 级联撤回写 action=undo，没有 feedback_id；
+                    # 用 withdrawn_cases / undone_review_id 反查被撤回的反馈。
+                    _urid = _text(_rec.get("undone_review_id"))
+                    if _urid:
+                        withdrawn_review_ids.add(_urid)
+                    for _wc in _rec.get("withdrawn_cases") or []:
+                        if isinstance(_wc, Mapping):
+                            if _text(_wc.get("feedback_id")):
+                                withdrawn_feedback_ids.add(_text(_wc.get("feedback_id")))
+                            if _text(_wc.get("review_id")):
+                                withdrawn_review_ids.add(_text(_wc.get("review_id")))
     for path in files:
         ds["files_scanned"] += 1
         try:
@@ -739,7 +754,8 @@ def _read_ledger_records(
                 ds["included"] += 1
             elif is_feedback:
                 ds["feedback_mirror_rows"] += 1
-                if _text(rec.get("feedback_id")) in withdrawn_feedback_ids:
+                if (_text(rec.get("feedback_id")) in withdrawn_feedback_ids
+                        or (_text(rec.get("review_id")) and _text(rec.get("review_id")) in withdrawn_review_ids)):
                     diag["excluded"]["withdrawn_feedback_mirror"] = diag["excluded"].get("withdrawn_feedback_mirror", 0) + 1
                     continue
                 original = rec.get("original_risk_type")
@@ -2375,9 +2391,10 @@ def run_tuning(
     feedback, diag = _load_feedback_with_diag(root_p)
     # R3-FB-05：注入隔离必须同时作用于返回的 stats / exemplars / prompt_with_exemplars。
     _quarantined_samples: list[str] = []
-    _clean_fb, _flagged_fb, _ = _quarantine_feedback(
+    _clean_fb, _flagged_fb, _flagged_labels = _quarantine_feedback(
         [dict(r) for r in feedback if isinstance(r, Mapping)])
-    if _flagged_fb and _clean_fb:
+    if _flagged_fb:
+        # R4-FF-03：全部命中时也要清空（stats/exemplars 不能带注入文本）；模型调用本来就 fail-closed。
         feedback = _clean_fb
         _quarantined_samples = _flagged_fb
     stats = compute_stats(feedback)
@@ -2402,15 +2419,29 @@ def run_tuning(
     if cfg_path is None:
         candidate = root_p / "configs" / "feedback_optimizer_r891.json"
         cfg_path = candidate if candidate.is_file() else DEFAULT_CONFIG_PATH
-    ai = ai_prompt_draft(
-        llm_call,
-        feedback,
-        stats,
-        prompt_text,
-        config_path=cfg_path,
-        min_n=min_n,
-        max_n=max_n,
-    )
+    if _flagged_fb and not _clean_fb:
+        # R4-FF-03：全部反馈命中注入 → 不调用模型（fail-closed），返回与 ai_prompt_draft 一致的 skipped 结构。
+        ai = {
+            "skipped": True,
+            "reason": "检测到疑似指令注入，全部反馈样本已隔离，未调用模型",
+            "proposals": [],
+            "rationale": "疑似指令注入，已隔离全部反馈样本；未调用模型，不产出任何提案。",
+            "injection_suspected": True,
+            "injection_labels": _flagged_labels,
+            "injection_sources": [],
+            "validation_errors": [],
+            "quarantined_samples": _flagged_fb,
+        }
+    else:
+        ai = ai_prompt_draft(
+            llm_call,
+            feedback,
+            stats,
+            prompt_text,
+            config_path=cfg_path,
+            min_n=min_n,
+            max_n=max_n,
+        )
 
     warnings: list[str] = []
     if not feedback:

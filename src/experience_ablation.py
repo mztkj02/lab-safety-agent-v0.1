@@ -212,7 +212,8 @@ def render_report(payload: Dict[str, Any]) -> str:
     lines.append("|---|---|---|---|---|---|")
     for result in payload["results"]:
         full = result["variants"].get("full")
-        if not full:
+        if not full or full.get("error"):
+            # R4-FF-01：full 失败时是 {"error": ...}（truthy），不能拿它当 metrics 用。
             continue
         for name in VARIANTS:
             if name == "full":
