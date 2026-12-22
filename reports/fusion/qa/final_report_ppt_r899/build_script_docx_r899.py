@@ -18,21 +18,26 @@ TITLES = [
     '实验室安全，不能只靠「巡一遍」', 'LabScope：安全分析，三步就能用的小工具',
     '三步上手 —— 不用懂模型，也不用写代码', 'PART 02 · 功能全景',
     '一个入口，三种输入：图片、视频、监控流', '模型，你来选：多档案 · 用途路由 · 一键测试',
-    '越用越准：复核 → 纠错 → 经验 → 版本', 'PART 03 · 真机演示',
-    '演示 ① 从空白客户端开始，配好一个真实模型', '演示 ② 上传一张图，看到会「说话」的结果',
-    '演示 ③ 每一步都能对上账：模型、用量、成本', 'PART 04 · 架构与关键设计',
-    '一张图看全：从浏览器到一份可追溯的报告', '选谁、花多少、谁兜底 —— 全部写成规则',
-    '结论可以错，证据不能编', 'PART 05 · 我们付出的努力', '数字里的工作量',
-    '质量是怎么练出来的：发现 → 复现 → 修 → 回归', 'PART 06 · 成果 · 局限 · 展望',
+    '越用越准：复核 → 纠错 → 经验 → 版本', 'SPECIAL A · 特别篇：人性化设计',
+    '告警与通知：不吵、不漏、不越界', '这些小别扭，我们一个一个修掉了', '我们还多做了这四件事',
+    'PART 03 · 真机演示', '演示 ① 从空白客户端开始，配好一个真实模型',
+    '演示 ② 上传一张图，看到会「说话」的结果', '演示 ③ 每一步都能对上账：模型、用量、成本',
+    'PART 04 · 架构与关键设计', '一张图看全：从浏览器到一份可追溯的报告',
+    '选谁、花多少、谁兜底 —— 全部写成规则', '结论可以错，证据不能编',
+    'PART 05 · 我们付出的努力', '数字里的工作量',
+    '开发用了哪些模型？—— 22 组 provider × model', 'Token 都花在哪了？—— 19.17 B 的分布',
+    '质量是怎么练出来的：发现 → 复现 → 修 → 回归', 'SPECIAL B · 特别篇：走过的弯路',
+    '最贵的一课：拿训练集当测试集', '踩过的坑：每一条都很小，每一条都很要命',
+    'Swarm / Teamwork：我们和一群 AI 一起刷 Bug', 'PART 06 · 成果 · 局限 · 展望',
     '我们做到了什么，还差什么', '让每一间实验室，都有一双「不眨眼」的眼睛',
 ]
 
 # 6 个部分：1+5 → 组员 A；2+3 → 组员 B；4+6 → 组员 C
 SPEAKER = {}
-for i in range(1, 25):
-    if i <= 6 or 19 <= i <= 21:
+for i in range(1, 35):
+    if i <= 6 or 19 <= i <= 22 or i >= 32:
         SPEAKER[i] = '组员 A'
-    elif 7 <= i <= 14:
+    elif 7 <= i <= 18:
         SPEAKER[i] = '组员 B'
     else:
         SPEAKER[i] = '组员 C'
@@ -40,7 +45,7 @@ for i in range(1, 25):
 prs = Presentation(PPTX)
 notes = [s.notes_slide.notes_text_frame.text for s in prs.slides]
 TOTAL_CHARS = sum(len(x) for x in notes)
-TARGET_MIN = 18.0
+TARGET_MIN = 19.0
 secs = [max(15, round(len(n) / TOTAL_CHARS * TARGET_MIN * 60 / 5) * 5) for n in notes]
 
 
@@ -103,7 +108,7 @@ para('实验室安全智能识别系统', 22, True, INK, after=2)
 para('让每一间实验室，都有一双「不眨眼」的眼睛', 15, False, GREY, after=18)
 para('组员：____________　____________　____________', 14, False, INK, after=2)
 para('指导教师：祝澜耘　｜　2026 年 12 月', 14, False, INK, after=2)
-para('24 页 · 6 个部分 · 3 位组员 · 约 18 分钟', 13, True, TEAL, after=14)
+para('34 页 · 6 个部分 + 2 个特别篇 · 3 位组员 · 约 19 分钟', 13, True, TEAL, after=14)
 
 doc.add_page_break()
 
@@ -111,9 +116,9 @@ doc.add_page_break()
 para('怎么用这份演讲稿', 20, True, TEAL, after=6)
 for t in [
     '每一页都标了讲者、预计时长和对应页码；照着顺序讲即可。姓名处的 ______ 请先填上。',
-    '全稿约 3,360 字，按正常语速约 17–19 分钟；如果现场超时，优先压缩第 16–18 页的细节，务必保住第 12–14 页的真机演示。',
-    '第 12–14 页的截图来自真实 API 跑出来的结果（空白客户端 + 真人鼠标键盘），PPT 已内嵌，无需联网。',
-    '上台前：打开 PPT 的演讲者视图可以看到每页备注；把投影设成 16:9；字号已经按教室后排可读来设计（标题 36–40pt，正文 20–26pt）。',
+    '全稿约 5,250 字，按正常语速约 19–20 分钟；如果现场超时，优先压缩第 20–22 页的架构细节，务必保住第 16–18 页的真机演示。',
+    '第 16–18 页的截图来自真实 API 跑出来的结果（空白客户端 + 真人鼠标键盘），PPT 已内嵌，无需联网。',
+    '上台前：打开 PPT 的演讲者视图可以看到每页备注；把投影设成 16:9；字号已经按教室后排可读来设计（标题 32–35pt，正文 17–23pt；比第一版整体小一档）。',
 ]:
     p = doc.add_paragraph(t, style='List Bullet')
     p.paragraph_format.space_after = Pt(4)
@@ -125,9 +130,9 @@ for t in [
 para('时间分配（3 人，每人 2 个部分）', 17, True, TEAL, after=4, before=12)
 rows = [
     ('组员', '负责部分', '页码', '字数', '预计'),
-    ('组员 A', '01 项目全貌 + 05 我们付出的努力', 'P01–P06、P19–P21', str(sum(len(notes[i]) for i in list(range(0, 6)) + list(range(18, 21)))), mmss(sum(secs[i] for i in list(range(0, 6)) + list(range(18, 21))))),
-    ('组员 B', '02 功能全景 + 03 真机演示', 'P07–P14', str(sum(len(notes[i]) for i in range(6, 14))), mmss(sum(secs[6:14]))),
-    ('组员 C', '04 架构与关键设计 + 06 成果·局限·展望', 'P15–P18、P22–P24', str(sum(len(notes[i]) for i in list(range(14, 18)) + list(range(21, 24)))), mmss(sum(secs[i] for i in list(range(14, 18)) + list(range(21, 24))))),
+    ('组员 A', '01 项目全貌 + 04 架构与关键设计 + 06 成果·局限·展望', 'P01–P06、P19–P22、P32–P34', str(sum(len(notes[i]) for i in list(range(0, 6)) + list(range(18, 22)) + list(range(31, 34)))), mmss(sum(secs[i] for i in list(range(0, 6)) + list(range(18, 22)) + list(range(31, 34))))),
+    ('组员 B', '02 功能全景 + 特别篇A 人性化设计 + 03 真机演示', 'P07–P18', str(sum(len(notes[i]) for i in range(6, 18))), mmss(sum(secs[6:18]))),
+    ('组员 C', '05 我们付出的努力 + 特别篇B 走过的弯路', 'P23–P31', str(sum(len(notes[i]) for i in range(22, 31))), mmss(sum(secs[22:31]))),
 ]
 tb = doc.add_table(rows=len(rows), cols=5)
 tb.style = 'Table Grid'
