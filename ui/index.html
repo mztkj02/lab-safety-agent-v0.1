@@ -5506,12 +5506,16 @@ function invalidateRetentionPreview(msg) {
 }
 async function savePreferences() {
   $('prefMsg').textContent = '保存中…';
+  const seq = ++prefsLoadSeq;  // R14-CORE-01：POST 在途期间的新编辑不能被迟到响应覆盖
   try {
     const data = await r892Json('/api/preferences', 'POST', { patch: r892ReadPrefs() });
-    prefsLoadSeq++;  // R11-GUI-02：使在途的更早 GET 失效
     r892.prefs = data.prefs || {};
-    fillPreferences(r892.prefs);
-    r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
+    if (seq === prefsLoadSeq && !state.prefsDirty) {
+      fillPreferences(r892.prefs);
+      r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
+    } else {
+      r892SetMsg('prefMsg', '<span class="r892-badge warn">已保存；保存期间你又有新的修改，尚未保存，请再点一次「保存偏好」。</span>');
+    }
     // R2-UI3-01：偏好变了，旧预览的 token 已绑定旧 prefs 指纹 → 必须重新预览。
     invalidateRetentionPreview('偏好已保存，旧清理预览已失效，请重新预览。');
     loadAccuracyEstimate(false);
@@ -5523,12 +5527,16 @@ async function savePreferences() {
 }
 async function resetPreferences() {
   if (!confirm('恢复为出厂默认偏好（accuracy_optin 与 feedback_tuning_optin 也会关闭，并清掉本机估算结果）？')) return;
+  const seq = ++prefsLoadSeq;  // R14-CORE-01
   try {
     const data = await r892Json('/api/preferences/reset', 'POST', {});
-    prefsLoadSeq++;  // R11-GUI-02
     r892.prefs = data.prefs || {};
-    fillPreferences(r892.prefs);
-    r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
+    if (seq === prefsLoadSeq && !state.prefsDirty) {
+      fillPreferences(r892.prefs);
+      r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
+    } else {
+      r892SetMsg('prefMsg', '<span class="r892-badge warn">已恢复默认；恢复期间你又有新的修改，尚未保存。</span>');
+    }
     invalidateRetentionPreview('偏好已恢复默认，旧清理预览已失效，请重新预览。');
     loadAccuracyEstimate(false);
     loadCostSummary();

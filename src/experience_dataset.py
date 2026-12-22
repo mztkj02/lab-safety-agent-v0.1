@@ -656,6 +656,12 @@ def _resolve_case_image(input_path: str, sample_id: str) -> str:
     if sid:
         candidates.append(PROJECT_ROOT / "data" / "synth" / f"{sid}.jpg")
         candidates.append(PROJECT_ROOT / "data" / "synth" / f"{sid}.png")
+    if input_path:
+        # R14-CORE-02：web_raw 等其它目录的历史路径迁移后按 basename 回退（如 data/web_raw/10187132.jpg）
+        _base = Path(input_path).name
+        if _base:
+            candidates.append(PROJECT_ROOT / "data" / "web_raw" / _base)
+            candidates.append(PROJECT_ROOT / "data" / "synth" / _base)
     for cand in candidates:
         try:
             if cand.is_file():
