@@ -5515,7 +5515,7 @@ async function savePreferences() {
   try {
     const data = await r892Json('/api/preferences', 'POST', { patch: r892ReadPrefs() });
     r892.prefs = data.prefs || {};
-    if (prefsEditSeq === editAtSave) {  // R17-01：只看「保存后有没有新编辑」；loadPreferences 不要让假警告
+    if (prefsEditSeq === editAtSave && saveSeq === prefsSaveSeq) {  // R17-01 / R18 O-1：只看有没有新编辑 + 只认最新请求
       fillPreferences(r892.prefs);
       r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
     } else if (saveSeq === prefsSaveSeq) {
@@ -5538,7 +5538,7 @@ async function resetPreferences() {
   try {
     const data = await r892Json('/api/preferences/reset', 'POST', {});
     r892.prefs = data.prefs || {};
-    if (prefsEditSeq === editAtSave) {  // R17-01
+    if (prefsEditSeq === editAtSave && saveSeq === prefsSaveSeq) {  // R17-01 / R18 O-1
       fillPreferences(r892.prefs);
       r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
     } else if (saveSeq === prefsSaveSeq) {
