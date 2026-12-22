@@ -236,9 +236,13 @@ def _flammable_storage_hit(answer: Dict[str, Any]) -> bool:
         if row.get("is_combustible") is not True or row.get("on_or_touching_equipment") is not True:
             continue
         confidence = row.get("confidence")
-        if (isinstance(confidence, bool) or not isinstance(confidence, (int, float))
-                or not math.isfinite(float(confidence))
-                or confidence < MIN_FACT_CONFIDENCE):
+        if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+            continue
+        try:
+            confidence = float(confidence)  # R8-B-01：10**400 这类大整数 float() 会 OverflowError
+        except (OverflowError, ValueError):
+            continue
+        if not math.isfinite(confidence) or confidence < MIN_FACT_CONFIDENCE:
             continue  # R7-B-02：NaN/Inf 不能绕过置信度门
         if not str(row.get("evidence") or "").strip():
             continue

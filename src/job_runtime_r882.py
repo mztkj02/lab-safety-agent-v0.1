@@ -1446,7 +1446,8 @@ class JobRuntime:
     def _feed(self, reader: Iterable[Any]) -> None:
         iterator: Iterator[Any] = iter(reader)
         # R2-JOB-01：next(iterator) 可能永久阻塞 → daemon feeder + 队列，stop() 可打断。
-        _q: "queue.Queue[Any]" = queue.Queue(maxsize=8)
+        _q: "queue.Queue[Any]" = queue.Queue(maxsize=1)
+        _credit = threading.Semaphore(0)  # R8-A-03：reader 要一项才拉一项（零预取）
         _done = threading.Event()
         _feeder_stop = threading.Event()  # R7-A-04：feed 结束（限额/成本/异常）要停 feeder
         _err: List[BaseException] = []
@@ -1454,8 +1455,14 @@ class JobRuntime:
 
         def _pump() -> None:
             try:
-                for _item in iterator:
+                while not self._stop_event.is_set() and not _feeder_stop.is_set():
+                    if not _credit.acquire(timeout=0.1):
+                        continue
                     if self._stop_event.is_set() or _feeder_stop.is_set():
+                        break
+                    try:
+                        _item = next(iterator)
+                    except StopIteration:
                         break
                     while not self._stop_event.is_set() and not _feeder_stop.is_set():
                         try:
@@ -1487,20 +1494,19 @@ class JobRuntime:
                     and (self._submitted + 1) * self._cost_per_frame_usd
                     > self._max_cost_usd + 1e-9
                 ):
-                    # R7-A-05：不能靠 0.2s 轮询猜 EOF。等 feeder 真正给出下一项（→ 超预算）
-                    # 或 done（→ 恰好花完预算，不算 cost_limit_hit，r889 P1-3 契约）。
-                    _hit = False
-                    while not self._stop_event.is_set():
-                        if not _q.empty():
-                            _hit = True
-                            break
-                        if _done.is_set():
-                            break
-                        time.sleep(0.01)
-                    if _hit:
+                    # R8-A-01：预算到点必须立刻停（不能等 feeder，阻塞 iterator 会挂死 run）。
+                    # 是否算 hit：已知总数时按 total 判；否则只有队列里已有下一项才算
+                    # （恰好花完预算的源不计 hit，r889 P1-3 契约；R7-A-05 慢收尾不再误报）。
+                    _has_more = False
+                    if self._total is not None:
+                        _has_more = self._submitted < int(self._total)
+                    elif not _q.empty():
+                        _has_more = True
+                    if _has_more:
                         self._cost_limit_hit = True
                     break
                 item = _sentinel
+                _credit.release()
                 while not self._stop_event.is_set():
                     try:
                         item = _q.get(timeout=0.1)

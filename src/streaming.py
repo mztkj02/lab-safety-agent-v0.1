@@ -661,16 +661,24 @@ class StreamingAnalyzer:
             wall_started = self._clock()
             pace_origin: Optional[float] = None
             # R2-STREAM-03：迭代源 next() 可能永久阻塞 → daemon feeder + 有界队列，reader 可被 stop 打断。
-            _iter_q: "queue.Queue[Any]" = queue.Queue(maxsize=4)
+            _iter_q: "queue.Queue[Any]" = queue.Queue(maxsize=1)
             _iter_done = threading.Event()
             _iter_stop = threading.Event()  # R7-A-01：限额/结束要停 feeder，不能继续预取
+            _iter_credit = threading.Semaphore(0)  # R8-A-02：reader 要一项才拉一项（零预取）
             _iter_err: List[BaseException] = []
             _iter_limited = False
 
             def _feed_iter() -> None:
+                _it = iter(source)
                 try:
-                    for _item in source:
+                    while not self._stop.is_set() and not _iter_stop.is_set():
+                        if not _iter_credit.acquire(timeout=0.1):
+                            continue
                         if self._stop.is_set() or _iter_stop.is_set():
+                            break
+                        try:
+                            _item = next(_it)
+                        except StopIteration:
                             break
                         while not self._stop.is_set() and not _iter_stop.is_set():
                             try:
@@ -685,13 +693,18 @@ class StreamingAnalyzer:
 
             threading.Thread(target=_feed_iter, name="stream-iter-feeder", daemon=True).start()
             index = 0
+            _want = False
             while not self._stop.is_set():
+                if not _want:
+                    _iter_credit.release()
+                    _want = True
                 try:
                     item = _iter_q.get(timeout=0.1)
                 except queue.Empty:
                     if _iter_done.is_set():
                         break
                     continue
+                _want = False
                 if isinstance(item, StreamFrame):
                     frame = item
                 else:
