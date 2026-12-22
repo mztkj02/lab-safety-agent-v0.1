@@ -140,8 +140,8 @@ def _status(claim: Mapping[str, Any], risk_type: str) -> str:
             value = value.get("status")
     value = value or claim.get("prediction_status", claim.get("visual_status", claim.get("status")))
     status = str(value or "yes").lower()
-    # A gap/abstain claim is retained only as a suspected partial label.
-    return "partial" if status == "abstain" else status
+    # R2-MP-04：per_type_status[rt]="abstain" 必须保持 abstain（顶层 yes 也不能当 partial 自动放行）。
+    return status
 
 
 def _reagent_decision(facts: Mapping[str, Any], evidence: str, requested_auto: bool) -> tuple[str, str]:
@@ -156,15 +156,18 @@ def _reagent_decision(facts: Mapping[str, Any], evidence: str, requested_auto: b
         return "suppressed", "r781_in_experiment_labware_unlabeled_is_normal"
     if vessel in AMBIGUOUS_VESSELS:
         return "human_review", "r781_ambiguous_or_in_use_vessel_requires_review"
-    if label in {"readable", "intact", "valid", "present"}:
+    if label in {"readable", "intact", "valid", "present", "clear", "labeled", "normal"}:
         return "suppressed", "r746_reagent_label_readable"
     if vessel in STORAGE or facts.get("storage_context") is True or facts.get("in_cabinet") is True:
         if visibility in {"distant", "far", "cabinet_unclear", "inside_cabinet_unclear", "unclear", "unknown"}:
             return "human_review", "r746_r781_storage_label_not_clearly_visible"
-        if label in {"missing", "absent", "illegible", "damaged"}:
+        if label in {"missing", "absent", "illegible", "damaged", "detached", "unreadable"}:
             return "auto_candidate", "r781_storage_label_missing_damaged_or_illegible"
-        if label:
+        if label in {"readable", "intact", "valid", "present", "clear", "labeled", "normal"}:
             return "suppressed", "r746_reagent_label_not_defective"
+        if label:
+            # R2-MP-03：detached/back_facing/unknown/unclear 等不是“标签没问题”。
+            return "human_review", "r746_reagent_label_state_unclear_requires_review"
         return ("auto_candidate" if requested_auto else "human_review"), "r781_vlm_storage_claim_without_structured_label_facts"
     return ("auto_candidate" if requested_auto else "human_review"), "r781_vlm_reagent_claim_context_not_rewritten"
 
@@ -218,6 +221,11 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         status = _status(claim, risk_type)
         original_status = str(claim.get("prediction_status", claim.get("status", "")) or "").lower()
         requested_auto = _auto_allowed(claim)
+        if status == "abstain":
+            d = add(risk_type, "partial", "abstain", "vlm_per_type_abstain")
+            claim_outcomes.append({"risk_type": risk_type, "decision": d,
+                                   "reasons": ["vlm_per_type_abstain"]})
+            continue
         if risk_type not in CORE7 or status not in {"yes", "partial"}:
             valid = False
             reason("abstain_unknown_risk_type_or_status")
@@ -330,6 +338,10 @@ def judge_risks(vlm: Any, *, facts: Mapping[str, Any] | None = None) -> dict[str
         decision = "abstain"
     else:
         decision = "auto_candidate"
+    if forced_abstain and decision == "auto_candidate":
+        # R2-MP-05：同输入既有 forced_abstain 行又有 auto 行时不能只报 auto_candidate。
+        decision = "human_review"
+        reason("abstain_mixed_with_auto_requires_human")
     return {
         "decision": decision,
         "risk_types": list(entries),

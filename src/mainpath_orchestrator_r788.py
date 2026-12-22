@@ -175,7 +175,7 @@ class MainpathOrchestrator:
             ts = _timestamp(frame)
             camera = str(frame.get("camera_id") or "unknown_camera")
             track = str(frame.get("track_id") or "unknown_track")
-            key = f"{camera}::{track}"
+            key = (camera, track)  # R2-ORCH-03：tuple key 避免 camera/track 里含 "::" 时碰撞
             state = self._tracks.setdefault(key, {"last_ts": None, "streak": 0, "alert_active": False})
             if state["last_ts"] is not None and ts < state["last_ts"]:
                 raise ValueError("timestamp_regression")
@@ -203,15 +203,24 @@ class MainpathOrchestrator:
     def _emit(self, frame: Mapping[str, Any], ts: float | None, camera: str, track: str,
               candidates: list[dict[str, Any]], route: str, reasons: list[str],
               error: str | None = None) -> dict[str, Any]:
-        key = f"{camera}::{track}"
+        key = (camera, track)  # R2-ORCH-03：与 process_frame 一致的 tuple key
         state = self._tracks.setdefault(key, {"last_ts": None, "streak": 0, "alert_active": False})
         previous = {"streak": state["streak"], "alert_active": state["alert_active"]}
         current_auto_types = sorted({c["risk_type"] for c in candidates if c["decision"] == AUTO})
         prev_types = {str(x) for x in (state.get("streak_risk_types") or []) if str(x).strip()}
         current_types = set(current_auto_types)
-        evidence_reused = bool(frame.get("evidence_reused"))  # r871 cacheguard: inherited VLM verdict
+        # R2-ORCH-01：字符串 "false" 不能被 bool() 当 True（否则 streak 永不增长）。
+        _ev_raw = frame.get("evidence_reused")
+        evidence_reused = (_ev_raw.strip().lower() in ("1", "true", "yes", "on")
+                           if isinstance(_ev_raw, str) else bool(_ev_raw))
+        # R2-ORCH-02：同一帧（同 frame_id + 同 timestamp）重放不是新的连续帧，不得再加 streak。
+        _fid = frame.get("frame_id")
+        _replay = (_fid is not None and str(_fid) == str(state.get("last_frame_id") or "")
+                   and ts is not None and ts == state.get("last_ts"))
         if evidence_reused and route == AUTO:
             pass  # reused evidence neither extends nor resets the streak
+        elif _replay and route == AUTO:
+            pass  # idempotent replay: do not extend the streak
         elif route == AUTO and ts is not None:
             # r896 PIPE-05：streak 与本轮风险类型并集绑定；两个互不相交的风险类型
             # 各自的一次 auto 不能拼成连续 2 帧（空类型按旧调用的通配处理）。
@@ -232,6 +241,8 @@ class MainpathOrchestrator:
         state["alert_active"] = alert_active
         if ts is not None:
             state["last_ts"] = ts
+        if _fid is not None:
+            state["last_frame_id"] = str(_fid)
         debounce = {
             "required_frames": self.debounce_frames, "consecutive_auto_frames": state["streak"],
             "previous_streak": previous["streak"], "alert_candidate_after_debounce": alert_active,

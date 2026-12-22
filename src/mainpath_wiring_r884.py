@@ -1146,18 +1146,21 @@ def wire_analysis(
     # 4) 告警防抖（仅真实模式 + auto_candidate；mock 永不触发）
     alert: Dict[str, Any] = {}
     if not simulated and decision == AUTO and alerts_dir is not None:
-        auto_risks = sorted({str(f.get("risk_type")) for f in annotated
-                             if isinstance(f, Mapping) and f.get("frame_decision") == AUTO and f.get("risk_type")})
-        high_risk = any(isinstance(f, Mapping) and f.get("frame_decision") == AUTO and f.get("severity") == "high"
-                        for f in annotated)
-        debouncer = AlertDebouncer(alerts_dir, prefs["alert_debounce_frames"])
-        alert = debouncer.observe(
-            camera_id=scope_camera, report_id=str(payload.get("report_id") or ""), decision=decision,
-            risk_types=auto_risks, high_risk=high_risk,
-            debounce_frames=prefs["alert_debounce_frames"],
-            high_risk_immediate=prefs["high_risk_immediate"], now=now,
-            content_hash=content_hash, independent=independent,
-        )
+        try:
+            auto_risks = sorted({str(f.get("risk_type")) for f in annotated
+                                 if isinstance(f, Mapping) and f.get("frame_decision") == AUTO and f.get("risk_type")})
+            high_risk = any(isinstance(f, Mapping) and f.get("frame_decision") == AUTO and f.get("severity") == "high"
+                            for f in annotated)
+            debouncer = AlertDebouncer(alerts_dir, prefs["alert_debounce_frames"])
+            alert = debouncer.observe(
+                camera_id=scope_camera, report_id=str(payload.get("report_id") or ""), decision=decision,
+                risk_types=auto_risks, high_risk=high_risk,
+                debounce_frames=prefs["alert_debounce_frames"],
+                high_risk_immediate=prefs["high_risk_immediate"], now=now,
+                content_hash=content_hash, independent=independent,
+            )
+        except Exception as exc:  # noqa: BLE001 - R2-MP-06：auto 分支告警状态写失败不能炸掉主响应
+            alert = {"error": f"{type(exc).__name__}: {exc}"[:200], "alert_active": False, "alert_triggered": False}
     elif not simulated and alerts_dir is not None and decision != AUTO:
         # 非 auto 帧：重置该 camera 的 streak（仅在已有状态时写；避免 mock/失败测试污染状态目录）
         try:

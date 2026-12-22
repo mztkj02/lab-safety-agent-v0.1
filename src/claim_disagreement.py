@@ -125,6 +125,7 @@ def _compare_slot_maps(a: Dict[str, Any], b: Dict[str, Any],
         "unmatched": [s for s, r in slots.items() if r["status"] in ("only_a", "only_b")],
         "unmatched_count": counts["only_a"] + counts["only_b"],
         "unparsed": list(unparsed),
+        "unparsed_count": len(unparsed),
         "disagreement_rate": round(divergent / total, 4) if total else None,
         "uncertain_rate": round((total - counts["agree"]) / total, 4) if total else None,
         "insufficient_evidence": total == 0,
@@ -132,7 +133,8 @@ def _compare_slot_maps(a: Dict[str, Any], b: Dict[str, Any],
     return {
         "method": "a4_slot_divergence",
         "resolution": "none",  # deliberately: divergence raises uncertainty, never picks
-        "needs_human_review": bool(ranked) or total == 0,
+        # R2-CLAIM-01：有 unparsed / duplicate-slot 行时不能因其余槽位一致就判 agree。
+        "needs_human_review": bool(ranked) or total == 0 or bool(unparsed),
         "slots": slots,
         "summary": summary,
         "high_priority": ranked[:k] if k > 0 else ranked,

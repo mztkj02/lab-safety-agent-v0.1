@@ -589,6 +589,8 @@ def _decrypt_store_for_memory(data: Any) -> tuple[Any, bool]:
             key = item.get("api_key")
             if isinstance(key, str) and key.strip():
                 text = key.strip()
+                if text.startswith("env:v1:"):
+                    continue  # R2-SM-02：环境变量引用不是明文 key，不能标成待加密明文
                 if looks_like_protected_secret(text):
                     item["api_key"] = _decrypt_profile_api_key(text, item.get("id"))
                 else:
@@ -606,6 +608,11 @@ def _encrypt_store_for_disk(data: Mapping[str, Any]) -> dict[str, Any]:
         if not isinstance(key, str) or not key.strip():
             continue
         text = key.strip()
+        if text.startswith("env:v1:"):
+            # R2-SM-02：env:v1:NAME 是“只读环境变量引用”，任意保存都必须保持引用原样，
+            # 不能把解析出的值加密写回文件（否则环境变量轮换失效、引用被固化）。
+            item["api_key"] = text
+            continue
         if looks_like_protected_secret(text):
             item["api_key"] = text
             continue

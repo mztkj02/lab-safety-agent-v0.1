@@ -812,6 +812,8 @@ def add_user_model(
             )
         if kind == "api" and not api_key_env:
             raise ValueError("kind=api 需要 api_key_env（环境变量名，不是 key 值）")
+        if kind == "local_endpoint" and not _is_local_url(base_url):
+            raise ValueError("kind=local_endpoint 只接受本机回环地址；远端模型请登记为 kind=api")
     else:  # local_weights
         base_url = None
         if not wpaths:
@@ -847,7 +849,8 @@ def add_user_model(
         "capabilities": caps,
         "cost_tier": cost_tier,
         "latency_tier": latency_tier,
-        "enabled": bool(enabled),
+        "enabled": (enabled.strip().lower() in ("1", "true", "yes", "on")
+                    if isinstance(enabled, str) else bool(enabled)),
         "fusion_source": fusion_source,
         "weight_for_fusion": weight,
         "tested": is_tested,
@@ -993,8 +996,10 @@ def route(
             reasons_out.append("local_weights 只作 bbox 融合源，不直接做 second opinion（见 local_bbox_fusion）")
         if require_vision and "vision" not in cap_set:
             reasons_out.append("require_vision=True 但缺少 vision")
-        if policy == "local_only" and kind == "api":
-            reasons_out.append("policy=local_only 排除 API 模型（不外发）")
+        # R2-SM-01：local_only 不能只信 kind —— local_endpoint 也可能是远端 https 地址。
+        if policy == "local_only" and (kind == "api" or (
+                kind == "local_endpoint" and not _is_local_url(entry.get("baseURL")))):
+            reasons_out.append("policy=local_only 排除 API 或非本机地址模型（不外发）")
         if policy == "api_only" and kind != "api":
             reasons_out.append("policy=api_only 仅保留 API 模型")
         if kind not in VALID_KINDS:
@@ -1076,6 +1081,8 @@ def route(
             kind = str(entry.get("kind") or "")
             if kind not in ("local_weights", "local_endpoint"):
                 continue
+            if kind == "local_endpoint" and not _is_local_url(entry.get("baseURL")):
+                continue  # R2-SM-01：远端 local_endpoint 不能作为本地融合源
             if entry.get("cost_tier") == "paid_api":
                 continue
             if entry.get("fusion_source") is False:
