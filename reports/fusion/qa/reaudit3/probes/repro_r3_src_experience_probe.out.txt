@@ -1,0 +1,25 @@
+[F1] R2-EXP-01 recheck _verdict(-2/43, +0.02, CI<0) = ❌ 变差（-2 张，统计显著）
+[F1] positive control (d_acc=+2/43, CI>0) = ✅ 小幅受益（+2 张，统计显著）
+[F2] len(prompt_block)=4568 len(prompt_block_full)=6159 len(variants['full'])=6159
+[F2] variants['full']==prompt_block_full: True | ==prompt_block: False
+[F2] eval with_exp prompt contains prompt_block: True | contains prompt_block_full: False
+[F2] prompt_block: FP=5 confirmed=2 misclassification=1 total=8
+[F2] prompt_block_full: FP=5 confirmed=5 misclassification=6 total=16
+[F2] meta.source_counts.lessons = 16
+[F3] BrokenModel listed in models line: True | error text present: False
+[F3] 失败调用 section starts: ['无']
+[F3b] metric row for no_misclass present: False | failure marker present: False
+[F4] ok=1 failed=1 avg_seconds=1.0 mean_all=50.50
+[F4] all-failed avg_seconds = 0.0
+[F5] raised RuntimeError on a dev-only id: 经验包泄漏了 1 个 test 样本：['synth_confuse_04']…请检查 dev/test 划分或纠错记录来源。
+[F6] call_model ok=True answer.risk_type=''
+[F6] normal gold: failed=0 fpr=1.0 false_positive_ids=['r1']
+[F6] risk gold: failed=0 miss_rate=0.0 per_class.recall=0.0
+[F7] limit 10 returns 10 records; report header: - 测试集：`dataset/eval_test.jsonl`（10 张，全部未进入经验包）
+[F7] mentions subset/limit: False
+[F8] progress-on child returncode = 1
+[F8] progress-on last error = UnicodeEncodeError: 'gbk' codec can't encode character '\u2212' in position 490: illegal multibyte sequence
+[F8] progress-on model-failed line =   模型 Fake 整体失败：'gbk' codec can't encode character '\u2713' in position 23: illegal multibyte sequence
+[F8] quiet child returncode = 1
+[F8] quiet last error = UnicodeEncodeError: 'gbk' codec can't encode character '\u2212' in position 567: illegal multibyte sequence
+

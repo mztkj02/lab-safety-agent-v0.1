@@ -1,0 +1,42 @@
+﻿P1 complete_json 400 downgrade
+  dispatcher_complete_json_calls(response_format present per HTTP): [True]
+  dispatcher_complete_json_error: LLMCallError: 文本模型调用失败（task=complete_json；1 个候选均失败；fallback=human_review）；首错：RuntimeError: 调用模型失败（已重试 1 次）：HTTP 400: {"error":"response_format not supported"}
+若
+  control_untuned_calls: [True, False]
+  dispatcher_succeeded: False
+P2 _capture_client_usage wrapper stack
+  wraps_before_failure: 997 error: RecursionError
+P3 total-tokens-only usage
+  _norm_usage({total_tokens: 100}): {}
+  _attempt_usage({usage:{total_tokens:100}}): {}
+  analyze returned: {'x': 1}
+  routing usage: {'prompt_tokens': 0, 'completion_tokens': 0, 'total_tokens': 0, 'calls_with_usage': 0, 'calls': 1} usage_log: []
+P4 _is_intranet_host loopback coverage
+  '127.0.0.1': True
+  'localhost': True
+  '::1': False
+  '0.0.0.0': False
+  'localhost.': False
+P5 model_roles remote http base_url
+  enabled: True errors: []
+  base_url accepted: http://api.review.example.com/v1
+  runtime backend: OpenAICompatBackend base_url: http://api.review.example.com/v1 key_configured: True
+P6 _pick_image fallback
+  picked: a.jpg for source_image=missing_frame.jpg among a.jpg,b.jpg
+P7 llm_config.json valid-JSON non-object
+  '[]': RAISED AttributeError: 'list' object has no attribute 'get'
+  'null': RAISED AttributeError: 'NoneType' object has no attribute 'get'
+  '"abc"': RAISED AttributeError: 'str' object has no attribute 'get'
+P8 local_first + model_policy=cheap
+  selected order: ['cloud', 'local']
+  local.health: unknown cloud.health: ok
+  auto-preference order: ['local', 'cloud']
+P9 override_env string-bool
+  override_env='false' -> True
+P10 llm settings remote http
+  validate_llm_settings base_url accepted: http://api.example.com/v1
+  server.validate_llm_base_url accepted: http://api.example.com/v1
+P11 dispatcher registry remote http
+  built: [('httpapi', 'OpenAICompatBackend', 'http://api.example.com/v1', True)]
+  skipped: []
+  candidates auto: ['httpapi']
