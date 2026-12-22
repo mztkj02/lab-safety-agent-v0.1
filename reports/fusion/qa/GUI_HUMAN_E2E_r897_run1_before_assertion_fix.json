@@ -1,0 +1,1114 @@
+{
+  "schema": "gui-human-e2e-r897-v1",
+  "started_at": "2026-12-22T12:45:51.656Z",
+  "purpose": "真实 GUI 端到端：空白 Edge(CDP) + 人类 Input 鼠标键盘 + Windows User 级真实 API Key + 真 Flask 临时副本 + 真模型调用",
+  "paths": {
+    "repo": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1",
+    "script": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\scripts\\gui_human_e2e_r897.mjs",
+    "json": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\GUI_HUMAN_E2E_r897.json",
+    "raw": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\GUI_HUMAN_E2E_r897_raw.txt",
+    "server_log": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\GUI_HUMAN_E2E_r897_server.log",
+    "shots": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\reports\\fusion\\qa\\gui_human_e2e_r897_shots",
+    "sample_src": "D:\\XHHinfo\\projects\\lab-safety-agent-v0.1\\data\\benchmark56\\images\\risk_104.jpg"
+  },
+  "source_snapshot": {
+    "head_oneline_2": "33b4b03 r17 closure + full pytest: 4397 passed / 2 skipped\nbd23204 r17 residual fixes: prefs save warning uses edit-epoch only (no false warn on loadPreferences), single-sided CLI price for unknown-price model warns + assumes symmetric",
+    "branch": "1221night",
+    "ui_sha256": "0f6fdede54f4b5f2dc6a4d720066e9a99c0762f048e341f7ea73625f2008a195",
+    "app_server_sha256": "f609e917b69028e4926f2666895151eba957f74baba30a73319e7c109b539e24",
+    "ui_bytes": 489173,
+    "app_server_bytes": 437549
+  },
+  "isolation": {
+    "tmp_root": "D:\\XHHinfo\\tmp\\gui_human_e2e_r897_20261222124551",
+    "copied_dirs": [
+      "app",
+      "src",
+      "ui",
+      "configs",
+      "rules",
+      "prompts",
+      "knowledge",
+      "config",
+      "versions",
+      "memory",
+      "runs",
+      "scripts"
+    ],
+    "reports_dirs_created": [
+      "sessions",
+      "uploads",
+      "logs"
+    ],
+    "env_bytes": 0,
+    "cleared": {
+      "configs/llm_config.json": {
+        "fields_cleared": 0,
+        "nonempty_key_fields_after": 0
+      },
+      "configs/llm_profiles.json": {
+        "fields_cleared": 0,
+        "nonempty_key_fields_after": 0
+      },
+      "configs/model_registry.json": {
+        "fields_cleared": 0,
+        "nonempty_key_fields_after": 0
+      }
+    },
+    "upload_copy": "D:\\XHHinfo\\tmp\\gui_human_e2e_r897_20261222124551\\samples\\risk_104.jpg",
+    "upload_copy_sha256": "e3c3ebd1934425165267f4859d6b63f5faba9062ff5519aefacbc3e16687c344",
+    "upload_sha256": "e3c3ebd1934425165267f4859d6b63f5faba9062ff5519aefacbc3e16687c344",
+    "upload_bytes": 10818,
+    "server_env_secret_names_removed": [],
+    "server_env_has_commandcode_key": false,
+    "session_report_files": [
+      "reports\\sessions\\20261222_204629_064394_risk_104\\risk_104_report.json"
+    ]
+  },
+  "browser": {
+    "profile_created": "C:\\Users\\25486\\AppData\\Local\\Temp\\labscope-human-e2e-r897-FjkkLY",
+    "profile_existed_before": false,
+    "cdp_ws_port": 64238,
+    "version": "Edg/159.0.4402.55",
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+    "cookies_before_navigation": 0,
+    "local_storage_blank_before_nav": {
+      "href": "about:blank",
+      "note": "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+    },
+    "home": {
+      "title": "场景分析 · LabScope",
+      "url": "http://127.0.0.1:64233/",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1425,
+      "navType": "navigate",
+      "lsKeys": [],
+      "ssLen": 0,
+      "cookie": "",
+      "bodyHead": "跳到主要内容\nLabScope\n实验室安全分析系统\n分析工作台\n场景分析\n分析过程\n监控流\n分析报告\n分析记录\n安全管理\n事件复核\n试剂登记\n模型优化\n模型评测\n框选纠错\n纠错反馈\n策略版本\n模型设置\n本地服务在线\n策略版本 v0.9-rules-fast\n分析工作台\n场景分析\n本次 est. $0 · 累计 est. $0 · 剩余预算 $0.5000（上限 $0.5000）\n模拟模式\n使用帮助"
+    }
+  },
+  "key_env": {
+    "name": "COMMANDCODE_API_KEY",
+    "scope": "User",
+    "length": 93,
+    "value_logged": false
+  },
+  "settings_ui": {
+    "opened_panel_visible": true,
+    "form_opened": true,
+    "preset_before": "zhipu",
+    "preset_after": "commandcode",
+    "preset_applied": {
+      "provider": "commandcode",
+      "base_url": "https://api.commandcode.ai/provider/v1",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "protocol": "openai",
+      "name": "CommandCode DeepSeek V4.1 Flash"
+    },
+    "name": "R897 Human E2E CommandCode",
+    "key_field": {
+      "type": "password",
+      "length": 93,
+      "selected": true
+    },
+    "form_values_before_save": {
+      "name": "R897 Human E2E CommandCode",
+      "provider": "commandcode",
+      "base_url": "https://api.commandcode.ai/provider/v1",
+      "model": "deepseek/deepseek-v4.1-flash",
+      "protocol": "openai",
+      "taskRec": true,
+      "taskRisk": true
+    },
+    "after_save_test": {
+      "text": "连接成功 · 2577 ms · deepseek/deepseek-v4.1-flash / openai",
+      "len": 54,
+      "busy": false
+    },
+    "list_after_save": {
+      "textLen": 283,
+      "hasName": true,
+      "hasKeyBadge": true,
+      "formTitle": "编辑模型：R897 Human E2E CommandCode"
+    },
+    "trace_panel": {
+      "shown": true,
+      "textHead": "模型思考 / 判定过程\n这里是系统记录的判定依据（routing / 判官三态 / findings / analysis_errors），不是模型的原始思维链。\n1. 本次用了哪个模型（routing）\n路由摘要\n模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用 · 策略 auto · 配置模型 gpt-4o-mini\n候选顺序\nprofile_p_c715a9b774e4\n降级 / 失败\n未降级 · 尝试 3 次 · 成功调用 3 次\n#\t任务\t选中\t尝试\t错误类型\t降级\t耗时\n1\tlab_inventory\tprofile_p_c715a9b774e4\tprofile_p_c715a9b774e4（1）\tok\t否\t54.87 s\n2\tperception_combined\tprofile_p_c715a9b774e4\tprofile_p_c715a9b774e4（1）\tok\t否\t44.81 s\n3\tperception_obstruction\tprofile_p_c715a9b774e4\tprofile_p_c715a9b774e4（1）\tok\t否\t4.40 s\n1b. 各 Agent 的模型调用状态（与「分析过程 → 时间线」同源）\nAgent\t模型调用状态\t真实调用\t来源\n场景感知 Agent\t未记录\t未记录\t—\n风险分析 Agent\t演示：未调用真实模型，按规则默认等级。\t否\tpolicy_disabled\n2. 判官三态与理由\n\n最终判定：需人工复核 r781_vlm_reagent_claim_context_not_rewritten upstream_uncertain frame_route:human_review_required\n\n判官调用\n已调用 · risk_judge_ma",
+      "textHasModel": true
+    }
+  },
+  "upload": {
+    "file_chooser_event_at": "2026-12-22T12:46:27.459Z",
+    "file_chooser": {
+      "mode": "selectSingle",
+      "hasBackendNodeId": true,
+      "opened_at": "2026-12-22T12:46:27.644Z"
+    },
+    "after": {
+      "name": "risk_104.jpg",
+      "size": 10818,
+      "type": "image/jpeg",
+      "runDisabled": false,
+      "bodyHasName": true
+    }
+  },
+  "analyze": {
+    "top_level_keys": [
+      "analysis_errors",
+      "analysis_failed",
+      "analysis_mode",
+      "auto_decision_allowed_count",
+      "config",
+      "conflicts",
+      "cost",
+      "coverage_gap_count",
+      "coverage_gap_findings",
+      "coverage_gap_flagged",
+      "decision",
+      "decision_reasons",
+      "disclaimer",
+      "duration_ms",
+      "est_cost_usd",
+      "event_count",
+      "evidence_ledger",
+      "experiment_risk_level",
+      "findings",
+      "frame_count",
+      "frame_decision",
+      "generated_at",
+      "high_risk_experiment",
+      "incompatibility",
+      "input_path",
+      "inventory_hits",
+      "lab_items",
+      "lab_items_note",
+      "llm_unconfigured",
+      "mainpath",
+      "mode",
+      "model_calls",
+      "ok",
+      "p2_observers",
+      "pending_review",
+      "ppe_exempted_findings",
+      "ppe_exemption_applied",
+      "ppe_exemption_policy",
+      "process_states",
+      "report_dir",
+      "report_id",
+      "risk_coverage_policy",
+      "risk_forecast",
+      "routing",
+      "sample_id",
+      "scenario",
+      "sensor_fusion",
+      "simulated",
+      "strategy_version",
+      "summary",
+      "tool_calls",
+      "traces",
+      "usage"
+    ],
+    "ok": true,
+    "mode": "api",
+    "analysis_mode": "multi_agent",
+    "duration_ms": 105498,
+    "sample_id": "risk_104",
+    "report_id": "20261222_204629_064394_risk_104",
+    "strategy_version": "v0.9-rules-fast",
+    "analysis_failed": false,
+    "analysis_errors": [],
+    "analysis_errors_count": 0,
+    "summary": {
+      "analysis_error_count": 0,
+      "analysis_failed": false,
+      "by_severity": {
+        "high": 2,
+        "uncertain": 8
+      },
+      "by_status": {
+        "confirmed": 2,
+        "rejected": 1,
+        "uncertain": 7
+      },
+      "conflict_count": 0,
+      "decision": "human_review_required",
+      "effective": 9,
+      "high_risk": 2,
+      "instrument_count": 17,
+      "lab_item_count": 24,
+      "needs_human_review": 0,
+      "pending_review": 7,
+      "process_state_count": 0,
+      "reagent_count": 0,
+      "sensor_risk_count": 0,
+      "total": 10,
+      "unidentified_reagent_count": 7
+    },
+    "findings_count": 10,
+    "findings": [
+      {
+        "risk_type": "ppe_missing",
+        "severity": "high",
+        "status": "confirmed",
+        "needs_human_review": false,
+        "evidence": "第 2 人清晰可见，未戴手套",
+        "location": "中间女性",
+        "confidence": 0.9,
+        "decision": "auto_candidate",
+        "coverage_status": "policy_waived"
+      },
+      {
+        "risk_type": "ppe_missing",
+        "severity": "high",
+        "status": "confirmed",
+        "needs_human_review": false,
+        "evidence": "第 1 人清晰可见，未戴手套",
+        "location": "左侧女性",
+        "confidence": 0.9,
+        "decision": "auto_candidate",
+        "coverage_status": "policy_waived"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+        "location": "画面中下前景试管内",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+        "location": "画面中下前景锥形瓶内",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "标签状态来自通用 VLM 或非专用预检查，不能确认标签问题",
+        "location": "画面左下前景锥形瓶内",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+        "location": "背景试剂柜中右",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+        "location": "背景试剂柜中左",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+        "location": "背景试剂柜右侧",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "reagent_management",
+        "severity": "uncertain",
+        "status": "uncertain",
+        "needs_human_review": false,
+        "evidence": "容器试剂身份未确认，不能确认标签管理风险",
+        "location": "背景试剂柜左侧",
+        "confidence": 0.49,
+        "decision": "human_review_required",
+        "coverage_status": "covered"
+      },
+      {
+        "risk_type": "ppe_missing",
+        "severity": "uncertain",
+        "status": "rejected",
+        "needs_human_review": false,
+        "evidence": "当前任务为记录、显微镜观察或讨论等非化学操作，不按化学操作 PPE 缺失上报",
+        "location": "右侧女性",
+        "confidence": 0,
+        "decision": "suppressed",
+        "coverage_status": "policy_waived"
+      }
+    ],
+    "model_calls": 3,
+    "llm_unconfigured": false,
+    "usage": {
+      "calls": 3,
+      "calls_with_usage": 3,
+      "calls_without_usage": 0,
+      "completion_tokens": 13062,
+      "prompt_tokens": 10586,
+      "total_tokens": 23648
+    },
+    "est_cost_usd": 0.0125668,
+    "cost": {
+      "calls": 3,
+      "calls_with_usage": 3,
+      "calls_without_usage": 0,
+      "completion_tokens": 13062,
+      "cost_complete": true,
+      "cost_label": "est.",
+      "currency": "USD",
+      "est_cost_usd": 0.0125668,
+      "execution_id": "exec-20261222-204629-2503f1",
+      "ledger_written": true,
+      "note": "按 configs/model_prices_r885.json 估算（est.，不是账单），已写入 reports/cost_ledger_r885.jsonl；未知单价的调用只记 token、est_cost_usd 为 null。",
+      "prompt_tokens": 10586,
+      "recorded": true,
+      "records": [
+        {
+          "completion_tokens": 6851,
+          "est_cost_usd": 0.005745,
+          "ledger_written": true,
+          "model": "deepseek/deepseek-v4.1-flash",
+          "price_known": true,
+          "prompt_tokens": 1321,
+          "reservation_id": null,
+          "task": "lab_inventory"
+        },
+        {
+          "completion_tokens": 5765,
+          "est_cost_usd": 0.006388,
+          "ledger_written": true,
+          "model": "deepseek/deepseek-v4.1-flash",
+          "price_known": true,
+          "prompt_tokens": 8880,
+          "reservation_id": null,
+          "task": "perception_combined"
+        },
+        {
+          "completion_tokens": 446,
+          "est_cost_usd": 0.0004338,
+          "ledger_written": true,
+          "model": "deepseek/deepseek-v4.1-flash",
+          "price_known": true,
+          "prompt_tokens": 385,
+          "reservation_id": "resv-exec-20261222-204629-2503f1-2",
+          "task": "perception_obstruction"
+        }
+      ],
+      "unknown_price_calls": 0
+    },
+    "routing": {
+      "enabled": true,
+      "mode": "api",
+      "source": "dispatcher_r880",
+      "policy": "auto",
+      "configured_model": "gpt-4o-mini",
+      "model_used": "deepseek/deepseek-v4.1-flash",
+      "calls": 3,
+      "attempts_total": 3,
+      "failed_calls": 0,
+      "fallback_used": false,
+      "fallback": null,
+      "total_latency_s": 104.0729,
+      "candidate_order": [
+        "profile_p_c715a9b774e4"
+      ],
+      "excluded": [],
+      "usage": null,
+      "usage_log": [],
+      "attempts": [],
+      "routing_log": [
+        {
+          "task": "lab_inventory",
+          "chosen": "profile_p_c715a9b774e4",
+          "ok": true,
+          "fallback_used": false,
+          "fallback": null,
+          "candidates": [
+            "profile_p_c715a9b774e4"
+          ]
+        },
+        {
+          "task": "perception_combined",
+          "chosen": "profile_p_c715a9b774e4",
+          "ok": true,
+          "fallback_used": false,
+          "fallback": null,
+          "candidates": [
+            "profile_p_c715a9b774e4"
+          ]
+        },
+        {
+          "task": "perception_obstruction",
+          "chosen": "profile_p_c715a9b774e4",
+          "ok": true,
+          "fallback_used": false,
+          "fallback": null,
+          "candidates": [
+            "profile_p_c715a9b774e4"
+          ]
+        }
+      ]
+    },
+    "traces_llm": [
+      {
+        "agent": "场景感知 Agent"
+      },
+      {
+        "agent": "风险分析 Agent",
+        "llm_status": "skipped_not_enabled",
+        "llm_attempted": false,
+        "llm_status_source": "policy_disabled"
+      },
+      {
+        "agent": "证据复核 Agent"
+      }
+    ],
+    "decision": "human_review_required",
+    "decision_reasons": [
+      "r781_vlm_reagent_claim_context_not_rewritten",
+      "upstream_uncertain",
+      "frame_route:human_review_required"
+    ],
+    "http_status": 200,
+    "body_len": 390379,
+    "captured_at": "2026-12-22T12:48:14.712Z"
+  },
+  "api_calls": {
+    "profile_save": {
+      "status": 201,
+      "body": {
+        "ok": true,
+        "profile": {
+          "id": "p_c715a9b774e4",
+          "name": "R897 Human E2E CommandCode",
+          "provider": "commandcode",
+          "base_url": "https://api.commandcode.ai/provider/v1",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "protocol": "openai",
+          "tasks": {
+            "orchestrator": false,
+            "recognition": true,
+            "risk": true
+          },
+          "enabled": true,
+          "has_key": true,
+          "api_key_masked": "***",
+          "created_at": "2026-12-22T12:46:21+00:00",
+          "updated_at": "2026-12-22T12:46:21+00:00",
+          "selected_tasks": [
+            "recognition",
+            "risk"
+          ],
+          "warnings": []
+        }
+      }
+    },
+    "profile_test": {
+      "status": 200,
+      "body": {
+        "latency_ms": 2577,
+        "model": "deepseek/deepseek-v4.1-flash",
+        "ok": true,
+        "profile_id": "p_c715a9b774e4",
+        "protocol": "openai"
+      }
+    }
+  },
+  "network_calls": [
+    {
+      "requestId": "179736.25",
+      "kind": "profile_save",
+      "url": "http://127.0.0.1:64233/api/profiles",
+      "method": "POST",
+      "at": "2026-12-22T12:46:21.958Z",
+      "status": 201,
+      "mime": "application/json",
+      "responded_at": "2026-12-22T12:46:22.103Z",
+      "finished_at": "2026-12-22T12:46:22.103Z"
+    },
+    {
+      "requestId": "179736.27",
+      "kind": "profile_test",
+      "url": "http://127.0.0.1:64233/api/profiles/p_c715a9b774e4/test",
+      "method": "POST",
+      "at": "2026-12-22T12:46:22.109Z",
+      "status": 200,
+      "mime": "application/json",
+      "responded_at": "2026-12-22T12:46:24.693Z",
+      "finished_at": "2026-12-22T12:46:24.693Z"
+    },
+    {
+      "requestId": "179736.30",
+      "kind": "analyze",
+      "url": "http://127.0.0.1:64233/api/analyze",
+      "method": "POST",
+      "at": "2026-12-22T12:46:29.065Z",
+      "status": 200,
+      "mime": "application/json",
+      "responded_at": "2026-12-22T12:48:14.698Z",
+      "finished_at": "2026-12-22T12:48:14.700Z"
+    }
+  ],
+  "mouse_actions": [
+    {
+      "label": "click tab-settings",
+      "selector": "#tab-settings",
+      "x": 107,
+      "y": 815,
+      "at": "2026-12-22T12:46:17.217Z"
+    },
+    {
+      "label": "click profilesAddToggle",
+      "selector": "#profilesAddToggle",
+      "x": 1019,
+      "y": 545,
+      "at": "2026-12-22T12:46:18.529Z"
+    },
+    {
+      "label": "open profilePreset select",
+      "selector": "#profilePreset",
+      "x": 438,
+      "y": 552,
+      "at": "2026-12-22T12:46:19.435Z"
+    },
+    {
+      "label": "focus profileName",
+      "selector": "#profileName",
+      "x": 693,
+      "y": 553,
+      "at": "2026-12-22T12:46:20.680Z"
+    },
+    {
+      "label": "focus profileApiKey",
+      "selector": "#profileApiKey",
+      "x": 948,
+      "y": 652,
+      "at": "2026-12-22T12:46:21.303Z"
+    },
+    {
+      "label": "click profileSaveTest",
+      "selector": "#profileSaveTest",
+      "x": 379,
+      "y": 450,
+      "at": "2026-12-22T12:46:22.142Z"
+    },
+    {
+      "label": "click tab-result",
+      "selector": "#tab-result",
+      "x": 107,
+      "y": 156,
+      "at": "2026-12-22T12:46:26.195Z"
+    },
+    {
+      "label": "click dropzone to open file chooser",
+      "selector": "#dropzone",
+      "x": 527,
+      "y": 450,
+      "at": "2026-12-22T12:46:27.643Z"
+    },
+    {
+      "label": "click runBtn",
+      "selector": "#runBtn",
+      "x": 527,
+      "y": 728,
+      "at": "2026-12-22T12:46:29.245Z"
+    },
+    {
+      "label": "click trace link",
+      "selector": "#resultLinks [data-go=\"trace\"]",
+      "x": 1180,
+      "y": 547,
+      "at": "2026-12-22T12:48:19.148Z"
+    },
+    {
+      "label": "click tab-result after trace",
+      "selector": "#tab-result",
+      "x": 107,
+      "y": 156,
+      "at": "2026-12-22T12:48:20.111Z"
+    }
+  ],
+  "keyboard_actions": [
+    {
+      "key": "ArrowDown",
+      "modifiers": 0,
+      "at": "2026-12-22T12:46:19.872Z"
+    },
+    {
+      "key": "ArrowDown",
+      "modifiers": 0,
+      "at": "2026-12-22T12:46:19.949Z"
+    },
+    {
+      "key": "Enter",
+      "modifiers": 0,
+      "at": "2026-12-22T12:46:20.026Z"
+    },
+    {
+      "action": "insertText",
+      "selector": "#profileName",
+      "chars": 26,
+      "modifiers": 0,
+      "at": "2026-12-22T12:46:20.929Z"
+    },
+    {
+      "action": "insertText",
+      "selector": "#profileApiKey",
+      "chars": 93,
+      "modifiers": 0,
+      "at": "2026-12-22T12:46:21.535Z"
+    }
+  ],
+  "steps": [
+    {
+      "name": "settings_tab_opened_by_mouse",
+      "at": "2026-12-22T12:46:17.933Z",
+      "detail": null
+    },
+    {
+      "name": "profile_form_opened_by_mouse",
+      "at": "2026-12-22T12:46:19.030Z",
+      "detail": null
+    },
+    {
+      "name": "run_clicked_by_mouse",
+      "at": "2026-12-22T12:46:29.245Z",
+      "detail": null
+    }
+  ],
+  "checks": [
+    {
+      "name": "user_env_key_length_93",
+      "ok": true,
+      "detail": {
+        "length": 93
+      }
+    },
+    {
+      "name": "isolated_copy_created",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "isolated_env_empty",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "isolated_llm_config_key_empty",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "isolated_llm_profiles_key_empty",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "flask_real_http_200",
+      "ok": true,
+      "detail": {
+        "home_http_status": 200,
+        "profiles_count": 1,
+        "profiles_with_key_count": 0,
+        "profiles_names": [
+          "默认模型（迁移自模型设置）"
+        ],
+        "profiles_risk_capable_with_key": 0,
+        "home_bytes": 489173
+      }
+    },
+    {
+      "name": "pre_profiles_have_no_usable_key",
+      "ok": true,
+      "detail": {
+        "home_http_status": 200,
+        "profiles_count": 1,
+        "profiles_with_key_count": 0,
+        "profiles_names": [
+          "默认模型（迁移自模型设置）"
+        ],
+        "profiles_risk_capable_with_key": 0,
+        "home_bytes": 489173
+      }
+    },
+    {
+      "name": "fresh_profile_cookies_empty_before_nav",
+      "ok": true,
+      "detail": {
+        "cookies": 0
+      }
+    },
+    {
+      "name": "blank_client_fresh_nav_no_prior_storage",
+      "ok": true,
+      "detail": {
+        "title": "场景分析 · LabScope",
+        "url": "http://127.0.0.1:64233/",
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1425,
+        "navType": "navigate",
+        "lsKeys": [],
+        "ssLen": 0,
+        "cookie": "",
+        "bodyHead": "跳到主要内容\nLabScope\n实验室安全分析系统\n分析工作台\n场景分析\n分析过程\n监控流\n分析报告\n分析记录\n安全管理\n事件复核\n试剂登记\n模型优化\n模型评测\n框选纠错\n纠错反馈\n策略版本\n模型设置\n本地服务在线\n策略版本 v0.9-rules-fast\n分析工作台\n场景分析\n本次 est. $0 · 累计 est. $0 · 剩余预算 $0.5000（上限 $0.5000）\n模拟模式\n使用帮助"
+      }
+    },
+    {
+      "name": "preset_selected_commandcode_via_keyboard",
+      "ok": true,
+      "detail": {
+        "before": "zhipu",
+        "after": "commandcode"
+      }
+    },
+    {
+      "name": "preset_applied_commandcode_fields",
+      "ok": true,
+      "detail": {
+        "provider": "commandcode",
+        "base_url": "https://api.commandcode.ai/provider/v1",
+        "model": "deepseek/deepseek-v4.1-flash",
+        "protocol": "openai",
+        "name": "CommandCode DeepSeek V4.1 Flash"
+      }
+    },
+    {
+      "name": "profile_name_filled_by_input",
+      "ok": true,
+      "detail": "R897 Human E2E CommandCode"
+    },
+    {
+      "name": "api_key_entered_via_keyboard_into_password_field",
+      "ok": true,
+      "detail": {
+        "type": "password",
+        "length": 93,
+        "selected": true
+      }
+    },
+    {
+      "name": "profile_save_post_201_ok",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "id": "p_c715a9b774e4"
+      }
+    },
+    {
+      "name": "profile_save_response_has_key_configured",
+      "ok": true,
+      "detail": {
+        "has_key": true,
+        "masked": "***"
+      }
+    },
+    {
+      "name": "profile_test_post_200_ok",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "latency_ms": 2577,
+        "model": "deepseek/deepseek-v4.1-flash",
+        "protocol": "openai"
+      }
+    },
+    {
+      "name": "profile_test_model_is_deepseek_v41_flash",
+      "ok": true,
+      "detail": "deepseek/deepseek-v4.1-flash"
+    },
+    {
+      "name": "profiles_msg_connection_success_rendered",
+      "ok": true,
+      "detail": "连接成功 · 2577 ms · deepseek/deepseek-v4.1-flash / openai"
+    },
+    {
+      "name": "profile_list_renders_saved_profile_with_key_badge",
+      "ok": true,
+      "detail": {
+        "textLen": 283,
+        "hasName": true,
+        "hasKeyBadge": true,
+        "formTitle": "编辑模型：R897 Human E2E CommandCode"
+      }
+    },
+    {
+      "name": "no_api_key_in_report_so_far",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "page_file_chooser_opened_by_mouse_click",
+      "ok": true,
+      "detail": "selectSingle"
+    },
+    {
+      "name": "file_set_through_fileChooser_backendNodeId",
+      "ok": true,
+      "detail": {
+        "name": "risk_104.jpg",
+        "size": 10818,
+        "type": "image/jpeg",
+        "runDisabled": false,
+        "bodyHasName": true
+      }
+    },
+    {
+      "name": "run_button_enabled_after_upload",
+      "ok": true,
+      "detail": {
+        "name": "risk_104.jpg",
+        "size": 10818,
+        "type": "image/jpeg",
+        "runDisabled": false,
+        "bodyHasName": true
+      }
+    },
+    {
+      "name": "analyze_response_captured",
+      "ok": true,
+      "detail": {
+        "report_id": "20261222_204629_064394_risk_104",
+        "mode": "api"
+      }
+    },
+    {
+      "name": "analyze_http_200_and_ok",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ok": true
+      }
+    },
+    {
+      "name": "analysis_not_mock_real_model",
+      "ok": true,
+      "detail": {
+        "mode": "api",
+        "usage": {
+          "calls": 3,
+          "calls_with_usage": 3,
+          "calls_without_usage": 0,
+          "completion_tokens": 13062,
+          "prompt_tokens": 10586,
+          "total_tokens": 23648
+        }
+      }
+    },
+    {
+      "name": "analysis_failed_false_and_no_errors",
+      "ok": true,
+      "detail": {
+        "analysis_failed": false,
+        "errors": []
+      }
+    },
+    {
+      "name": "findings_rendered_or_clear_no_finding",
+      "ok": true,
+      "detail": {
+        "findings_count": 10,
+        "headline": "发现 2 项高风险，请优先处理"
+      }
+    },
+    {
+      "name": "model_used_is_deepseek_v41_flash",
+      "ok": true,
+      "detail": {
+        "model_used": "deepseek/deepseek-v4.1-flash",
+        "configured_model": "gpt-4o-mini",
+        "calls": 3
+      }
+    },
+    {
+      "name": "model_usage_log_has_tokens",
+      "ok": false,
+      "detail": {
+        "usage_log_len": 0
+      }
+    },
+    {
+      "name": "result_summary_visible_in_dom",
+      "ok": true,
+      "detail": "本次结论 · 请先看这里\n发现 2 项高风险，请优先处理\n\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n\n高风险 2\n待复核 7\n需人工复核"
+    },
+    {
+      "name": "result_headline_rendered",
+      "ok": true,
+      "detail": "发现 2 项高风险，请优先处理"
+    },
+    {
+      "name": "trace_panel_renders_model_name",
+      "ok": true,
+      "detail": "模型思考 / 判定过程\n这里是系统记录的判定依据（routing / 判官三态 / findings / analysis_errors），不是模型的原始思维链。\n1. 本次用了哪个模型（routing）\n路由摘要\n模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用 · 策略 auto · 配置模型 gpt-4o-mini\n候选顺序\nprofile_p_c715a9b774e4\n降级 / 失败\n未降级 · 尝试 3 次 · 成功调用 3 次\n#\t任务\t选中\t尝试\t错误类型\t降级\t耗时\n1\tlab_inventory\tprofil"
+    },
+    {
+      "name": "report_persisted_in_isolated_copy",
+      "ok": true,
+      "detail": [
+        "reports\\sessions\\20261222_204629_064394_risk_104\\risk_104_report.json"
+      ]
+    },
+    {
+      "name": "zero_page_errors_full_run",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "zero_console_errors_full_run",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "name": "zero_log_errors_full_run",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01_home_initial_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\01_home_initial_1440.png",
+      "bytes": 228596
+    },
+    {
+      "name": "02_settings_tab_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\02_settings_tab_1440.png",
+      "bytes": 148538
+    },
+    {
+      "name": "03_profile_form_open_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\03_profile_form_open_1440.png",
+      "bytes": 121499
+    },
+    {
+      "name": "04_preset_and_name_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\04_preset_and_name_1440.png",
+      "bytes": 119547
+    },
+    {
+      "name": "05_profile_form_filled_masked_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\05_profile_form_filled_masked_1440.png",
+      "bytes": 118572
+    },
+    {
+      "name": "06_profile_save_test_result_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\06_profile_save_test_result_1440.png",
+      "bytes": 116181
+    },
+    {
+      "name": "07_result_tab_before_upload_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\07_result_tab_before_upload_1440.png",
+      "bytes": 228596
+    },
+    {
+      "name": "08_file_selected_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\08_file_selected_1440.png",
+      "bytes": 312529
+    },
+    {
+      "name": "09_analysis_running_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\09_analysis_running_1440.png",
+      "bytes": 221112
+    },
+    {
+      "name": "10_result_rendered_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\10_result_rendered_1440.png",
+      "bytes": 307251
+    },
+    {
+      "name": "11_trace_model_used_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\11_trace_model_used_1440.png",
+      "bytes": 127494
+    },
+    {
+      "name": "12_result_after_trace_1440",
+      "file": "reports\\fusion\\qa\\gui_human_e2e_r897_shots\\12_result_after_trace_1440.png",
+      "bytes": 232235
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "log_errors": [],
+  "timings": {
+    "profile_save_test_click_to_message_ms": 3408,
+    "analyze_click_at": "2026-12-22T12:46:29.245Z",
+    "analyze_response_received_at": "2026-12-22T12:48:14.712Z",
+    "analyze_click_to_result_dom_ms": 107137
+  },
+  "secret_scan": {
+    "report_contains_key": false,
+    "raw_contains_key": false,
+    "value_logged": false
+  },
+  "error": null,
+  "base": "http://127.0.0.1:64233",
+  "pre": {
+    "home_http_status": 200,
+    "profiles_count": 1,
+    "profiles_with_key_count": 0,
+    "profiles_names": [
+      "默认模型（迁移自模型设置）"
+    ],
+    "profiles_risk_capable_with_key": 0,
+    "home_bytes": 489173
+  },
+  "analyze_ui": {
+    "hasReport": true,
+    "summaryHidden": false,
+    "summaryText": "本次结论 · 请先看这里\n发现 2 项高风险，请优先处理\n\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n\n高风险 2\n待复核 7\n需人工复核",
+    "bannerText": "分析已完成，处理 1 帧。结果仍需人工复核。\n主链判定：需人工复核（r781_vlm_reagent_claim_context_not_rewritten、upstream_uncertain、frame_route:human_review_required）。模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用。",
+    "busy": false,
+    "headline": "发现 2 项高风险，请优先处理",
+    "flags": "高风险 2\n待复核 7\n需人工复核",
+    "risksTextHead": "1. 个人防护没穿齐\n高风险\n复核确认\n\n是什么：图里有人在动手做实验，但手套、护目镜或实验服没穿齐。\n\n整改建议 · 建议复核\n进实验区先穿好实验服并扣上，别搭在肩上\n护目镜戴上，不是挂着；近视镜不能代替护目镜\n手套按试剂挑，不要一副手套做到底，见试剂标签或本单位 SOP\n手套破了、湿了、脏了立刻换\n位置\n中间女性\n时间维度\n单帧图像输入\n证据\n第 2 人清晰可见，未戴手套\n建议\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n不确定性\n复核说明：通过阈值复核\n2. 个人防护没穿齐\n高风险\n复核确认\n\n是什么：图里有人在动手做实验，但手套、护目镜或实验服没穿齐。\n\n整改建议 · 建议复核\n进实验区先穿好实验服并扣上，别搭在肩上\n护目镜戴上，不是挂着；近视镜不能代替护目镜\n手套按试剂挑，不要一副手套做到底，见试剂标签或本单位 SOP\n手套破了、湿了、脏了立刻换\n位置\n左侧女性\n时间维度\n单帧图像输入\n证据\n第 1 人清晰可见，未戴手套\n建议\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n不确定性\n复核说明：通过阈值复核\n3. 试剂管理：标签与存放\n不确定\n证据不足\n\n是什么：试剂瓶的标签、盖子或位置出了问题——说不清里面装的是什么，或者放错了地方。\n\n整改建议 · 必须复核\n没标签或标签看不清，立刻重贴：名称、浓度、配制日期、责任人四项写全\n真不知道里面是什么的，按不明化学品处理：不要倒、不要混、不要加热，单独隔离并上报\n敞口的瓶随手加盖，用完放回原位\n按配伍禁忌分区：酸碱分开，氧化剂远离有机物，见本单位 SOP 的存放表\n位置\n画面中下前景试管内\n时间维度\n单帧图像",
+    "riskCards": 11,
+    "technicalHidden": false,
+    "technicalText": "样本risk_104\n    报告20261222_204629_064394_risk_104\n    策略版本v0.9-rules-fast\n    处理帧数1\n    模型调用3 次\n    主链决策需人工复核 · r781_vlm_reagent_claim_context_not_rewritten、upstream_uncertain、frame_route:human_review_required\n    调度路由模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用；候选顺序：profile_p_c715a9b774e4\n    生成时间2026-12-22 20:48:14",
+    "bodyHasModel": true,
+    "wait_kind": "report"
+  },
+  "ended_at": "2026-12-22T12:48:21.169Z",
+  "duration_ms": 149513,
+  "summary": {
+    "checks_total": 37,
+    "checks_passed": 36,
+    "checks_failed": 1,
+    "failed_names": [
+      "model_usage_log_has_tokens"
+    ],
+    "page_errors": 0,
+    "console_errors": 0,
+    "log_errors": 0,
+    "screenshots": 12,
+    "analyze_mode": "api",
+    "analyze_failed": false,
+    "model_used": "deepseek/deepseek-v4.1-flash",
+    "profile_test_ok": true,
+    "fatal": null
+  }
+}

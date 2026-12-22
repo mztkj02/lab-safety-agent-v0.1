@@ -1,0 +1,76 @@
+SOURCE {"head_oneline_2":"33b4b03 r17 closure + full pytest: 4397 passed / 2 skipped\nbd23204 r17 residual fixes: prefs save warning uses edit-epoch only (no false warn on loadPreferences), single-sided CLI price for unknown-price model warns + assumes symmetric","branch":"1221night","ui_sha256":"0f6fdede54f4b5f2dc6a4d720066e9a99c0762f048e341f7ea73625f2008a195","app_server_sha256":"f609e917b69028e4926f2666895151eba957f74baba30a73319e7c109b539e24","ui_bytes":489173,"app_server_bytes":437549}
+KEY_ENV length=93 (value not logged)
+PASS user_env_key_length_93 {"length":93}
+ISOLATION {"tmp_root":"D:\\XHHinfo\\tmp\\gui_human_e2e_r897_20261222124551","copied_dirs":["app","src","ui","configs","rules","prompts","knowledge","config","versions","memory","runs","scripts"],"reports_dirs_created":["sessions","uploads","logs"],"env_bytes":0,"cleared":{"configs/llm_config.json":{"fields_cleared":0,"nonempty_key_fields_after":0},"configs/llm_profiles.json":{"fields_cleared":0,"nonempty_key_fields_after":0},"configs/model_registry.json":{"fields_cleared":0,"nonempty_key_fields_after":0}},"upload_copy":"D:\\XHHinfo\\tmp\\gui_human_e2e_r897_20261222124551\\samples\\risk_104.jpg","upload_copy_sha256":"e3c3ebd1934425165267f4859d6b63f5faba9062ff5519aefacbc3e16687c344","upload_sha256":"e3c3ebd1934425165267f4859d6b63f5faba9062ff5519aefacbc3e16687c344","upload_bytes":10818}
+PASS isolated_copy_created 
+PASS isolated_env_empty 
+PASS isolated_llm_config_key_empty 
+PASS isolated_llm_profiles_key_empty 
+PRE {"home_http_status":200,"profiles_count":1,"profiles_with_key_count":0,"profiles_names":["默认模型（迁移自模型设置）"],"profiles_risk_capable_with_key":0,"home_bytes":489173}
+PASS flask_real_http_200 {"home_http_status":200,"profiles_count":1,"profiles_with_key_count":0,"profiles_names":["默认模型（迁移自模型设置）"],"profiles_risk_capable_with_key":0,"home_bytes":489173}
+PASS pre_profiles_have_no_usable_key {"home_http_status":200,"profiles_count":1,"profiles_with_key_count":0,"profiles_names":["默认模型（迁移自模型设置）"],"profiles_risk_capable_with_key":0,"home_bytes":489173}
+BROWSER Edg/159.0.4402.55
+BLANK {"href":"about:blank","note":"Failed to read the 'localStorage' property from 'Window': Access is denied for this document."}
+PASS fresh_profile_cookies_empty_before_nav {"cookies":0}
+HOME {"title":"场景分析 · LabScope","url":"http://127.0.0.1:64233/","innerWidth":1440,"innerHeight":900,"scrollWidth":1425,"navType":"navigate","lsKeys":[],"ssLen":0,"cookie":"","bodyHead":"跳到主要内容\nLabScope\n实验室安全分析系统\n分析工作台\n场景分析\n分析过程\n监控流\n分析报告\n分析记录\n安全管理\n事件复核\n试剂登记\n模型优化\n模型评测\n框选纠错\n纠错反馈\n策略版本\n模型设置\n本地服务在线\n策略版本 v0.9-rules-fast\n分析工作台\n场景分析\n本次 est. $0 · 累计 est. $0 · 剩余预算 $0.5000（上限 $0.5000）\n模拟模式\n使用帮助"}
+PASS blank_client_fresh_nav_no_prior_storage {"title":"场景分析 · LabScope","url":"http://127.0.0.1:64233/","innerWidth":1440,"innerHeight":900,"scrollWidth":1425,"navType":"navigate","lsKeys":[],"ssLen":0,"cookie":"","bodyHead":"跳到主要内容\nLabScope\n实验室安全分析系统\n分析工作台\n场景分析\n分析过程\n监控流\n分析报告\n分析记录\n安全管理\n事件复核\n试剂登记\n模型优化\n模型评测\n框选纠错\n纠错反馈\n策略版本\n模型设置\n本地服务在线\n策略版本 v0.9-rules-fast\n分析工作台\n场景分析\n本次 est. $0 · 累计 est. $0 · 剩余预算 $0.5000（上限 $0.5000）\n模拟模式\n使用帮助"}
+SHOT 01_home_initial_1440 228596
+STEP settings_tab_opened_by_mouse
+SHOT 02_settings_tab_1440 148538
+STEP profile_form_opened_by_mouse
+SHOT 03_profile_form_open_1440 121499
+PRESET zhipu -> commandcode
+PASS preset_selected_commandcode_via_keyboard {"before":"zhipu","after":"commandcode"}
+PRESET_APPLIED {"provider":"commandcode","base_url":"https://api.commandcode.ai/provider/v1","model":"deepseek/deepseek-v4.1-flash","protocol":"openai","name":"CommandCode DeepSeek V4.1 Flash"}
+PASS preset_applied_commandcode_fields {"provider":"commandcode","base_url":"https://api.commandcode.ai/provider/v1","model":"deepseek/deepseek-v4.1-flash","protocol":"openai","name":"CommandCode DeepSeek V4.1 Flash"}
+PASS profile_name_filled_by_input "R897 Human E2E CommandCode"
+SHOT 04_preset_and_name_1440 119547
+KEY_FIELD {"type":"password","length":93,"selected":true}
+PASS api_key_entered_via_keyboard_into_password_field {"type":"password","length":93,"selected":true}
+SHOT 05_profile_form_filled_masked_1440 118572
+REQ profile_save POST http://127.0.0.1:64233/api/profiles
+RESP profile_save 201 http://127.0.0.1:64233/api/profiles
+CAPTURE profile_save status=201 id=p_c715a9b774e4
+REQ profile_test POST http://127.0.0.1:64233/api/profiles/p_c715a9b774e4/test
+RESP profile_test 200 http://127.0.0.1:64233/api/profiles/p_c715a9b774e4/test
+CAPTURE profile_test status=200 ok=true latency_ms=2577
+PROFILE_MSG {"text":"连接成功 · 2577 ms · deepseek/deepseek-v4.1-flash / openai","len":54,"busy":false}
+SHOT 06_profile_save_test_result_1440 116181
+PASS profile_save_post_201_ok {"status":201,"id":"p_c715a9b774e4"}
+PASS profile_save_response_has_key_configured {"has_key":true,"masked":"***"}
+PASS profile_test_post_200_ok {"ok":true,"latency_ms":2577,"model":"deepseek/deepseek-v4.1-flash","protocol":"openai"}
+PASS profile_test_model_is_deepseek_v41_flash "deepseek/deepseek-v4.1-flash"
+PASS profiles_msg_connection_success_rendered "连接成功 · 2577 ms · deepseek/deepseek-v4.1-flash / openai"
+PASS profile_list_renders_saved_profile_with_key_badge {"textLen":283,"hasName":true,"hasKeyBadge":true,"formTitle":"编辑模型：R897 Human E2E CommandCode"}
+PASS no_api_key_in_report_so_far 
+SHOT 07_result_tab_before_upload_1440 228596
+FILECHOOSER {"mode":"selectSingle","hasBackendNodeId":true,"opened_at":"2026-12-22T12:46:27.644Z"}
+PASS page_file_chooser_opened_by_mouse_click "selectSingle"
+UPLOADED {"name":"risk_104.jpg","size":10818,"type":"image/jpeg","runDisabled":false,"bodyHasName":true}
+PASS file_set_through_fileChooser_backendNodeId {"name":"risk_104.jpg","size":10818,"type":"image/jpeg","runDisabled":false,"bodyHasName":true}
+PASS run_button_enabled_after_upload {"name":"risk_104.jpg","size":10818,"type":"image/jpeg","runDisabled":false,"bodyHasName":true}
+SHOT 08_file_selected_1440 312529
+REQ analyze POST http://127.0.0.1:64233/api/analyze
+STEP run_clicked_by_mouse
+SHOT 09_analysis_running_1440 221112
+RESP analyze 200 http://127.0.0.1:64233/api/analyze
+CAPTURE analyze status=200 body_len=390379 mode=api analysis_failed=false
+RESULT_DOM {"hasReport":true,"summaryHidden":false,"summaryText":"本次结论 · 请先看这里\n发现 2 项高风险，请优先处理\n\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n\n高风险 2\n待复核 7\n需人工复核","bannerText":"分析已完成，处理 1 帧。结果仍需人工复核。\n主链判定：需人工复核（r781_vlm_reagent_claim_context_not_rewritten、upstream_uncertain、frame_route:human_review_required）。模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用。","busy":false,"headline":"发现 2 项高风险，请优先处理","flags":"高风险 2\n待复核 7\n需人工复核","risksTextHead":"1. 个人防护没穿齐\n高风险\n复核确认\n\n是什么：图里有人在动手做实验，但手套、护目镜或实验服没穿齐。\n\n整改建议 · 建议复核\n进实验区先穿好实验服并扣上，别搭在肩上\n护目镜戴上，不是挂着；近视镜不能代替护目镜\n手套按试剂挑，不要一副手套做到底，见试剂标签或本单位 SOP\n手套破了、湿了、脏了立刻换\n位置\n中间女性\n时间维度\n单帧图像输入\n证据\n第 2 人清晰可见，未戴手套\n建议\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n不确定性\n复核说明：通过阈值复核\n2. 个人防护没穿齐\n高风险\n复核确认\n\n是什么：图里有人在动手做实验，但手套、护目镜或实验服没穿齐。\n\n整改建议 · 建议复核\n进实验区先穿好实验服并扣上，别搭在肩上\n护目镜戴上，不是挂着；近视镜不能代替护目镜\n手套按试剂挑，不要一副手套做到底，见试剂标签或本单位 SOP\n手套破了、湿了、脏了立刻换\n位置\n左侧女性\n时间维度\n单帧图像输入\n证据\n第 1 人清晰可见，未戴手套\n建议\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n不确定性\n复核说明：通过阈值复核\n3. 试剂管理：标签与存放\n不确定\n证据不足\n\n是什么：试剂瓶的标签、盖子或位置出了问题——
+SHOT 10_result_rendered_1440 307251
+PASS analyze_response_captured {"report_id":"20261222_204629_064394_risk_104","mode":"api"}
+PASS analyze_http_200_and_ok {"status":200,"ok":true}
+PASS analysis_not_mock_real_model {"mode":"api","usage":{"calls":3,"calls_with_usage":3,"calls_without_usage":0,"completion_tokens":13062,"prompt_tokens":10586,"total_tokens":23648}}
+PASS analysis_failed_false_and_no_errors {"analysis_failed":false,"errors":[]}
+PASS findings_rendered_or_clear_no_finding {"findings_count":10,"headline":"发现 2 项高风险，请优先处理"}
+PASS model_used_is_deepseek_v41_flash {"model_used":"deepseek/deepseek-v4.1-flash","configured_model":"gpt-4o-mini","calls":3}
+FAIL model_usage_log_has_tokens {"usage_log_len":0}
+PASS result_summary_visible_in_dom "本次结论 · 请先看这里\n发现 2 项高风险，请优先处理\n\n暂停操作，补齐缺失的护目镜、手套或实验服后再继续。\n\n高风险 2\n待复核 7\n需人工复核"
+PASS result_headline_rendered "发现 2 项高风险，请优先处理"
+PASS trace_panel_renders_model_name "模型思考 / 判定过程\n这里是系统记录的判定依据（routing / 判官三态 / findings / analysis_errors），不是模型的原始思维链。\n1. 本次用了哪个模型（routing）\n路由摘要\n模型 deepseek/deepseek-v4.1-flash · 策略 auto · 尝试 3 次 · 3 次调用 · 策略 auto · 配置模型 gpt-4o-mini\n候选顺序\nprofile_p_c715a9b774e4\n降级 / 失败\n未降级 · 尝试 3 次 · 成功调用 3 次\n#\t任务\t选中\t尝试\t错误类型\t降级\t耗时\n1\tlab_inventory\tprofil"
+SHOT 11_trace_model_used_1440 127494
+SHOT 12_result_after_trace_1440 232235
+PASS report_persisted_in_isolated_copy ["reports\\sessions\\20261222_204629_064394_risk_104\\risk_104_report.json"]
+PASS zero_page_errors_full_run []
+PASS zero_console_errors_full_run []
+PASS zero_log_errors_full_run []
+SERVER_EXIT null
