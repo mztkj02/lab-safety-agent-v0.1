@@ -187,6 +187,13 @@ def main(argv=None) -> int:
                     _b = _total_only_price_bounds(int(tk.get("total_only_tokens") or 0), model_name)
                     _pin = a.price_in if a.price_in is not None else (_b[0] if _b else None)
                     _pout = a.price_out if a.price_out is not None else (_b[1] if _b else None)
+                    # R17-02：无台账价模型只给一边价时不能静默丢掉——缺的一边按同价估算并明确警告
+                    if _pin is not None and _pout is None:
+                        _pout = _pin
+                        print("⚠ 只给了 --price-in（--price-out 未知）→ 另一边暂按同价估算，可能不准。", file=sys.stderr)
+                    elif _pout is not None and _pin is None:
+                        _pin = _pout
+                        print("⚠ 只给了 --price-out（--price-in 未知）→ 另一边暂按同价估算，可能不准。", file=sys.stderr)
                     if _pin is not None and _pout is not None:
                         _reb = estimate_cost(
                             n_images=n, model=model_name, workers=workers,
