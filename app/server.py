@@ -4956,6 +4956,9 @@ def create_app(project_root: Path | None = None) -> Flask:
                     [x1, y1, x2, y2],
                     reviewer=reviewer,
                     aliases=aliases,
+                    sample_id=sample_id,
+                    report_id=str(data.get("report_id") or report.get("report_id") or ""),
+                    frame=frame,
                 )
         except (ValueError, OSError) as err:
             return jsonify({"ok": False, "error": str(err)}), 400

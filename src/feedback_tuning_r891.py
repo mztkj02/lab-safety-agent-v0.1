@@ -2447,7 +2447,7 @@ def run_tuning(
     warnings: list[str] = []
     if not feedback and not _quarantined_samples:
         warnings.append("尚无本地复核样本：统计为空，不生成示例，也不能提出任何改动。")
-    elif stats.get("human_reviewed", 0) == 0:
+    elif feedback and stats.get("human_reviewed", 0) == 0:
         warnings.append(
             f"当前 n={len(feedback)} 条样本全部来自 {', '.join(sorted(stats.get('by_origin', {}).keys()))}（自动回路案例），"
             "不是人工复核；只能作为弱信号/结构演示，不能当作“你的复核”或验收依据。"

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -236,8 +237,9 @@ def _flammable_storage_hit(answer: Dict[str, Any]) -> bool:
             continue
         confidence = row.get("confidence")
         if (isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+                or not math.isfinite(float(confidence))
                 or confidence < MIN_FACT_CONFIDENCE):
-            continue
+            continue  # R7-B-02：NaN/Inf 不能绕过置信度门
         if not str(row.get("evidence") or "").strip():
             continue
         return True

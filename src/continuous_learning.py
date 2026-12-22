@@ -56,6 +56,10 @@ class CorrectionRecord:
     correction_id: str = field(default_factory=lambda: f"corr_{uuid.uuid4().hex[:12]}")
     aliases: List[str] = field(default_factory=list)
     reviewed_at: str = ""
+    # R7-B-01：纠错必须记住来源样本/报告/帧，否则前端「本报告 pending」过滤恒真（跨报告串单）。
+    sample_id: str = ""
+    report_id: str = ""
+    frame: str = ""
 
     def __post_init__(self) -> None:
         self.image_path = str(self.image_path or "").strip()
@@ -86,6 +90,9 @@ class CorrectionRecord:
         self.aliases = [str(a).strip() for a in (self.aliases or []) if str(a).strip()]
         self.timestamp = str(self.timestamp or _now())
         self.reviewed_at = str(self.reviewed_at or "")
+        self.sample_id = str(self.sample_id or "").strip()
+        self.report_id = str(self.report_id or "").strip()
+        self.frame = str(self.frame or "").strip()
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -103,6 +110,9 @@ class CorrectionRecord:
             correction_id=row.get("correction_id") or "",
             aliases=row.get("aliases", []),
             reviewed_at=row.get("reviewed_at", ""),
+            sample_id=row.get("sample_id", ""),
+            report_id=row.get("report_id", ""),
+            frame=row.get("frame", ""),
         )
 
 
@@ -143,6 +153,9 @@ class CorrectionStore:
         bbox: Sequence[float],
         reviewer: str = "",
         aliases: Optional[Iterable[str]] = None,
+        sample_id: str = "",
+        report_id: str = "",
+        frame: str = "",
     ) -> CorrectionRecord:
         record = CorrectionRecord(
             image_path=str(image_path),
@@ -151,6 +164,9 @@ class CorrectionStore:
             bbox=list(bbox),
             reviewer=reviewer,
             aliases=list(aliases or []),
+            sample_id=sample_id,
+            report_id=report_id,
+            frame=frame,
         )
         records = self.load()
         records.append(record)
