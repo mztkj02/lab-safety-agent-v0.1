@@ -170,6 +170,9 @@ def main(argv=None) -> int:
             try:
                 extra = {}
                 tk = pre_est.get("tokens") if isinstance(pre_est.get("tokens"), dict) else {}
+                if int(tk.get("total_only_tokens") or 0) > 0:
+                    # R14-EVAL-03：total-only 库已按 in/out 区间算好 → 原样保留，别用 tokens_measured 重建
+                    return pre_est
                 _rng_tok = tk.get("out_per_image_range")
                 _measured = bool(tk.get("tokens_measured")) or "按实测 token" in str(
                     (pre_est.get("cost") or {}).get("basis") or "")

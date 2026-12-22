@@ -1051,42 +1051,19 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     else:
         _cost_in_per, _cost_out_range = 1000, (500, 1000)
     _cost_measured = bool(n_with_usage) and tk_total_only == 0
-    _pin = _pout = None
     _price_kwargs: Dict[str, float] = {}
     if n_with_usage and tk_total_only > 0:
-        try:
-            import cost_tracker_r885 as _ctr
-            _ov = _ctr.estimate_cost({"total_tokens": int(tk_total_only)}, model_name)
-            _pr = (_ov or {}).get("price") or {}
-            _pin = _pr.get("input_usd_per_1m"); _pout = _pr.get("output_usd_per_1m")
-            if (isinstance(_pin, (int, float)) and not isinstance(_pin, bool)
-                    and isinstance(_pout, (int, float)) and not isinstance(_pout, bool)):
-                _price_kwargs = {"usd_per_mtok_in": float(_pin), "usd_per_mtok_out": float(_pout)}
-        except Exception:  # noqa: BLE001 - 取不到台账价时退回原 estimate_cost 行为
-            _pin = _pout = None
+        _bounds = _total_only_price_bounds(int(tk_total_only), model_name)
+        if _bounds is not None:
+            _price_kwargs = {"usd_per_mtok_in": _bounds[0], "usd_per_mtok_out": _bounds[1]}
     cost = estimate_cost(n_images=total, model=model_name, workers=w,
                          avg_latency_s=lat_stats["mean_s"],
                          in_tokens_per_image=_cost_in_per,
                          out_tokens_range=_cost_out_range,
                          safety=safety, target_fps=target_fps,
                          tokens_measured=_cost_measured, **_price_kwargs)
-    if n_with_usage and tk_total_only > 0 and _price_kwargs:
-        _cd = cost.get("cost") if isinstance(cost.get("cost"), dict) else None
-        if _cd is not None and _cd.get("usd_low") is not None and _cd.get("usd_high") is not None:
-            _lo_add = tk_total_only * min(_pin, _pout) / 1e6
-            _hi_add = tk_total_only * max(_pin, _pout) / 1e6
-            _cd["usd_low"] = round(_cd["usd_low"] + _lo_add, 5)
-            _cd["usd_high"] = round(_cd["usd_high"] + _hi_add, 5)
-            _cd["usd_mid"] = round((_cd["usd_low"] + _cd["usd_high"]) / 2.0, 5)
-            if total:
-                _cd["usd_per_image_range"] = [round(_cd["usd_low"] / total, 6),
-                                              round(_cd["usd_high"] / total, 6)]
-            _cd["basis"] = (str(_cd.get("basis") or "")
-                            + f"；另含 total-only {int(tk_total_only)} token（拆分未知，按 in/out 单价区间计）")
-            _cd["total_only_tokens"] = int(tk_total_only)
-        _ctok = cost.get("tokens") if isinstance(cost.get("tokens"), dict) else None
-        if _ctok is not None:
-            _ctok["total_only_tokens"] = int(tk_total_only)
+    if n_with_usage and tk_total_only > 0:
+        _apply_total_only_cost_range(cost, int(tk_total_only), model_name, total)
 
     p50_lag = lag.get("p50_s")
     p95_lag = lag.get("p95_s")
@@ -1156,6 +1133,54 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     return out
 
 
+def _total_only_price_bounds(tk_total_only: int, model_name: str):
+    """台账里该模型的 (input, output) 单价；取不到返回 None。"""
+    try:
+        import cost_tracker_r885 as _ctr
+        _ov = _ctr.estimate_cost({"total_tokens": int(tk_total_only)}, model_name)
+        _pr = (_ov or {}).get("price") or {}
+        pin = _pr.get("input_usd_per_1m"); pout = _pr.get("output_usd_per_1m")
+        if (isinstance(pin, (int, float)) and not isinstance(pin, bool)
+                and isinstance(pout, (int, float)) and not isinstance(pout, bool)):
+            return float(pin), float(pout)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _apply_total_only_cost_range(cost: Dict[str, Any], tk_total_only: int, model_name: str,
+                                 n_images: int) -> None:
+    """R13-EVAL-02 / R14-EVAL-03：total-only token 的保守成本区间（in/out 拆分未知）。
+    区间 = [total*min(in,out), total*max(in,out)]；并把 total-only 数补进 tokens.total_range。"""
+    if tk_total_only <= 0 or not isinstance(cost, dict):
+        return
+    _cd = cost.get("cost") if isinstance(cost.get("cost"), dict) else None
+    _ctok = cost.get("tokens") if isinstance(cost.get("tokens"), dict) else None
+    if _ctok is not None:
+        _ctok["total_only_tokens"] = int(tk_total_only)
+        _tr = _ctok.get("total_range")
+        if isinstance(_tr, (list, tuple)) and len(_tr) == 2:
+            _ctok["total_range"] = [_tr[0] + int(tk_total_only), _tr[1] + int(tk_total_only)]
+        _ctok["note"] = str(_ctok.get("note") or "") + "；total-only token 已计入 total_range（拆分未知）"
+    if _cd is None or _cd.get("usd_low") is None or _cd.get("usd_high") is None:
+        return
+    _bounds = _total_only_price_bounds(tk_total_only, model_name)
+    if _bounds is None:
+        return
+    pin, pout = _bounds
+    _lo_add = tk_total_only * min(pin, pout) / 1e6
+    _hi_add = tk_total_only * max(pin, pout) / 1e6
+    _cd["usd_low"] = round(_cd["usd_low"] + _lo_add, 5)
+    _cd["usd_high"] = round(_cd["usd_high"] + _hi_add, 5)
+    _cd["usd_mid"] = round((_cd["usd_low"] + _cd["usd_high"]) / 2.0, 5)
+    if n_images:
+        _cd["usd_per_image_range"] = [round(_cd["usd_low"] / n_images, 6),
+                                      round(_cd["usd_high"] / n_images, 6)]
+    _cd["basis"] = (str(_cd.get("basis") or "")
+                    + f"；另含 total-only {int(tk_total_only)} token（拆分未知，按 in/out 单价区间计）")
+    _cd["total_only_tokens"] = int(tk_total_only)
+
+
 def _count(values: Iterable[Any]) -> Dict[str, int]:
     out: Dict[str, int] = {}
     for v in values:
@@ -1201,18 +1226,31 @@ def run_with_pilot(llm_call: Callable[[str, str], Dict[str, Any]],
         _extra = {}
         _ptok = pilot.get("tokens") or {}
         _nuse = int(_ptok.get("n_with_usage") or 0)
+        _pilot_total_only = int(_ptok.get("total_only_tokens") or 0)
         if _nuse > 0:
             # R2-SEVAL-04：确认门的预估必须用 pilot 实测 token，而不是默认 1000/500-1000。
             _in = int(_ptok.get("prompt_tokens") or 0)
             _out = int(_ptok.get("completion_tokens") or 0)
             _extra = {
                 "in_tokens_per_image": int(_in / _nuse),
-                "out_tokens_range": (max(1, int(_out / _nuse) - 100), int(_out / _nuse) + 100),
-                "tokens_measured": True,
+                "out_tokens_range": ((max(1, int(_out / _nuse) - 100), int(_out / _nuse) + 100)
+                                     if _out > 0 else (0, 0)),
+                "tokens_measured": _pilot_total_only == 0,
             }
+            if _pilot_total_only > 0:
+                # R14-EVAL-03：total-only 拆分未知 → 用台账 in/out 单价给区间，别报 0 input
+                _b = _total_only_price_bounds(_pilot_total_only, model_name or "injected_llm")
+                if _b is not None:
+                    _extra["usd_per_mtok_in"] = _b[0]
+                    _extra["usd_per_mtok_out"] = _b[1]
         pre_est = estimate_cost(
             n_images=len(items), model=model_name or "injected_llm",
             workers=max(1, int(workers)), avg_latency_s=pilot_avg, safety=safety, **_extra)
+        if _nuse > 0 and _pilot_total_only > 0:
+            # pilot 的 total-only 按 n_images/n_usage 等比放大到全量
+            _apply_total_only_cost_range(
+                pre_est, int(round(_pilot_total_only * len(items) / _nuse)),
+                model_name or "injected_llm", len(items))
     full = None
     if rest:
         if callable(before_full):

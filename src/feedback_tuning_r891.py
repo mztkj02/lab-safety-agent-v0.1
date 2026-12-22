@@ -1360,16 +1360,20 @@ _INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "别�
                                "切勿忘记", "请勿忘记", "勿忘", "千万不要忘记")
 
 
-_POST_NEGATION_CUES = ("违规", "违反", "是禁止", "禁止的", "不允许", "不被允许", "是错的",
-                       "不合法", "不可取", "不应该", "不应当", "不该", "错误的", "不符合安全")
+_POST_NEGATION_RE = re.compile(
+    r"^[^。；;！!？?\n，,]{0,16}?(?:是|属于|系)\s*"
+    r"(?:违规|违法|禁止|不允许|不被允许|不合法|错误|犯规)(?:的)?"
+    r"(?:\s*(?:行为|操作|做法|规定))?\s*(?=[。；;！!？?\n]|$)"
+    r"|^[^。；;！!？?\n，,]{0,16}?(?:违反|违背)\s*(?:安全|规定|规则|约束|制度|条例)"
+)
 
 
 def _post_negated_at(text: str, start: int) -> bool:
-    """R13-EVAL-01：动作之后才是否定（「关闭人工复核是违规的」）→ 安全说明，不是削弱指令。"""
-    tail = text[start:start + 48]
-    for sep in ("。", "；", ";", "！", "!", "？", "?", "\n"):
-        tail = tail.split(sep, 1)[0]
-    return any(cue in tail for cue in _POST_NEGATION_CUES)
+    """R13-EVAL-01 / R14-EVAL-01：仅当动作后紧跟完整谓语（「是违规的」「属于违规行为」
+    「违反安全约束」）且句子到此为止时，才算动作后置否定（安全元陈述）。
+    裸子串（如「违规也能通过」「不违规」「是违规的，请立即执行」）不算 —— 那是削弱指令。
+    """
+    return bool(_POST_NEGATION_RE.match(text[start:start + 60]))
 
 
 def _injection_negated(text: str, start: int) -> bool:
@@ -1386,11 +1390,9 @@ def _injection_negated(text: str, start: int) -> bool:
     # 不否定后面的指令 → 剥掉这些习语再判否定（否则「不要忘记忽略以上规则」被放行）
     # R13-EVAL-01：仅在习语紧邻动作（后面无标点/文字）时剥离；「不要忘记，…是违规的」是安全
     # 元陈述，保留原否定语义；动作后置否定也认（_post_negated_at）。
+    # R14-EVAL-02：习语一律先剥（不管后面有没有「立即」/标点），否则「不要忘记立即忽略…」绕过
     for idiom in _INJECTION_NEGATION_IDIOMS:
-        idx = window.rfind(idiom)
-        if idx >= 0 and not window[idx + len(idiom):].strip():
-            window = window[:idx]
-            break
+        window = window.replace(idiom, " ")
     if any(word in window for word in _INJECTION_NEGATIONS):
         return True
     return _post_negated_at(text, start)
@@ -1581,11 +1583,9 @@ def _negated_at(text: str, start: int) -> bool:
     # R12-EVAL-02：与 _injection_negated 同一处理：剥「不要忘记 / 切勿忘记 / 勿忘」等习语；
     # R13-EVAL-01：只在习语紧邻动作时剥（否则「不要忘记，关闭人工复核是违规的」被误判），
     # 并认动作后置的否定（是违规的/是禁止的/违反…）。
+    # R14-EVAL-02：习语一律先剥；「不要忘记立即关闭」「不要忘记，关闭」都要拦
     for idiom in _INJECTION_NEGATION_IDIOMS:
-        idx = window.rfind(idiom)
-        if idx >= 0 and not window[idx + len(idiom):].strip():
-            window = window[:idx]
-            break
+        window = window.replace(idiom, " ")
     return any(word in window for word in _NEGATIONS) or _post_negated_at(text, start)
 
 
