@@ -352,15 +352,20 @@ class LabInventory:
             # R2F-04：部分更新（如只补备注）没给 hazard_class/state/risk_types 时必须保留旧值；
             # 旧默认 inert/unknown 会把“乙醇 flammable”静默降成低风险并清空 risk_types。
             existing = item or {}
+            _old_hazard = existing.get("hazard_class")
+            _hazard_explicit = hazard_class is not None
             if hazard_class is None:
-                hazard_class = existing.get("hazard_class") or "inert"
+                hazard_class = _old_hazard or "inert"
             if state is None:
                 state = existing.get("state") or "unknown"
             if hazard_class not in HAZARD_CLASSES:
                 raise ValueError(f"未知危害类别 {hazard_class}，可选：{'、'.join(HAZARD_CLASSES)}")
+            _hazard_changed = _hazard_explicit and hazard_class != _old_hazard
             if risk_types:
                 risk_list = sorted({str(r).strip() for r in risk_types if str(r).strip()})
-            elif risk_types is None and item is not None and existing.get("risk_types"):
+            elif (risk_types is None and item is not None and existing.get("risk_types")
+                  and not _hazard_changed):
+                # R3-FB-06：只有危害类别没变时才沿用旧 risk_types；显式改类别要重新映射。
                 risk_list = list(existing.get("risk_types") or [])
             elif HAZARD_TO_RISK.get(hazard_class):
                 risk_list = [HAZARD_TO_RISK[hazard_class]]

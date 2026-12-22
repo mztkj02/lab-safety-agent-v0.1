@@ -20,7 +20,7 @@ POLICY_CODES: Dict[str, frozenset] = {
     "B": frozenset({"uncertain_status", "high_risk_low_conf"}),
     "C": frozenset({"uncertain_status", "agent_conflict", "evidence_boundary"}),
     "D": frozenset({"uncertain_status", "low_confidence"}),
-    "E": frozenset({"uncertain_status", "high_risk_low_conf", "agent_conflict", "evidence_boundary", "low_confidence"}),
+    "E": frozenset({"uncertain_status", "high_risk_low_conf", "agent_conflict", "evidence_boundary", "low_confidence", "any_low_confidence"}),
 }
 SHADOW_JSON = (Path(__file__).resolve().parents[1]
                / "reports" / "fusion" / "second_opinion_trigger_shadow.json")
@@ -103,7 +103,11 @@ def finding_reasons(finding: Any, cfg: EscalationConfig) -> List[str]:
     if any(m in text for m in cfg.boundary_markers):
         codes.append("evidence_boundary")
     if conf < cfg.low_confidence:
-        codes.append("low_confidence")
+        if status == "confirmed":
+            codes.append("low_confidence")
+        else:
+            # R3-FB-04：口径 D 的 low_confidence 只限 confirmed；E 的宽松上界另用 any_low_confidence。
+            codes.append("any_low_confidence")
     return codes
 
 

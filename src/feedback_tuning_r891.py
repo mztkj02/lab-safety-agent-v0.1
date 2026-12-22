@@ -646,6 +646,28 @@ def _read_ledger_records(
     ds["exists"] = True
     files = sorted(p for p in ledger_dir.glob("*.jsonl") if p.is_file())
     ds["files"] = [p.name for p in files]
+    # R3-FB-02：先收集 ledger 里的 withdraw 镜像，被撤回的手工 feedback 不能再计入。
+    withdrawn_feedback_ids: set[str] = set()
+    for _p in files:
+        try:
+            _lines = _p.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        for _line in _lines:
+            if not _line.strip():
+                continue
+            try:
+                _entry = json.loads(_line)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            _rec = _entry.get("record") if isinstance(_entry, Mapping) and isinstance(_entry.get("record"), Mapping) else _entry
+            if not isinstance(_rec, Mapping):
+                continue
+            _rt = _text(_rec.get("record_type") or _rec.get("type"))
+            if _rt in _REVIEW_MIRROR_TYPES and _norm_action(_rec.get("action")) == "withdraw":
+                _fid = _text(_rec.get("feedback_id"))
+                if _fid:
+                    withdrawn_feedback_ids.add(_fid)
     for path in files:
         ds["files_scanned"] += 1
         try:
@@ -717,6 +739,9 @@ def _read_ledger_records(
                 ds["included"] += 1
             elif is_feedback:
                 ds["feedback_mirror_rows"] += 1
+                if _text(rec.get("feedback_id")) in withdrawn_feedback_ids:
+                    diag["excluded"]["withdrawn_feedback_mirror"] = diag["excluded"].get("withdrawn_feedback_mirror", 0) + 1
+                    continue
                 original = rec.get("original_risk_type")
                 correct_raw = rec.get("correct_risk_type")
                 predicted = _types(original) or ["unknown"]
@@ -771,6 +796,10 @@ def _read_cases_records(cases_file: Path, diag: dict, seen: set[tuple], *, inclu
     for index, item in enumerate(cases):
         if not isinstance(item, Mapping):
             diag["excluded"]["invalid_cases"] += 1
+            continue
+        if item.get("withdrawn") is True or item.get("withdrawn_at"):
+            # R3-FB-01：undo / 撤回的 case 不能再进入 stats/exemplars。
+            diag["excluded"]["withdrawn_cases"] = diag["excluded"].get("withdrawn_cases", 0) + 1
             continue
         original = _types(item.get("original_risk_type"))
         if not original and not _text(item.get("original_risk_type")):
@@ -2288,6 +2317,28 @@ def build_orchestrator_llm_call(
     return llm_call, info
 
 
+def _quarantine_feedback(feedback_list: list[dict]) -> tuple[list[dict], list[str], list[str]]:
+    """R3-FB-05：与 ai_prompt_draft 同一套注入筛查，返回 (clean, flagged_samples, flagged_labels)。"""
+    flagged_samples: list[str] = []
+    flagged_labels: list[str] = []
+    clean_feedback: list[dict] = []
+    for record in feedback_list:
+        record_hits = []
+        for _p, value in _iter_strings(record):
+            record_hits.extend(detect_injection(value))
+        if not record_hits:
+            clean_feedback.append(record)
+            continue
+        sid = _safe_inline(record.get("sample_id") or "unknown", 80)
+        if sid not in flagged_samples:
+            flagged_samples.append(sid)
+        for hit in record_hits:
+            label = str(hit.get("pattern") or "")
+            if label and label not in flagged_labels:
+                flagged_labels.append(label)
+    return clean_feedback, flagged_samples, flagged_labels
+
+
 def run_tuning(
     root: Any = None,
     *,
@@ -2322,6 +2373,13 @@ def run_tuning(
         return _disabled_result(info, stamp)
 
     feedback, diag = _load_feedback_with_diag(root_p)
+    # R3-FB-05：注入隔离必须同时作用于返回的 stats / exemplars / prompt_with_exemplars。
+    _quarantined_samples: list[str] = []
+    _clean_fb, _flagged_fb, _ = _quarantine_feedback(
+        [dict(r) for r in feedback if isinstance(r, Mapping)])
+    if _flagged_fb and _clean_fb:
+        feedback = _clean_fb
+        _quarantined_samples = _flagged_fb
     stats = compute_stats(feedback)
     thresholds = suggest_thresholds(stats, min_n=min_n)
     exemplars = build_exemplars(feedback, max_n=max_n)
@@ -2371,10 +2429,11 @@ def run_tuning(
         )
     if isinstance(ai, Mapping) and ai.get("skipped") and ai.get("reason") == NO_AI_REASON:
         warnings.append("未接入统筹调度AI：仅产出本地统计、示例与方向性阈值建议。")
-    if isinstance(ai, Mapping) and ai.get("quarantined_samples"):
+    _qs = _quarantined_samples or (ai.get("quarantined_samples") if isinstance(ai, Mapping) else None)
+    if _qs:
         warnings.append(
             "已隔离疑似指令注入的反馈样本："
-            + "、".join(str(s) for s in (ai.get("quarantined_samples") or [])[:3])
+            + "、".join(str(s) for s in (_qs or [])[:3])
             + "；其余样本仍可生成草案。"
         )
 

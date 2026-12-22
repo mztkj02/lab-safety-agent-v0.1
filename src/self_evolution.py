@@ -604,6 +604,8 @@ def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str =
     case_ids = list(entry.get("case_ids") or [])
     withdrawn_cases: List[Dict[str, Any]] = []
     if not already:
+        # R3-FB-03：先 strict 读 cases（损坏就抛，什么都不写）再写版本，避免半撤回+重试假成功。
+        cases = _load_cases(project_root, strict=True)
         for e in entries:
             if e.get("status") != "withdrawn":
                 e["previous_status"] = e.get("status", "")
@@ -615,7 +617,6 @@ def withdraw_feedback_draft(project_root: Path, version: str, approved_by: str =
         data["withdrawn_at"] = _now_text()
         data["withdrawn_by"] = approved_by
         _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
-        cases = _load_cases(project_root, strict=True)
         changed = False
         for case in cases:
             if not isinstance(case, dict) or case.get("withdrawn"):
