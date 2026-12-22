@@ -2422,6 +2422,15 @@ function uploadRouteHintText(backend, live) {
   const host = r892Host(backend.base_url || '');
   return `本次素材将发送给：${host || '当前配置的服务商'} · ${backend.model || '未知模型'}。上传即表示同意发送给该服务商；不上传原图请改用本地 YOLO / 示例。`;
 }
+async function refreshEnvStatus() {
+  try {
+    const res = await fetch('/api/status');
+    if (!res.ok) return;
+    const status = await res.json();
+    renderLocalWeightsNotice(status);
+    renderEnv(status.backend, true);
+  } catch (e) { /* 状态刷新失败不影响其它界面 */ }
+}
 function renderEnv(backend, live) {
   const pill = $('modePill');
   const routeHint = $('uploadRouteHint');
@@ -5186,6 +5195,7 @@ async function loadProfiles() {
     r892.profilesSummary = data.summary || null;
     r892.profilesLoaded = true;
     renderProfiles();
+    await refreshEnvStatus();  // r898：档案变了，顶栏/模式提示跟着 /api/status 刷新
   } catch (err) {
     $('profilesList').innerHTML = `<p class="r892-empty">读取模型档案失败：${esc(err.message)}</p>`;
   }
@@ -6468,7 +6478,11 @@ function onRecordsClick(e) {
 /* UI4-18 / UX-05：mock/策略未启用不是失败；真实失败仍原样保留。 */
 function traceLlmStatusText(t) {
   const s = t && t.llm_status;
-  if (s === 'skipped_not_enabled') return '演示：未调用真实模型，按规则默认等级。';
+  if (s === 'skipped_not_enabled') {
+    // r898：policy_disabled 是策略主动禁用（use_llm=false），不是「演示」；模型可能已在别的 Agent 真实调用
+    if (t && t.llm_status_source === 'policy_disabled') return '策略已禁用该 Agent 的模型调用（use_llm=false），沿用规则默认等级。';
+    return '演示：未调用真实模型，按规则默认等级。';
+  }
   if (s === 'failed_exception') return '模型调用失败（真实调用异常）。';
   if (s === 'invalid_json') return '模型返回无法解析（已尝试调用）。';
   if (s === 'ok') return '已调用成功。';

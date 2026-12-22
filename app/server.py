@@ -1926,9 +1926,36 @@ def create_app(project_root: Path | None = None) -> Flask:
 
     # ------------------------------------------------------------ 状态
 
+    def _status_backend():
+        """r898：多模型档案（risk）可用时 /api/status 也要报 api —— 顶栏不能仍显示「模拟模式」。
+        describe_backend 只看旧单模型 settings；这里用与 /api/analyze 同一候选构造补齐。"""
+        backend = describe_backend(project_root)
+        if backend.get("mode") == "api":
+            return backend
+        try:
+            from dispatcher_llm_r884 import build_candidate_backends, dispatcher_enabled
+            if dispatcher_enabled():
+                _cands, _notes = build_candidate_backends(project_root=project_root)
+                if _cands:
+                    _b0 = _cands[0]
+                    out = dict(backend)
+                    out["mode"] = "api"
+                    out["has_api_key"] = True
+                    if getattr(_b0, "model", None):
+                        out["model"] = str(_b0.model)
+                    if getattr(_b0, "base_url", None):
+                        out["base_url"] = str(_b0.base_url)
+                    out["source"] = ("llm_profile"
+                                     if str(getattr(_b0, "note", "") or "").startswith("llm_profile:")
+                                     else "registry")
+                    return out
+        except Exception:  # noqa: BLE001 - 状态查询不因候选构造失败而 500
+            pass
+        return backend
+
     @app.get("/api/status")
     def api_status():
-        backend = describe_backend(project_root)
+        backend = _status_backend()
         local_weights = _local_weights_info(project_root)
         return jsonify({
             "backend": backend,

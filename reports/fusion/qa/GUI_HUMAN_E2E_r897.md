@@ -126,3 +126,15 @@ cd D:\XHHinfo\projects\lab-safety-agent-v0.1
 ```
 
 脚本退出码 0＝最终 checks 全过且无 fatal（本轮 39/39，exit 0）。它会新建隔离副本、空白 Edge profile、取端口、起/停 Flask，并覆盖 `GUI_HUMAN_E2E_r897.json`、`_raw.txt`、`_server.log` 与 12 张截图；不覆盖第一轮存档。
+
+
+## 10. 补记（r898，2026-12-22 晚）：§5 两条 UI 观察已修
+
+- **顶栏仍「模拟模式」**：`/api/status` 的 `describe_backend` 只读旧单模型 settings；现改为
+  `_status_backend()`：legacy 无 key 时用与 `/api/analyze` 同一 `build_candidate_backends` 构造
+  （risk 档案可用 → mode=api、model/base_url/source=llm_profile）。`loadProfiles()` 之后
+  `await refreshEnvStatus()` 让顶栏即时刷新。
+- **「demo/未调用真实模型」误导**：`traceLlmStatusText` 现在按 `llm_status_source === 'policy_disabled'`
+  显示「策略已禁用该 Agent 的模型调用（use_llm=false），沿用规则默认等级」，不再称演示。
+- 验证：隔离副本 Flask test client `/api/status` → `api` / `deepseek/deepseek-v4.1-flash` / `llm_profile`；
+  `pytest -k "status or profile or ui or gui or mode or env"` → 1171 passed。

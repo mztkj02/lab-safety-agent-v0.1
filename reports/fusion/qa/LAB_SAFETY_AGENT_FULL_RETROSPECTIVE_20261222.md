@@ -1590,7 +1590,8 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
 - 报告：`GUI_HUMAN_E2E_r897.md` / `.json`，脚本 `scripts/gui_human_e2e_r897.mjs`。
 - **未修观察（P3 UX）**：真分析成功后顶栏 pill 仍显示「模拟模式」（/api/status 的 describe_backend 仍读旧单模型配置），
   且「思考过程」1b 把风险分析 Agent 标成 `演示：未调用真实模型；policy_disabled`；与 routing/usage/cost 证据矛盾。
-  已记入 GUI 报告 §5，待下轮。
+  已记入 GUI 报告 §5。**r898 已修**：`/api/status` 在 legacy 无 key 但 risk 档案可用时改报 api（source llm_profile），
+  `loadProfiles()` 后 `refreshEnvStatus()` 刷新顶栏；`traceLlmStatusText` 对 `policy_disabled` 不再称「演示」。
 
 ## 附录 A：r896 审计 430 条完整名录
 
