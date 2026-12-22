@@ -161,9 +161,15 @@ def _later_timestamp(existing: Any, incoming: Any) -> Any:
 _URL_USERINFO_RE = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*://)([^\s/@:]+)(?::[^\s/@]*)?@")
 
 
+_URL_SENSITIVE_QUERY_RE = re.compile(
+    r"(?i)([?&](?:token|pass|password|pwd|key|api_key|apikey|access_token|secret|sig|signature|auth)=)([^&#\s]+)"
+)
+
+
 def _redact_url_credentials(text: Any) -> str:
-    """ST-04: 错误文本/ stats 里不要把 rtsp://user:pass@... 的 userinfo 原样带出去。"""
-    return _URL_USERINFO_RE.sub(r"\1***:***@", str(text))
+    """ST-04 + R2-STREAM-02: 错误文本/ stats 里不要把 userinfo 或 ?token=/&pass= 原样带出去。"""
+    out = _URL_USERINFO_RE.sub(r"\1***:***@", str(text))
+    return _URL_SENSITIVE_QUERY_RE.sub(r"\1***", out)
 
 
 def _jsonable(value: Any) -> Any:
