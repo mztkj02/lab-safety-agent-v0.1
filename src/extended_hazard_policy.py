@@ -965,13 +965,15 @@ def main(argv: Sequence[str] | None = None) -> int:  # tiny CLI for interactive 
 
     parser = argparse.ArgumentParser(description="Shadow extended hazard gate: evaluate candidate JSON against the r761 extended policy.")
     parser.add_argument("--policy", default=None)
-    parser.add_argument("--candidate-json", required=True, help="JSON object or list of candidate objects")
+    parser.add_argument("--candidate-json", default=None, help="JSON object or list of candidate objects")
     parser.add_argument("--show-policy-hash", action="store_true")
     args = parser.parse_args(argv)
     policy = load_policy(args.policy) if args.policy else load_policy()
     if args.show_policy_hash:
         print(effective_policy_hash(policy))
         return 0
+    if args.candidate_json is None:  # R2-SRC-RULES-08：--show-policy-hash 不应强制 --candidate-json
+        parser.error("--candidate-json is required unless --show-policy-hash is given")
     payload = json.loads(args.candidate_json)
     out = evaluate_candidates(policy, payload) if isinstance(payload, list) else evaluate_candidate(policy, payload)
     print(json.dumps(out, ensure_ascii=False, indent=2))

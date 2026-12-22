@@ -15,6 +15,7 @@ Decision values: ``risk_candidate`` | ``human_review`` | ``suppressed``.
 from __future__ import annotations
 
 import copy
+import math
 from typing import Any, Mapping, Sequence
 
 try:  # package import (src.risk_policy_gate)
@@ -120,6 +121,11 @@ def _eval_ppe(policy, c, p, ph, audit):
         present = [x for x in p.get("required_ppe", []) if x not in set(c["missing_ppe"])]
     if present is None:
         return _result(rt, HUMAN, ["ppe_presence_unknown"], {"hands_on_at_bench": True}, ph, audit=audit)
+    if isinstance(present, str):
+        # R2-SRC-RULES-07：逗号串可显式归一化；其它字符串不能 set() 拆成字符集。
+        present = [x.strip() for x in present.split(",") if x.strip()]
+    if not isinstance(present, (list, tuple, set)) or any(not isinstance(x, str) for x in present):
+        return _result(rt, HUMAN, ["ppe_presence_malformed"], {"hands_on_at_bench": True}, ph, audit=audit)
     present_set = set(present)
     required = list(p.get("required_ppe", []))
     missing = [x for x in required if x not in present_set]
@@ -176,10 +182,11 @@ def _active_heat(c, p):
             return False, "no_active_heat_option_A", used
         return None, "heat_activity_unknown_option_A", used
     if residual is True:
-        if isinstance(age, (int, float)) and not isinstance(age, bool):
+        if isinstance(age, (int, float)) and not isinstance(age, bool) and math.isfinite(float(age)) and float(age) >= 0:
             if age <= window:
                 return True, f"residual_heat_within_{win_txt}s", used
             return False, f"residual_heat_older_than_{win_txt}s", used
+        # R2-SRC-RULES-06：NaN/Inf/负年龄/字符串都是未知，不能当“已超过窗口” suppress。
         return None, "residual_heat_age_unknown", used
     if heat_active is False and residual in (False, None):
         return False, "no_active_heat", used
@@ -221,8 +228,14 @@ def _eval_flammable(policy, c, p, ph, audit):
              "require_same_bench": require_same_bench, "require_no_barrier": require_no_barrier}
     if require_same_bench and same_bench is False:
         return _result(rt, SUPPRESSED, [why, "not_same_bench"], used2, ph, audit=audit)
-    if isinstance(dist, (int, float)) and not isinstance(dist, bool) and dist > float(p.get("same_bench_max_distance_cm", 50.0)):
+    _dist_ok = isinstance(dist, (int, float)) and not isinstance(dist, bool) and math.isfinite(float(dist)) and float(dist) >= 0
+    if dist is not None and not _dist_ok:
+        # R2-SRC-RULES-05：NaN/负/字符串距离是非法空间事实，fail-closed 到人审。
+        return _result(rt, HUMAN, [why, "distance_invalid_requires_review"], used2, ph, audit=audit)
+    if _dist_ok and float(dist) > float(p.get("same_bench_max_distance_cm", 50.0)):
         return _result(rt, SUPPRESSED, [why, "distance_exceeds_same_bench_threshold"], used2, ph, audit=audit)
+    if dist is None and require_same_bench:
+        return _result(rt, HUMAN, [why, "distance_unknown_requires_review"], used2, ph, audit=audit)
     if require_no_barrier and barrier is False:
         return _result(rt, SUPPRESSED, [why, "effective_barrier_present"], used2, ph, audit=audit)
     if (require_same_bench and same_bench is None) or (require_no_barrier and barrier is None):
@@ -395,7 +408,9 @@ def evaluate_candidate(policy: Mapping[str, Any], candidate: Mapping[str, Any], 
         merged = dict(candidate)
         if context:
             for k, v in context.items():
-                merged.setdefault(k, v)
+                # R2-SRC-RULES-04：candidate 的 null 占位不能挡住 context 的真实观察。
+                if k not in merged or merged[k] is None:
+                    merged[k] = copy.deepcopy(v)
         if rule.get("user_editable") is False:
             return _result(rt, HUMAN, ["rule_not_user_editable_fail_closed"], {"rule": rt}, ph, audit=audit)
         res = _EVALUATORS[rt](policy, merged, params, ph, audit)

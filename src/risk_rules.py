@@ -593,9 +593,18 @@ def _link_ocr(items: List[Dict[str, Any]], ocr_rows: List[Dict[str, Any]]) -> Li
         if target_id is None or str(target_id) not in by_id:
             continue
         target = by_id[str(target_id)]
+        had_readable = bool(_readable_label_text(target.get("label_text")))
         for key in ("name", "label_text", "hazard_class", "ghs_visible", "label_status"):
-            if key in row:
-                target[key] = row[key]
+            if key not in row:
+                continue
+            value = row[key]
+            # R2-SRC-RULES-03：空/缺失 OCR 值不能清掉 item 已有的可读标签或名称。
+            if value is None or (isinstance(value, str) and not value.strip()):
+                continue
+            target[key] = value
+        if had_readable and _norm(target.get("label_status")) in {"missing", "absent", "illegible", "damaged"}:
+            target["label_status"] = "conflict"
+            target["label_check_conflict"] = True
         target["identity_source"] = _source(row) or "ocr_label"
         target["source"] = target["identity_source"]
         if "confidence" in row:
@@ -1532,16 +1541,28 @@ def _ppe_rows(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
     # Both structures are accepted; when a caller supplies the same person in
     # both, evaluate them once (prefer the explicit ppe_checks row, which comes
     # first).  Dedupe by person_id/id, otherwise by identical payload.
+    def _completeness(row: Mapping[str, Any]) -> int:
+        score = 2 if row.get("visible") is True else 0
+        score += sum(1 for k in ("face_visible", "hands_visible", "body_visible") if row.get(k) is True)
+        score += sum(1 for k in ("goggles", "gloves", "coat") if isinstance(row.get(k), bool))
+        score += 1 if (row.get("chemical_handling") is True or row.get("task_type")) else 0
+        score += 1 if row.get("confidence") is not None else 0
+        return score
+
     deduped: List[Dict[str, Any]] = []
-    seen_person_ids: set[str] = set()
+    seen_person_ids: Dict[str, int] = {}
     seen_payloads: set[str] = set()
     for row in rows:
         person_id = row.get("person_id") or row.get("id")
         if person_id is not None and str(person_id).strip():
             key = str(person_id).strip()
             if key in seen_person_ids:
+                # R2-SRC-RULES-09：不能无条件首行获胜；用更完整/更可信的那一行。
+                idx = seen_person_ids[key]
+                if _completeness(row) > _completeness(deduped[idx]):
+                    deduped[idx] = row
                 continue
-            seen_person_ids.add(key)
+            seen_person_ids[key] = len(deduped)
         else:
             payload = repr(sorted((str(key), repr(value)) for key, value in row.items()))
             if payload in seen_payloads:
@@ -1612,7 +1633,10 @@ def _ppe_rule(facts: Mapping[str, Any]) -> List[Dict[str, Any]]:
         check_type = _norm(person.get("check_type"))
         trusted = _precheck_trusted(source, check_type, TRUSTED_PPE_SOURCES)
         task_context = _ppe_task_context(person, facts)
-        active_chemical = person.get("chemical_handling") is True or _norm(person.get("task_type")) in CHEMICAL_TASK_TYPES
+        # R2-SRC-RULES-10：_ppe_task_context 已从证据推断出 chemical 时必须统一使用它。
+        active_chemical = (person.get("chemical_handling") is True
+                           or _norm(person.get("task_type")) in CHEMICAL_TASK_TYPES
+                           or task_context == "chemical")
         zones = facts.get("zones") if isinstance(facts.get("zones"), Mapping) else {}
         person_zone = _zone_for(person, facts, zones)
         chain = [_fact("逐人 PPE 预检查", person, {
@@ -2221,7 +2245,10 @@ def _risk_policy_params(risk_policy: Optional[Mapping[str, Any]]) -> Dict[str, D
     （fail-closed，不回退旧常量）。只有 risk_policy_profile.DEFAULT_PIPELINE_WIRED_PARAMS
     列出的参数被 evaluate_risk 消费；其余参数仍在 shadow gate。
     """
-    from risk_policy_profile import load_policy, to_effective_rules
+    try:
+        from .risk_policy_profile import load_policy, to_effective_rules  # R2-SRC-RULES-02：支持 import src.risk_rules
+    except ImportError:
+        from risk_policy_profile import load_policy, to_effective_rules
 
     policy = load_policy() if risk_policy is None else risk_policy
     return to_effective_rules(policy)
