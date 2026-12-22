@@ -509,6 +509,12 @@ class _SupervisionByteTrack:
         self.supervision = supervision
         self.tracker = tracker
 
+    def reset(self) -> None:
+        # R3-FUS-01：底层 ByteTrackTracker 有 reset()，旧 wrapper 没转发 → reset 后时间戳仍卡旧值。
+        inner = getattr(self.tracker, "reset", None)
+        if callable(inner):
+            inner()
+
     def update(self, rows: Sequence[Mapping[str, Any]], timestamp: float) -> List[Dict[str, Any]]:
         numpy = importlib.import_module("numpy")
         count = len(rows)

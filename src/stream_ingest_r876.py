@@ -183,7 +183,7 @@ _USERINFO_RE = re.compile(
 #: 带 scheme:// 但 urlsplit 不可信的畸形串：密码里可能含未编码的 ``/``（兜底用，宁可多打码）。
 _SCHEME_USERINFO_RE = re.compile(
     r"(?P<prefix>[A-Za-z][A-Za-z0-9+.\-]*://)"
-    r"(?P<user>[^\s/@]+?):(?P<secret>[^\s?#]+)@"
+    r"(?P<user>[^\s/@]+?):(?P<secret>[^\s]+?)@"
 )
 
 #: 任意位置的敏感键值赋值（?token=、&pass=、api_key=、独立 token= 等）。

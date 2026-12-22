@@ -1073,12 +1073,12 @@ def add_user_model(
     name: str,
     weights_paths: str | Sequence[str] | None = None,
     *,
-    weight: float = DEFAULT_USER_WEIGHT,
-    enabled: bool = True,
-    tested: bool = False,
+    weight: float | None = None,
+    enabled: bool | None = None,
+    tested: bool | None = None,
     label: str | None = None,
-    family: str = "user",
-    kind: str = "local_weights",
+    family: str | None = None,
+    kind: str | None = None,
     notes: str | None = None,
     config_path: str | os.PathLike[str] | None = None,
     weights_path: str | None = None,
@@ -1103,8 +1103,40 @@ def add_user_model(
     if nm in builtin_names:
         raise ValueError(f"{nm!r} is a built-in source; choose another name or edit the built-in entry")
     paths = _as_path_list(weights_paths if weights_paths is not None else weights_path)
+    user_models: list[dict[str, Any]] = [e for e in raw.get("user_models", []) if isinstance(e, dict)]
+    existing = None
+    for _e in user_models:
+        if str(_e.get("name") or _e.get("id") or "") == nm:
+            existing = _e
+            break
+    if existing is not None:
+        # R3-FUS-05：原地更新是合并，不是整条替换；未传参数保留旧值。
+        if weight is None:
+            weight = existing.get("weight", DEFAULT_USER_WEIGHT)
+        if enabled is None:
+            enabled = existing.get("enabled", True)
+        if tested is None:
+            tested = existing.get("tested", False)
+        if family is None:
+            family = existing.get("family") or "user"
+        if kind is None:
+            kind = existing.get("kind") or "local_weights"
+        if label is None:
+            label = existing.get("label") or nm
+        if notes is None:
+            notes = existing.get("notes")
+        if not paths:
+            paths = list(existing.get("weights_paths") or [])
     if weight is None:
         weight = DEFAULT_USER_WEIGHT
+    if enabled is None:
+        enabled = True
+    if tested is None:
+        tested = False
+    if family is None:
+        family = "user"
+    if kind is None:
+        kind = "local_weights"
     entry: dict[str, Any] = {
         k: v
         for k, v in extra.items()
@@ -1147,12 +1179,11 @@ def add_user_model(
             "updated_at": now,
         }
     )
-    user_models: list[dict[str, Any]] = [e for e in raw.get("user_models", []) if isinstance(e, dict)]
     for i, existing in enumerate(user_models):
         if str(existing.get("name") or existing.get("id") or "") == nm:
             if existing.get("created_at"):
                 entry["created_at"] = existing["created_at"]
-            user_models[i] = entry
+            user_models[i] = {**existing, **entry}  # R3-FUS-05：保留未传字段
             break
     else:
         user_models.append(entry)

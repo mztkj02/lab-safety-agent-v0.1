@@ -577,6 +577,7 @@ def _visual_only_risk(visual: Mapping[str, Any], *,
 
 def _select_alarm_sensors(
     sensors: Sequence[Mapping[str, Any]], cooldown_seconds: float,
+    alarm_like: Optional[Callable[[Mapping[str, Any]], bool]] = None,
 ) -> List[Mapping[str, Any]]:
     """同一传感器/区域/类型的报警只生成一次，解除后冷却期内不重报。"""
     selected: List[Mapping[str, Any]] = []
@@ -591,7 +592,7 @@ def _select_alarm_sensors(
             state["status"] = "resolved"
             state["resolved_at"] = sensor["_dt"]
             continue
-        if not _is_alarm(sensor):
+        if not (alarm_like(sensor) if alarm_like is not None else _is_alarm(sensor)):
             # 普通温度读数仍要全部保留，否则会破坏温升趋势计算。
             selected.append(sensor)
             continue
@@ -633,7 +634,17 @@ def fuse_events(
         raise ValueError("alarm_cooldown_seconds 必须是非负有限数")
     visuals = [_visual_row(event, index, registry) for index, event in enumerate(visual_events)]
     sensors = [_sensor_row(event, index, registry) for index, event in enumerate(sensor_events)]
-    risk_sensors = _select_alarm_sensors(sensors, cooldown)
+    def _alarm_like(sensor: Mapping[str, Any]) -> bool:
+        # R3-FUS-02：数值超限温度（severity=medium）也要进同一个告警去重状态机。
+        if _is_alarm(sensor):
+            return True
+        if _sensor_kind(sensor["type"]) in _TEMP_TYPES:
+            limit = _scene_profile(sensor["zone"], scene_model, registry)["temperature_limit_c"]
+            value_c = _temperature_c(sensor.get("value"), sensor.get("unit"))
+            return value_c is not None and value_c >= limit
+        return False
+
+    risk_sensors = _select_alarm_sensors(sensors, cooldown, alarm_like=_alarm_like)
     risks: List[Dict[str, Any]] = []
     missing: List[str] = [issue for row in visuals for issue in row.get("_issues", [])]
 
