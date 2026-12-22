@@ -44,7 +44,7 @@ PROMPTS = {
     "container_bulging": "检查图中罐头、瓶罐或其他容器是否鼓胀、歪斜或严重变形；不要因为标签卷曲或包装皱褶判断。逐项输出，只有明确是容器且明确鼓胀才算；只输出 JSON：{\"has_container_bulging\":true/false,\"items\":[{\"is_container\":true/false,\"bulging\":true/false,\"confidence\":0.0,\"evidence\":\"\"}],\"evidence\":\"\"}。",
 }
 
-FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的门、表面或紧贴位置是否放有或粘贴纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"纸张\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"evidence\":\"\"}]}。"
+FLAMMABLE_STORAGE_PROMPT = "只检查图中加热设备（加热板、烘箱、干燥箱、加热套等）的门、表面或紧贴位置是否放有或粘贴纸张、滤纸、纸巾、纸盒、泡沫等可燃物。只看是否放置，不管设备是否点亮，也不判断距离。只输出 JSON：{\"heating_equipment\":true/false,\"combustible_on_equipment\":true/false,\"items\":[{\"item\":\"纸张\",\"is_combustible\":true/false,\"on_or_touching_equipment\":true/false,\"confidence\":0.0,\"evidence\":\"\"}]}。"
 
 
 def enabled() -> bool:
@@ -226,10 +226,22 @@ def _ppe_status_severity(answer: Dict[str, Any]) -> tuple[str, str]:
 
 
 def _flammable_storage_hit(answer: Dict[str, Any]) -> bool:
-    return answer.get("heating_equipment") is True and answer.get("combustible_on_equipment") is True and any(
-        row.get("is_combustible") is True and row.get("on_or_touching_equipment") is True
-        for row in (answer.get("items") or []) if isinstance(row, dict)
-    )
+    if answer.get("heating_equipment") is not True or answer.get("combustible_on_equipment") is not True:
+        return False
+    # R2-SRC-LAB-05：storage 回退也要置信度 + 逐项证据门，不能纯布尔就 0.85 命中。
+    for row in (answer.get("items") or []):
+        if not isinstance(row, dict):
+            continue
+        if row.get("is_combustible") is not True or row.get("on_or_touching_equipment") is not True:
+            continue
+        confidence = row.get("confidence")
+        if (isinstance(confidence, bool) or not isinstance(confidence, (int, float))
+                or confidence < MIN_FACT_CONFIDENCE):
+            continue
+        if not str(row.get("evidence") or "").strip():
+            continue
+        return True
+    return False
 
 
 def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[Dict[str, Any]]) -> List[RiskFinding]:

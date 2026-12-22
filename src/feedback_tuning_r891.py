@@ -2445,7 +2445,7 @@ def run_tuning(
         )
 
     warnings: list[str] = []
-    if not feedback:
+    if not feedback and not _quarantined_samples:
         warnings.append("尚无本地复核样本：统计为空，不生成示例，也不能提出任何改动。")
     elif stats.get("human_reviewed", 0) == 0:
         warnings.append(
@@ -2479,7 +2479,7 @@ def run_tuning(
     result: dict[str, Any] = {
         "schema": SCHEMA,
         "enabled": True,
-        "status": "ok" if feedback else "no_feedback",
+        "status": "ok" if feedback else ("all_quarantined" if _quarantined_samples else "no_feedback"),
         "optin": info,
         "generated_at": stamp,
         "local_only": True,

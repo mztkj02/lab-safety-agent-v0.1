@@ -360,7 +360,9 @@ def _sanitize_error(text: Any) -> str:
             _parts = urlsplit(token)
         except ValueError:
             _parts = None
-        if _parts is not None and "@" not in (_parts.netloc or "") and _looks_like_malformed_userinfo(_parts):
+        if _parts is not None and "@" not in (_parts.netloc or "") and "@" in token:
+            # R6-B-01：path/query/fragment 里出现 @ 一律按畸形 userinfo 兜底（宁可多打码；
+            # 合法 URL 的 query 里带 @ 会被改坏，是已知 P3 误伤，不能反过来漏密码）。
             cleaned_token = _redact_fragments(token, scheme_userinfo=True)
         out.append(cleaned_token)
         last = m.end()

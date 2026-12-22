@@ -722,7 +722,7 @@ class LabItemRecognizer:
         width, height = _image_size(image_path)
 
         reagent_container_labels = {
-            "reagent_bottle", "reagent container", "bottle", "试剂瓶", "未确认试剂容器",
+            "reagent_bottle", "reagent bottle", "reagent container", "bottle", "试剂瓶", "未确认试剂容器",
         }
         items: List[LabItem] = []
         for det in detections:

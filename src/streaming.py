@@ -549,8 +549,21 @@ class StreamingAnalyzer:
                 if threading.current_thread() is self._event_thread:
                     raise RuntimeError("close() cannot run inside the event dispatcher thread")
                 self._event_closed = True
-                self._event_queue.put((None, None))
-            self._event_thread.join()
+                try:
+                    self._event_queue.put_nowait((None, None))
+                except queue.Full:
+                    # R2-STREAM-01：sink 卡住且队列满时，阻塞 put 会让 close 永久挂死。
+                    # 关闭时未送达事件本来就只能丢 → 清空队列再放哨兵。
+                    try:
+                        while True:
+                            self._event_queue.get_nowait()
+                    except queue.Empty:
+                        pass
+                    try:
+                        self._event_queue.put_nowait((None, None))
+                    except queue.Full:
+                        pass
+            self._event_thread.join(timeout=2.0)
         try:
             self.tracker.reset()
         except Exception:  # noqa: BLE001 - shutdown must still complete
@@ -567,7 +580,12 @@ class StreamingAnalyzer:
 
     def _event_loop(self) -> None:
         while True:
-            row, barrier = self._event_queue.get()
+            try:
+                row, barrier = self._event_queue.get(timeout=0.1)
+            except queue.Empty:
+                if self._event_closed:  # R2-STREAM-01：哨兵没入队也能在关闭后退出
+                    break
+                continue
             if row is None:
                 if barrier is not None:
                     barrier.set()
@@ -642,14 +660,42 @@ class StreamingAnalyzer:
             fps = float(self.config["runtime"]["source_fps"])
             wall_started = self._clock()
             pace_origin: Optional[float] = None
-            for index, item in enumerate(source):
-                if self._stop.is_set():
-                    break
+            # R2-STREAM-03：迭代源 next() 可能永久阻塞 → daemon feeder + 有界队列，reader 可被 stop 打断。
+            _iter_q: "queue.Queue[Any]" = queue.Queue(maxsize=4)
+            _iter_done = threading.Event()
+            _iter_err: List[BaseException] = []
+
+            def _feed_iter() -> None:
+                try:
+                    for _item in source:
+                        if self._stop.is_set():
+                            break
+                        while not self._stop.is_set():
+                            try:
+                                _iter_q.put(_item, timeout=0.1)
+                                break
+                            except queue.Full:
+                                continue
+                except BaseException as exc:  # noqa: BLE001
+                    _iter_err.append(exc)
+                finally:
+                    _iter_done.set()
+
+            threading.Thread(target=_feed_iter, name="stream-iter-feeder", daemon=True).start()
+            index = 0
+            while not self._stop.is_set():
+                try:
+                    item = _iter_q.get(timeout=0.1)
+                except queue.Empty:
+                    if _iter_done.is_set():
+                        break
+                    continue
                 if isinstance(item, StreamFrame):
                     frame = item
                 else:
                     timestamp = index / fps
                     frame = StreamFrame(index, item, timestamp, self._observation_start + timedelta(seconds=timestamp))
+                index += 1
                 if realtime:
                     if pace_origin is None:
                         pace_origin = frame.timestamp
@@ -657,10 +703,12 @@ class StreamingAnalyzer:
                     if delay > 0:
                         self._stop.wait(delay)
                 self._queue.offer(frame)
-                if max_frames and index + 1 >= max_frames:
+                if max_frames and index >= max_frames:
                     break
                 if duration > 0 and frame.timestamp >= duration:
                     break
+            if _iter_err:
+                raise _iter_err[0]
         except Exception as exc:  # noqa: BLE001 - source failures are explicit degraded results
             self._source_error = _redact_url_credentials(f"{type(exc).__name__}: {exc}")
             self._degrade("source", self._source_error)

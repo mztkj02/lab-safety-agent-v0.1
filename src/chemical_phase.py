@@ -110,15 +110,18 @@ def merge_frame_states(frame_results) -> List[Dict[str, Any]]:
     """
     merged: List[Dict[str, Any]] = []
     for frame_name, detections in frame_results:
-        candidates = []
-        new_rows = []
+        # R2-SRC-LAB-01：每个检测保留全部候选行（按分数降序全局贪心分配），
+        # 最佳行被占用时要能退到次优行，不能直接新建实例。
+        candidates: List[Tuple[float, int, int]] = []
+        dets: List[Dict[str, Any]] = []
         for det in detections:
             phase = str(det.get("phase") or "").strip()
             if not phase:
                 continue
             det = {**det, "phase": phase}
+            det_index = len(dets)
+            dets.append(det)
             bbox = det.get("bbox_xyxy")
-            best_index, best_score = -1, -1.0
             for row_index, row in enumerate(merged):
                 if row.get("phase") != phase:
                     continue
@@ -131,28 +134,26 @@ def merge_frame_states(frame_results) -> List[Dict[str, Any]]:
                     score = 0.0
                 else:
                     continue
-                if score > best_score:
-                    best_index, best_score = row_index, score
-            if best_index < 0:
-                new_rows.append(det)
-            else:
-                candidates.append((best_score, best_index, det))
+                candidates.append((score, det_index, row_index))
 
         candidates.sort(key=lambda item: item[0], reverse=True)
         used_rows = set()
-        for _score, row_index, det in candidates:
-            if row_index in used_rows:
-                new_rows.append(det)
+        assigned = set()
+        for _score, det_index, row_index in candidates:
+            if det_index in assigned or row_index in used_rows:
                 continue
+            assigned.add(det_index)
             used_rows.add(row_index)
+            det = dets[det_index]
             row = merged[row_index]
             row["confidence"] = max(float(row.get("confidence") or 0), float(det.get("confidence") or 0))
             images = row.setdefault("source_images", [])
             if frame_name not in images:
                 images.append(frame_name)
             row["frames_seen"] = len(images)
-        for det in new_rows:
-            merged.append({**det, "source_images": [frame_name], "frames_seen": 1})
+        for det_index, det in enumerate(dets):
+            if det_index not in assigned:
+                merged.append({**det, "source_images": [frame_name], "frames_seen": 1})
     return sorted(merged, key=lambda x: -float(x.get("confidence") or 0))
 
 

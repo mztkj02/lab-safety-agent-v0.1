@@ -47,16 +47,27 @@ def _kb_lock_path(root: Path) -> Path:
     return Path(tempfile.gettempdir()) / ("labscope-kb-%s.lock" % digest)
 
 
+_kb_lock_state = threading.local()
+
+
 @contextmanager
 def _kb_process_lock(root: Path):
     """R5-A-01：跨进程串行化首次构建（threading.RLock 只管同进程线程）。"""
+    if getattr(_kb_lock_state, "depth", 0) > 0:
+        # R6-A-02：build() 也拿锁；ensure_built() 已持锁时同线程可重入。
+        _kb_lock_state.depth += 1
+        try:
+            yield
+        finally:
+            _kb_lock_state.depth -= 1
+        return
     fd = os.open(str(_kb_lock_path(root)), os.O_CREAT | os.O_RDWR, 0o600)
     locked = False
     try:
         if os.name == "nt":
             import msvcrt
-            if os.fstat(fd).st_size == 0:
-                os.write(fd, b"\0")
+            # R6-A-01：不再在拿锁前写初始字节（两个进程同时写会 PermissionError）。
+            # msvcrt.locking 对 0 字节文件也能锁第 1 个字节。
             deadline = time.monotonic() + _KB_LOCK_TIMEOUT_S
             while True:
                 try:
@@ -72,7 +83,11 @@ def _kb_process_lock(root: Path):
             import fcntl
             fcntl.flock(fd, fcntl.LOCK_EX)
             locked = True
-        yield
+        _kb_lock_state.depth = 1
+        try:
+            yield
+        finally:
+            _kb_lock_state.depth = 0
     finally:
         if locked:
             try:
@@ -124,7 +139,7 @@ def _read_json(path: Path, default):
         return default
 
 
-def build(root: Optional[Path] = None) -> Dict[str, Any]:
+def _build_unlocked(root: Optional[Path] = None) -> Dict[str, Any]:
     """重建知识库，返回汇总信息。"""
     root = Path(root or PROJECT_ROOT)
     kb_dir = root / "knowledge"
@@ -179,6 +194,9 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
                       "sha256": _sha256(root / "rules" / "lab_safety_rules.json")},
             "vision_model": {"path": "knowledge/vision_model.json",
                              "sha256": _sha256(kb_dir / "vision_model.json")},
+            # R2-SRC-LAB-06：external_labels.csv 也参与构建，必须进 sources，否则改了它不重建。
+            "external_labels": {"path": "data/external_labels.csv",
+                                "sha256": _sha256(root / "data" / "external_labels.csv")},
         },
         "counts": {
             "labels": len(labels),
@@ -288,6 +306,12 @@ def build(root: Optional[Path] = None) -> Dict[str, Any]:
         conn.close()
 
     return {"meta": meta, "json": str(JSON_PATH_), "sqlite": str(db_path)}
+
+
+def build(root: Optional[Path] = None) -> Dict[str, Any]:
+    """R6-A-02：build() 自身也拿跨进程锁（kb --build 直连 build 不再与 ensure_built 竞态）。"""
+    with _kb_process_lock(Path(root) if root is not None else PROJECT_ROOT):
+        return _build_unlocked(root)
 
 
 class KnowledgeBase:

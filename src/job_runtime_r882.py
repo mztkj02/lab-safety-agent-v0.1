@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import math
+import queue
 import threading
 import time
 from collections import Counter, deque
@@ -1444,6 +1445,29 @@ class JobRuntime:
     # --- 内部 -------------------------------------------------------------
     def _feed(self, reader: Iterable[Any]) -> None:
         iterator: Iterator[Any] = iter(reader)
+        # R2-JOB-01：next(iterator) 可能永久阻塞 → daemon feeder + 队列，stop() 可打断。
+        _q: "queue.Queue[Any]" = queue.Queue(maxsize=8)
+        _done = threading.Event()
+        _err: List[BaseException] = []
+        _sentinel = object()
+
+        def _pump() -> None:
+            try:
+                for _item in iterator:
+                    while not self._stop_event.is_set():
+                        try:
+                            _q.put(_item, timeout=0.1)
+                            break
+                        except queue.Full:
+                            continue
+                    if self._stop_event.is_set():
+                        break
+            except BaseException as exc:  # noqa: BLE001
+                _err.append(exc)
+            finally:
+                _done.set()
+
+        threading.Thread(target=_pump, name="job-runtime-feeder", daemon=True).start()
         position = 0
         while True:
             if self._stop_event.is_set():
@@ -1455,18 +1479,34 @@ class JobRuntime:
                 self._limit_reached = True
                 self._truncated = bool(self._total is not None and self._total > self._submitted)
                 break
-            try:
-                item = next(iterator)
-            except StopIteration:
-                break
-            position += 1  # 1-based 位置；两元组用它补 frame_no
+            # RT-05 + R2-JOB-02：成本护栏也必须在 next() 之前判（预算满不能再等/多拉一帧）。
             if (
                 self._max_cost_usd is not None
                 and (self._submitted + 1) * self._cost_per_frame_usd
                 > self._max_cost_usd + 1e-9
             ):
+                # 若源其实已耗尽（恰好花完预算），不算 cost_limit_hit（r889 P1-3 契约）。
+                _deadline = time.monotonic() + 0.2
+                while not _done.is_set() and _q.empty() and time.monotonic() < _deadline:
+                    time.sleep(0.01)
+                if _done.is_set() and _q.empty():
+                    break
                 self._cost_limit_hit = True
                 break
+            item = _sentinel
+            while not self._stop_event.is_set():
+                try:
+                    item = _q.get(timeout=0.1)
+                    break
+                except queue.Empty:
+                    if _done.is_set():
+                        break
+                    continue
+            if item is _sentinel:
+                if _err:
+                    raise _err[0]
+                break
+            position += 1  # 1-based 位置；两元组用它补 frame_no
             try:
                 job = FrameJob.from_any(item, camera_id=self.camera_id, position=position - 1)
             except (TypeError, KeyError, ValueError) as exc:

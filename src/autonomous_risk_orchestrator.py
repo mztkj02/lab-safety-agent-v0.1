@@ -693,7 +693,8 @@ class ShadowRiskOrchestrator:
             }
         return {
             "tracks": tracks,
-            "human_review_queue": copy.deepcopy(self._human_review_queue),
+            # R2-AUX-03：队列只 append；存长度即可（回滚按前缀截断），不再每帧深拷贝整队列 O(n²)。
+            "human_review_queue_len": len(self._human_review_queue),
         }
 
     def _restore_runtime_state(self, checkpoint: Mapping[str, Any]) -> None:
@@ -716,7 +717,11 @@ class ShadowRiskOrchestrator:
                 "alert_candidate_after_debounce": saved["alert_candidate_after_debounce"],
             }
         self._tracks = tracks
-        self._human_review_queue = copy.deepcopy(checkpoint["human_review_queue"])
+        if "human_review_queue_len" in checkpoint:
+            self._human_review_queue = copy.deepcopy(
+                self._human_review_queue[:int(checkpoint["human_review_queue_len"])])
+        else:
+            self._human_review_queue = copy.deepcopy(checkpoint.get("human_review_queue", []))
 
     # -- internal track helpers --------------------------------------------- #
     def _get_track(self, key: str, camera_id: str, track_id: str) -> dict[str, Any]:
@@ -742,8 +747,8 @@ class ShadowRiskOrchestrator:
             return
         bucket = self._recent_frames.setdefault(key, {})
         bucket[frame_key] = copy.deepcopy(result)
-        while len(bucket) > 64:
-            bucket.pop(next(iter(bucket)))
+        # R2-AUX-02：不再按 64 条 FIFO 逐出 —— 被挤出的 frame_id 重放会重新计 debounce 造假告警。
+        # 幂等记录保留（每帧一个小 dict；长流内存可控，远小于误告警代价）。
 
     def _transition_debounce(self, track: dict[str, Any], frame_decision: str,
                              evidence_reused: bool = False) -> dict[str, Any]:

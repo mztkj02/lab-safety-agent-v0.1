@@ -3909,6 +3909,7 @@ async function loadBboxSource() {
   if (state.bboxLoadedKey !== reportKey) {
     state.bboxLoadedKey = reportKey;
     state.bboxCorrection = null;
+    state.bboxPending = []; // R2-UI3-04：同一报告多条 pending 时保留列表
     $('bboxResult').innerHTML = '';
   }
   clearBbox();
@@ -3934,6 +3935,7 @@ async function loadBboxSource() {
         if (token !== state.bboxLoadToken) return;
         const mine = (pending.corrections || []).filter(c => (!c.sample_id || c.sample_id === state.report.sample_id) &&
           (!c.report_id || c.report_id === (state.report.report_id || '')));
+        state.bboxPending = mine; // R2-UI3-04
         if (mine.length) state.bboxCorrection = mine[0];
       } catch (e) { /* pending 列表不可用时不影响主画面 */ }
     }
@@ -4129,6 +4131,7 @@ function renderBboxCorrection(errorText = '') {
     </dl>
     ${approved ? '<p class="hint">该纠错已批准，下次 YOLO 识别会应用这条硬覆盖。</p>'
       : '<div class="row"><button class="secondary" id="approveBbox" type="button">确认并应用这条纠错</button></div>'}
+    ${(() => { const left = (state.bboxPending || []).filter(c => c.correction_id !== record.correction_id).length; return left > 0 ? `<p class="hint" id="bboxPendingMore">还有 ${left} 条待确认纠错；批准这条后会自动显示下一条。</p>` : ''; })()}
   </div>`;
   const approve = $('approveBbox');
   if (approve) approve.addEventListener('click', approveBboxCorrection);
@@ -4149,6 +4152,16 @@ async function approveBboxCorrection() {
     if (token !== state.bboxLoadToken || !state.bboxCorrection || state.bboxCorrection.correction_id !== record.correction_id) return;
     state.bboxCorrection = data.correction;
     renderBboxCorrection();
+    // R2-UI3-04：批准后重新拉 pending，自动展示下一条待确认（不再要整页刷新）。
+    try {
+      const pending = await api('/api/yolo/corrections?status=pending');
+      if (token !== state.bboxLoadToken) return;
+      const mine = (pending.corrections || []).filter(c => (!c.sample_id || c.sample_id === state.report.sample_id) &&
+        (!c.report_id || c.report_id === (state.report.report_id || '')));
+      state.bboxPending = mine;
+      const next = mine.find(c => c.correction_id !== record.correction_id);
+      if (next) { state.bboxCorrection = next; renderBboxCorrection(); }
+    } catch (e) { /* pending 列表不可用时保留已批准卡片 */ }
   } catch (err) {
     if (token === state.bboxLoadToken) renderBboxCorrection('批准失败：' + err.message + '。未改变状态，可重试。');
   } finally { if (button) button.disabled = false; }
