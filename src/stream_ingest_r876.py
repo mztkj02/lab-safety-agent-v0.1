@@ -183,7 +183,7 @@ _USERINFO_RE = re.compile(
 #: 带 scheme:// 但 urlsplit 不可信的畸形串：密码里可能含未编码的 ``/``（兜底用，宁可多打码）。
 _SCHEME_USERINFO_RE = re.compile(
     r"(?P<prefix>[A-Za-z][A-Za-z0-9+.\-]*://)"
-    r"(?P<user>[^\s/@]+?):(?P<secret>[^\s/@]+?)@"
+    r"(?P<user>[^\s/@]+?):(?P<secret>[^\s]+?)@"
 )
 
 #: 任意位置的敏感键值赋值（?token=、&pass=、api_key=、独立 token= 等）。
@@ -331,12 +331,18 @@ def _sanitize_error(text: Any) -> str:
         text = str(text)
     if not text:
         return ""
-    cleaned = (
-        _URL_TOKEN_RE.sub(lambda m: redact_url(m.group(0)), text)
-        if "://" in text
-        else text
-    )
-    return _redact_fragments(cleaned, scheme_userinfo=True)
+    if "://" not in text:
+        return _redact_fragments(text, scheme_userinfo=True)
+    # R4-LF-04：URL 片段交给 redact_url（已成功解析的合法 URL 不再被 scheme 正则二次误伤）；
+    # 只有 URL 之外的文本才走 scheme_userinfo 兜底。
+    out = []
+    last = 0
+    for m in _URL_TOKEN_RE.finditer(text):
+        out.append(_redact_fragments(text[last:m.start()], scheme_userinfo=True))
+        out.append(redact_url(m.group(0)))
+        last = m.end()
+    out.append(_redact_fragments(text[last:], scheme_userinfo=True))
+    return "".join(out)
 
 
 def _mask_text(text: str) -> str:

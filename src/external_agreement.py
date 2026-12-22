@@ -544,10 +544,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not isinstance(summary[mode].get(k), (int, float))
         or not math.isfinite(float(summary[mode][k]))
     ]
-    if _bad_metrics:
-        print(f"n={len(ids)} 个 complete-case 下 κ/CI 不可计算（{', '.join(_bad_metrics)}），不生成一致性报告。",
-              flush=True)
-        return 1
+    _degenerate = bool(_bad_metrics)
+    if _degenerate:
+        print(f"n={len(ids)} 个 complete-case 下 κ/CI 不可计算（{', '.join(_bad_metrics)}）；"
+              "报告会把不可用指标记为 null 并标注 degenerate_kappa。", flush=True)
 
     distributions: Dict[str, Dict[str, Dict[str, int]]] = {}
     for model in models:
@@ -564,8 +564,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     d_kappa = summary["with_exp"]["kappa"] - summary["zero_shot"]["kappa"]
     delta_lo, delta_hi = paired_kappa_delta_ci(preds, ids)
     if not (math.isfinite(float(delta_lo)) and math.isfinite(float(delta_hi))):
-        print(f"n={len(ids)} 个 complete-case 下配对差 Δκ 的 CI 不可计算，不生成一致性报告。", flush=True)
-        return 1
+        _degenerate = True
     comparison = {
         "delta_kappa": round(d_kappa, 4),
         "delta_kappa_ci": [delta_lo, delta_hi],
@@ -584,6 +583,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "label_warning": (
                 "外部图片只有关键词弱标注，本实验不计算准确率，只测模型间一致性。"
             ),
+            "status": "degenerate_kappa" if _degenerate else "ok",
             "interpretation": interpretation,
             "limitations": [
                 "无金标准标签：κ 上升只能说明「更一致」，不能说明「更正确」。",
@@ -604,8 +604,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
+    def _finite_json(obj: Any) -> Any:
+        if isinstance(obj, float) and not math.isfinite(obj):
+            return None
+        if isinstance(obj, dict):
+            return {k: _finite_json(v) for k, v in obj.items()}
+        if isinstance(obj, (list, tuple)):
+            return [_finite_json(v) for v in obj]
+        return obj
+
     (REPORT_DIR / f"external_{stamp}.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+        json.dumps(_finite_json(payload), ensure_ascii=False, indent=2, allow_nan=False),
+        encoding="utf-8",
     )
     (REPORT_DIR / f"external_{stamp}.md").write_text(
         render_report(payload), encoding="utf-8"
