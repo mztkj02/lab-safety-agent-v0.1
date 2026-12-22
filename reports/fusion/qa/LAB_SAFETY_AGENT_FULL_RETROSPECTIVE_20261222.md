@@ -2522,7 +2522,7 @@ git show --stat --oneline 2edce92
 
 ---
 
-## 16 r901 补记：权重内置与剩余缺口（2026-12-23 00:12）
+## 16 r901 补记：权重内置、全仓复查与最新 Token 总消耗（2026-12-23 00:45）
 
 **起因**：用户问「COCO 的那个 YOLO 是内置在我们项目里了没」。查下来 `ppe_zoom` 的默认权重（COCO yolo26m）仍是仓库外绝对路径，是打包漏项，不是「COCO 不如微调」的取舍。
 
@@ -2540,11 +2540,28 @@ git show --stat --oneline 2edce92
 - `src/*.py`、`configs/*.json`：除 Windows 浏览器 exe 探测（msedge / Edge）与 `%WINDIR%\Fonts` 外，**没有仓库外绝对路径**。
 - 默认要用的本地权重都在库：`lab_items_yolo.pt`（219,953,263 B，90 类）、`heinsight_chemical.pt`（52,009,878 B）、`chemeq25_yolo11n.pt`（26,646,637 B）、`ppe_zoom_yolo26m.pt`（44,255,705 B）。
 - `models/yolo11n.pt`（5,613,764 B）只是本机 COCO 预训练底模：被 ignore、源码不引用，不算依赖。
-- 剩余缺口（已知，未修）：
-  1. `models/lab_items_yolo.expert_router*.json` 引用的 7 个专家路由权重（`weights/expert_router/runs/...` 的 yolo 与 rfdetr）磁盘上都不存在。该路由只有 `SAFETY_LAB_YOLO_EXPERT_ROUTER=1` 时才启用，打开后会因「专家路由没有可用分支」报错 → 属可选实验路径，默认主链不走。
-  2. `models/lab_items_yolo.meta.json` 的 `weights: runs/lab_yolo26m_v3/weights/best.pt` 只是训练元数据，不参与加载。
-- 结论：默认主链（VLM + `lab_items_yolo` + OCR）与 `ppe_zoom` 的权重现在都在库、拼好就能跑；**专家路由（要环境变量）仍不可用**。
-- 结题汇报同步：第 20 页（一张图看全）加了一行「内置权重」；第 20 页讲稿补了一句。共 34 页不变。
+- 不是缺口：`models/lab_items_yolo.expert_router*.json` 引用的 7 个专家路由权重（`weights/expert_router/runs/...` 的 yolo 与 rfdetr）磁盘上不存在。这是**未启用的可选实验路径**，只有 `SAFETY_LAB_YOLO_EXPERT_ROUTER=1` 才启用，从未进默认链路；默认走的是 COCO yolo26m（`ppe_zoom` 头部裁剪）+ `lab_items_yolo.pt`（90 类检测）+ OCR。打开它才报「专家路由没有可用分支」。不算缺口，不阻塞结题。
+- `models/lab_items_yolo.meta.json` 的 `weights: runs/lab_yolo26m_v3/weights/best.pt` 只是训练元数据，不参与加载。
+- 结论：默认主链与 `ppe_zoom` 的权重现在都在库、拼好就能跑，**无剩余阻塞缺口**。
+
+### 16.3 最新 Token 总消耗（2026-12-23 00:45 重扫，含 20:57 之后）
+
+口径同 §15.8（`retro_tokens_scan.py` → `retro_verify.py` → `retro_scan2_seq.py` → `retro_agg2.py`；多进程版本机报 PermissionError，改顺序跑）。
+
+| 指标 | 20:57 快照 | **00:45 快照** | 增量 |
+|---|---:|---:|---:|
+| 相关会话 | 992（主 12 + 子 980） | **994（主 12 + 子 982）** | +2 |
+| assistant 消息（去重后） | 76,242 | **76,618** | +376 |
+| inputTokens | 410,885,987 | **412,238,577** | +1,352,590 |
+| cacheReadTokens | 18,696,289,457 | **18,785,127,473** | +88,838,016 |
+| outputTokens | 58,185,969 | **58,454,178** | +268,209 |
+| **totalTokens** | **19,165,361,413** | **19,255,820,228** | **+90,458,815** |
+
+- **Token 总消耗 = 19,255,820,228（19.26 B）**；其中 input 2.14%、cacheRead 97.56%、output 0.30%。
+- 按来源：主会话 9,101,842,119（9.10 B）｜子智能体 10,153,978,109（10.15 B）。
+- 增量全部来自 commandcode / `deepseek/deepseek-v4.1-flash`：33,315 → 33,691 条，7,455,924,709 → 7,546,383,524 tokens；其余 21 组 provider×model 不变。
+- 其他不变：8 家 provider、22 组 model；前 3 名占 87.2%、前 5 名 96.7%；最大消息时间 2026-12-23 00:44:53；扫描 1,100 个会话文件，去重 160 条。
+- 结题汇报同步：第 20 页（一张图看全）加了一行「内置权重」；第 24 / 25 / 26 页数字更新为 00:45 快照，第 24 页「tokens 开发用量」→「tokens 总消耗」、第 26 页「TOKEN 总量」→「TOKEN 总消耗」。共 34 页不变。
 
 <!-- END -->
 

@@ -49,11 +49,11 @@
 
 - 4,397 passed / 2 skipped：`../full_pytest_r19_after_fixes.txt`
 - 18 轮复审（R1–R18）、末两轮零新编号发现：`../reaudit11`–`../reaudit18` 的 CLOSURE
-- 19.1B tokens、76,242 条 assistant 消息、980 个子智能体、992 个相关会话：
-  `../LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md` §15.8（20:57 快照，19,165,361,413）
-- 模型明细 / token 分布（第 25–26 页）：同快照的 `by_model`（22 组，合计 19,165,361,413）
-  - 前三：commandcode deepseek-v4.1-flash 7.456B · stepfun step-5 5.056B · deepseek-account deepseek-flash 4.182B
-  - cacheRead 18,696,289,457（97.55%）；主会话 9.02B / 子智能体 10.14B
+- 19.26B tokens 总消耗（19,255,820,228）、76,618 条 assistant 消息、982 个子智能体、994 个相关会话：
+  `../LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md` §16.3（00:45 快照）
+- 模型明细 / token 分布（第 25–26 页）：同快照的 `by_model`（22 组，合计 19,255,820,228）
+  - 前三：commandcode deepseek-v4.1-flash 7.546B · stepfun step-5 5.056B · deepseek-account deepseek-flash 4.182B
+  - cacheRead 18,785,127,473（97.56%）；主会话 9.10B / 子智能体 10.15B
 - 28 路复审 / 约 7.38 万行、首轮 430 条（P0 5 / P1 91 / P2 334）：同上 §0
 - 1.042 FPS（视频 8 并发 24 帧）、1.000 FPS（流 24 并发 90 帧）：同上 §0 第 8 条
 - UX 复审 61 张截图 / 14 条 / P1 6 条全修：同上 §10.1；数据泄漏与「经验包」数字见 §6.1 C1–C4
