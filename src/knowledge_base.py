@@ -339,28 +339,32 @@ class KnowledgeBase:
         self.data = _read_json(self.json_path, {})
         self._vision = None
 
+    def _is_fresh(self) -> bool:
+        """库存在、schema 对、所有来源 sha 一致 → 不需要重建。"""
+        # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
+        if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
+            return False
+        meta = self.data.get("meta") or {}
+        if meta.get("schema_version") != SCHEMA_VERSION:
+            return False
+        sources = meta.get("sources") or {}
+        for info in sources.values():
+            if not isinstance(info, dict) or not info.get("path"):
+                continue
+            if _sha256(self.root / str(info["path"])) != str(info.get("sha256") or ""):
+                return False
+        return True
+
     def ensure_built(self) -> None:
         """库不存在或比来源旧时自动重建，避免 Agent 读到空库。"""
+        # R10-A-03：已是最新就不需要写锁（root 只读时也能正常用）
+        if self._is_fresh():
+            return
         # R4-EL-04：并发首次使用（sqlite 缺失）会同时 build → PermissionError/表已存在；串行化。
         with _BUILD_LOCK, _kb_process_lock(self.root):
-            # R2-SRC-LAB-07：SQLite 也是产物；只检查 JSON 会留下“JSON 有、SQLite 没”的残状态。
-            if not self.json_path.exists() or not (self.root / "knowledge" / "lab_kb.sqlite").exists():
+            if not self._is_fresh():
                 build(self.root)
                 self.reload()
-                return
-            meta = self.data.get("meta") or {}
-            if meta.get("schema_version") != SCHEMA_VERSION:
-                build(self.root)
-                self.reload()
-                return
-            sources = meta.get("sources") or {}
-            for info in sources.values():
-                if not isinstance(info, dict) or not info.get("path"):
-                    continue
-                if _sha256(self.root / str(info["path"])) != str(info.get("sha256") or ""):
-                    build(self.root)
-                    self.reload()
-                    return
 
     # ------------------------------------------------------------ 查询
     def stats(self) -> Dict[str, Any]:

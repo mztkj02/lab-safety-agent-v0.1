@@ -310,9 +310,16 @@ def _resolve_price(
     return resolved
 
 
-def _compute_cost(prompt_tokens: int, completion_tokens: int, price: Mapping[str, Any]) -> Optional[float]:
+def _compute_cost(prompt_tokens: int, completion_tokens: int, price: Mapping[str, Any],
+                  total_only: bool = False) -> Optional[float]:
     in_price = _price_value(price.get("input_usd_per_1m"))
     out_price = _price_value(price.get("output_usd_per_1m"))
+    if total_only:
+        # R10-B-01：只有 total_tokens 时拆分未知 → 用 max(input, output) 单价保守计
+        cand = [p for p in (in_price, out_price) if p is not None]
+        if not cand:
+            return None
+        return round(prompt_tokens * max(cand) / 1_000_000.0, 10)
     in_cost: Optional[float] = 0.0 if prompt_tokens == 0 else (
         None if in_price is None else prompt_tokens * in_price / 1_000_000.0)
     out_cost: Optional[float] = 0.0 if completion_tokens == 0 else (
@@ -320,6 +327,24 @@ def _compute_cost(prompt_tokens: int, completion_tokens: int, price: Mapping[str
     if in_cost is None or out_cost is None:
         return None
     return round(in_cost + out_cost, 10)
+
+
+def _total_only_usage(usage: Any) -> bool:
+    """usage 只有 total_tokens（prompt/completion 为 0/缺省）→ 拆分未知。"""
+    if not isinstance(usage, Mapping):
+        return False
+    try:
+        total = float(usage.get("total_tokens") or 0)
+    except (TypeError, ValueError):
+        return False
+    if total <= 0:
+        return False
+    prompt = usage.get("prompt_tokens", usage.get("input_tokens"))
+    completion = usage.get("completion_tokens", usage.get("output_tokens"))
+    try:
+        return not float(prompt or 0) and not float(completion or 0)
+    except (TypeError, ValueError):
+        return False
 
 
 def estimate_cost(
@@ -341,7 +366,7 @@ def estimate_cost(
     else:
         raise TypeError("prices 必须是价格表 Mapping（或 None 才读磁盘默认表）")
     price = _resolve_price(str(model or ""), table, price_hints)
-    cost = _compute_cost(prompt, completion, price)
+    cost = _compute_cost(prompt, completion, price, total_only=_total_only_usage(usage))
     return {
         "model": str(model or ""),
         "prompt_tokens": prompt,
@@ -562,7 +587,7 @@ class CostTracker:
         ts = float(self._clock())
         with self._lock:
             price = _resolve_price(model_name, self._table(), self._price_hints, price_hints)
-            cost = _compute_cost(prompt, completion, price)
+            cost = _compute_cost(prompt, completion, price, total_only=_total_only_usage(usage))
             record: dict[str, Any] = {
                 "schema": SCHEMA,
                 "at": _now_iso(ts),

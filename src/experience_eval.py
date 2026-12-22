@@ -349,7 +349,7 @@ def render_markdown(payload: Dict[str, Any]) -> str:
     lines.append(f"- 生成时间：{meta['generated_at']}")
     lines.append(f"- 测试集：`{meta['eval_file']}`（{meta['total_records']} 张，全部未进入经验包）")
     if meta.get("subset"):
-        lines.append(f"- ⚠ 本报告为 --limit {meta.get('limit')} 的分层抽样**子集**（非全量评测）。")
+        lines.append(f"- ⚠ 本报告为 --limit {meta.get('limit')} 的分层抽样**子集**（评测 {meta.get('evaluated_records', meta['total_records'])} 张 / 全量 {meta['total_records']} 张，非全量评测）。")
     lines.append(f"- 经验包：教训 {meta['lessons']} 条 / 硬负样本 {meta['hard_negatives']} 条 / "
                  f"规则 {meta['rules']} 条 / 提示块 {meta['prompt_chars']} 字符")
     lines.append(f"- 模型：{', '.join(r['model'] for r in payload['results'])}")
@@ -856,7 +856,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         "meta": {
             "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
             "eval_file": "dataset/eval_test.jsonl",
-            "total_records": len(records),
+            "total_records": _total_available,  # R10-B-04：全量总数（不是 --limit 切片后）
+            "evaluated_records": len(records),
             # R3-EXP-07：--limit 抽样要能看出来（否则 10 条冒烟写成全量）
             "limit": int(args.limit or 0),
             "subset": bool(args.limit and args.limit > 0 and args.limit < _total_available),

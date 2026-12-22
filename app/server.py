@@ -5407,6 +5407,7 @@ def create_app(project_root: Path | None = None) -> Flask:
     @app.get("/api/report/<sample_id>")
     def api_report(sample_id: str):
         fmt = request.args.get("format", "json")
+        _fallback_record_id = ""
         path = _find_report_json(sessions_dir, sample_id, request.args.get("report_id"))
         if path is None:
             # R2-UI4-04：fusion run_artifacts 等其它 session root 的记录不在 reports/sessions。
@@ -5418,6 +5419,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 _rec = _loaded.get("record") or {}
                 _rpath = _rec.get("report_path")
                 _rsid = str(_rec.get("sample_id") or "")
+                _fallback_record_id = str(_rec.get("id") or "")
                 # R9-C-05：兜底必须校验 sample_id（否则任意 sample_id + 别人的 report_id 能取到报告）
                 if _rpath and (not _rsid or _rsid == sample_id):
                     path = Path(_rpath)
@@ -5433,7 +5435,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             try:
                 report_id = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
             except ValueError:  # R9-C-04：fusion 记录不在 sessions_dir 下 → 不要 500
-                report_id = str(data.get("report_id") or path.parent.name or path.stem)
+                report_id = str(data.get("report_id") or _fallback_record_id or path.stem)
             return send_file(md, mimetype="text/markdown; charset=utf-8", as_attachment=True,
                              download_name=f"{report_download_base_name(report_id, sample_id)}_report.md")
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -5441,7 +5443,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         try:
             data["report_id"] = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
         except ValueError:
-            data["report_id"] = str(data.get("report_id") or path.parent.name or path.stem)
+            data["report_id"] = str(data.get("report_id") or _fallback_record_id or path.stem)
         return jsonify(data)
 
     @app.get("/api/latest")
@@ -5859,6 +5861,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                     rec = tracker.settle_reservation(rid, {
                         "prompt_tokens": int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0),
                         "completion_tokens": int(usage.get("completion_tokens") or usage.get("output_tokens") or 0),
+                        "total_tokens": int(usage.get("total_tokens") or 0),
                     }, model=model)
                     if rec.get("settled"):
                         state["recorded"] = int(state.get("recorded") or 0) + 1
@@ -7479,7 +7482,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 report["report_id"] = report_id_for_path(Path(report_path), sessions_dir, report)
             except ValueError:
                 report = dict(report)
-                report["report_id"] = Path(report_path).parent.name or Path(report_path).stem
+                report["report_id"] = str(rec.get("id") or Path(report_path).parent.name or Path(report_path).stem)
             except Exception:  # noqa: BLE001
                 pass
         return jsonify({"ok": True, "record": rec, "report": report})
@@ -7970,7 +7973,15 @@ def make_benchmark_llm_call(settings=None, profile_id=None, *, profiles_path=Non
         if completion_tokens is None:
             completion_tokens = usage.get("output_tokens")
         if prompt_tokens is None and completion_tokens is None:
-            return None
+            # R10-B-02：只有 total_tokens 的网关 usage 不能丢（否则 benchmark 预算护栏被绕过）
+            total_only = usage.get("total_tokens")
+            try:
+                tt = int(total_only or 0)
+            except (TypeError, ValueError):
+                return None
+            if tt <= 0:
+                return None
+            return {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": tt}
         try:
             p = max(0, int(prompt_tokens or 0))
             c = max(0, int(completion_tokens or 0))

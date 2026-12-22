@@ -537,28 +537,42 @@ def _ledger_candidate_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 # orchestrator
 # --------------------------------------------------------------------------- #
 class _QueueSnapshot(list):
-    """R9-A：human_review_queue 快照的懒深拷贝视图（构造 O(1)，读取时 copy）。
+    """R10-A：human_review_queue 快照的 O(1) 懒深拷贝视图。
 
-    list 子类：支持 len/索引/切片/迭代/==；每次读取都返回副本，外部改动不会污染缓存。
+    只存 (源列表, 当时长度)：构造 O(1)（R9 的 list(...) 头部拷贝仍是 O(n²) 总量）；
+    每次读取才 copy 前 n 项。list 子类的常用语义都显式实现（reversed/count/index/*/+ 等）。
     """
 
-    __slots__ = ("_src",)
+    __slots__ = ("_src", "_n")
 
-    def __init__(self, src: list) -> None:
+    def __init__(self, src: list, n: int | None = None) -> None:
         super().__init__()
         self._src = src
+        self._n = len(src) if n is None else int(n)
 
     def __len__(self) -> int:
-        return len(self._src)
+        return self._n
+
+    def _norm(self, i: int) -> int:
+        if isinstance(i, bool) or not isinstance(i, int):
+            raise TypeError("list indices must be integers or slices")
+        if i < 0:
+            i += self._n
+        if i < 0 or i >= self._n:
+            raise IndexError("list index out of range")
+        return i
 
     def __getitem__(self, index):
         if isinstance(index, slice):
-            return [copy.deepcopy(x) for x in self._src[index]]
-        return copy.deepcopy(self._src[index])
+            return [copy.deepcopy(x) for x in self._src[:self._n][index]]
+        return copy.deepcopy(self._src[self._norm(index)])
 
     def __iter__(self):
-        for x in self._src:
+        for x in self._src[:self._n]:
             yield copy.deepcopy(x)
+
+    def __reversed__(self):
+        return [copy.deepcopy(x) for x in reversed(self._src[:self._n])]
 
     def __eq__(self, other):
         if isinstance(other, (list, tuple)):
@@ -573,7 +587,7 @@ class _QueueSnapshot(list):
         return repr([x for x in self])
 
     def __bool__(self) -> bool:
-        return bool(self._src)
+        return self._n > 0
 
     def __contains__(self, item) -> bool:
         return any(x == item for x in self)
@@ -581,8 +595,37 @@ class _QueueSnapshot(list):
     def __add__(self, other):
         return [x for x in self] + list(other)
 
+    def __radd__(self, other):
+        return list(other) + [x for x in self]
+
+    def __mul__(self, n):
+        return [x for x in self] * n
+
+    __rmul__ = __mul__
+
+    def count(self, value) -> int:
+        return sum(1 for x in self if x == value)
+
+    def index(self, value, start: int = 0, stop: int | None = None) -> int:
+        items = [x for x in self]
+        if stop is None:
+            return items.index(value, start)
+        return items.index(value, start, stop)
+
     def copy(self):
         return [x for x in self]
+
+    def __deepcopy__(self, memo):
+        # R10-A：deepcopy 默认走 append 重建 → 被只读拦下；直接返回普通 list 副本
+        return [copy.deepcopy(x, memo) for x in self]
+
+    def __reduce__(self):
+        return (list, ([x for x in self],))
+
+    def _readonly(self, *args, **kwargs):
+        raise TypeError("_QueueSnapshot is read-only")
+
+    append = extend = insert = remove = pop = clear = sort = reverse = _readonly
 
 
 class ShadowRiskOrchestrator:
@@ -1138,7 +1181,7 @@ class ShadowRiskOrchestrator:
         }
         safe = _json_safe(result)
         # R9-A-01：_json_safe 的深拷贝会复制整队列（O(n²)）；最后挂懒快照视图（读取时才 copy）
-        safe["human_review_queue"] = _QueueSnapshot(list(self._queue_snapshot_cache))
+        safe["human_review_queue"] = _QueueSnapshot(self._queue_snapshot_cache, len(self._queue_snapshot_cache))
         return safe
 
     # -- fail-closed path ---------------------------------------------------- #
@@ -1279,9 +1322,9 @@ class ShadowRiskOrchestrator:
                 if isinstance(_qlen, int):
                     # R8-A-06：重放要还原「当时的」队列快照（队列只 append，取前缀即可），
                     # 不能拿当前更长的队列（同输入输出不再一致）。
-                    duplicate["human_review_queue"] = _QueueSnapshot(self._queue_snapshot_cache[:_qlen])
+                    duplicate["human_review_queue"] = _QueueSnapshot(self._queue_snapshot_cache, _qlen)
                 else:
-                    duplicate["human_review_queue"] = _QueueSnapshot(list(self._queue_snapshot_cache))
+                    duplicate["human_review_queue"] = _QueueSnapshot(self._queue_snapshot_cache, len(self._queue_snapshot_cache))
                 duplicate["duplicate_ignored"] = True
                 duplicate["duplicate_of_ledger_index"] = cached.get("ledger_index")
                 duplicate["alert_triggered_this_frame"] = False
