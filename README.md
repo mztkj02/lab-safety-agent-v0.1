@@ -1,59 +1,32 @@
 # 实验室危险场景识别与自进化 Agent
 
-> **文档索引（2026-12-21）**
-> - 当前状态与最新权威数字：本页下方「当前状态（2026-12-21）」+ [`reports/fusion/HANDOFF_r901.md`](reports/fusion/HANDOFF_r901.md)
-> - 装与跑 / GUI / 网关 / 融合 / 复核 / 测试： [`reports/fusion/SOFTWARE_README_r855.md`](reports/fusion/SOFTWARE_README_r855.md)（**r855 时点**，数字已按 r895 校订）
-> - 模型接入：[`docs/MODEL_ACCESS_r873.md`](docs/MODEL_ACCESS_r873.md) · 给非技术用户的文案：[`docs/UX_CONTENT_r875.md`](docs/UX_CONTENT_r875.md) · 运维：[`docs/OPS_r875.md`](docs/OPS_r875.md) · 目标：[`reports/fusion/GOALS_r879.md`](reports/fusion/GOALS_r879.md)
-> - 最新 QA：[`UI_WAVE2_r892.md`](reports/fusion/qa/UI_WAVE2_r892.md)、[`PROFILES_WIRING_r893.md`](reports/fusion/qa/PROFILES_WIRING_r893.md)、[`METRICS_WEAK_r894.md`](reports/fusion/qa/METRICS_WEAK_r894.md)、[`DOCS_CONSISTENCY_r895.md`](reports/fusion/qa/DOCS_CONSISTENCY_r895.md)
-> - 口径审计：[`AUDIT_CONSISTENCY_r883.md`](reports/fusion/qa/AUDIT_CONSISTENCY_r883.md)（D01–D09 文档项已由 r895 清理）
+> **文档索引（2026-12-23）**
+> - 当前状态（本页）· 复盘全文：[`reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md`](reports/fusion/qa/LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222.md)（§16 为最新补记）
+> - 结题材料：[`reports/fusion/qa/final_report_ppt_r899/`](reports/fusion/qa/final_report_ppt_r899/)（34 页 PPT + 演讲稿 + PDF + 预览图）
+> - 技术巧思 67 条：[`reports/fusion/qa/TECH_GEMS_r902.md`](reports/fusion/qa/TECH_GEMS_r902.md)
+> - 装与跑 / GUI / 网关 / 融合 / 复核 / 测试：[`reports/fusion/SOFTWARE_README_r855.md`](reports/fusion/SOFTWARE_README_r855.md)
+> - 模型接入：[`docs/MODEL_ACCESS_r873.md`](docs/MODEL_ACCESS_r873.md) · 交接：[`reports/fusion/HANDOFF_r901.md`](reports/fusion/HANDOFF_r901.md)
 >
-> 下面正文是 2026-12-18 前的开发记录（**历史记录**），部分命令/架构/数字已过时；当前状态以 12-21 块与上述文档为准。整体状态 **NO-GO**。
+> 说明：从「一、5 分钟跑起来」往后的正文是 12-18 前写的开发记录，命令与思路大多仍适用；但其中
+> 「三个 Agent」的架构描述是**早期版本**。当前默认主链是 **1 次 VLM 感知 + 确定性规则/证据/仲裁**（见复盘 §2）。
+> 数字与口径以本页顶部「当前状态」与复盘为准。
 
-工科导论合作课题实现：**基于多模态大模型与自进化智能体的危险场景识别与预警系统**
+## 当前状态（2026-12-23 终态）
 
-聚焦场景：**高校化学 / 材料实验室**。系统输入实验室图片或短视频，输出风险类别、位置/时间段、
-风险等级、可见证据、处理建议与不确定性说明，并通过人工纠错持续改进策略。
+- **整体完成度自评 ≈62%，NO-GO**；四条硬线仍未按独立、干净口径 claim 达标。
+- **测试**：`4,397 passed / 2 skipped`（r19 全量，`reports/fusion/qa/full_pytest_r19_after_fixes.txt`）；18 轮独立复审 R11→R18 新编号发现 22→10→2→6→4→4→0→0。
+- **主口径（in-sample，非验收）**：56 张 GT v2 · bbox AP50 **0.3984**（TP 446/852，preds 1424；AI 共识 GT，非 gold）；pilot15 .8451 为 15 张同集选权上界；oracle 覆盖 66.08% 是覆盖上限、不是 AP。
+- **风险**：r785 回溯 union+zoom 漏 2/31=6.45%（Wilson 95% CI 上限 20.7%），FP 13/40，无独立 gold。
+- **吞吐**：w24 90 帧 in-stream 1.000 FPS / 含尾 0.817 / p95 14.86s；w32 1.041；不是 SLA。
+- **GUI 真机实测**：空白 Edge profile + 真人鼠标键盘 + 真实 CommandCode key → 39/39 断言通过，3 次模型调用、23,314 tokens、101.0 s、11 findings（2 high）。
+- **权重**：`models/lab_items_yolo.pt`（90 类）、`models/heinsight_chemical.pt`、`models/chemeq25_yolo11n.pt`、`models/ppe_zoom_yolo26m.pt`（COCO yolo26m，r901 入库）都在库。`ppe_zoom` 默认开关 **false**；`DEFAULT_WEIGHTS` 已改为仓库相对路径。`expert_router` 是未启用的可选实验（权重不在库，默认不走）。
+- **Token 总消耗（2026-12-23 00:45 快照）**：19,255,820,228（19.26 B）= input 412,238,577 + cacheRead 18,785,127,473 + output 58,454,178；76,618 条 assistant 消息；994 个会话（主 12 + 子 982）；主会话 9.10 B / 子智能体 10.15 B；8 家 provider、22 组 model。
+- **`ultralytics` 是可选依赖**；缺权重/缺包时 `/api/status` 会提示「本地权重缺失，已跳过本地 YOLO（仅 VLM）」，主流程继续走 VLM + 规则/证据，不是 500。
+- **当前 `.env`** 指智谱 `glm-4v-flash`（bbox 不可用，必须人工复核）；Kimi 已于 12-21 授权用于离线 bbox 融合（在线 ≠ 离线实验）。
 
-> ## 当前状态（2026-12-21，持续迭代）
->
-> - **整体完成度自评 ≈62%，NO-GO**（这是进度自评，不是通过率/准确率）。四条硬线均未达到可 claim 的程度。
-> - **bbox 对外主口径：56 张 GT v2（852 框）.3984**（TP 446/852，preds 1424，in-sample 诊断；AI 共识 GT、非 gold、**非验收**）。旧 GT 439 的 .4674 只是**旧尺**，与 GT v2 不可比；**+3px 旧 .4852 → GT v2 .3032（−9.52pp），不应启用**；pilot15 .8451 是 15 张同集选权的 in-sample 参考。
-> - **oracle**：GT v2 6 方法并集覆盖 **66.08%**（563/852，是覆盖上限、不是 AP）；旧 GT 8 源并集 74.26%（326/439，旧尺）。
-> - **风险**：r785 回溯 union+zoom 漏 **2/31=6.45%**（Wilson 95% CI 上限 **20.7%**，FP 13/40，无独立 gold，**非验收**）。
-> - **吞吐**：w24 90 帧 in-stream **1.000 FPS** / 含尾 **0.817** / p95 **14.86s** / max 27.10s；w32 1.041 / .875；w8/w16 in_stream .980；r835 3 摄 gated 1.207 次/s（非 SLA）。
-> - **单模型**（r865 统一 prompt，旧 GT 439，in-sample）：Kimi .4044 最强；DS latest .1628（显式 0–1000 归一化 .2360）；Qwen3.8-Omni .3049；nemotron .2391；DS-vision .2202；qwen2.5vl:3b .0117；qwen3-vl:8b 56 张 GT v2 .0782（TP 115/852，r895 全量）；glm-4v-flash bbox 0（TP 0/439、44 框、解析 44.64%）/ 风险漏报 38.7%、阴性自动 FP 80%。
-> - **当前 `.env` 生效模型：智谱 glm-4v-flash**（bbox 不可用，必须人工复核）。**Kimi 已于 12-21 授权并纳入离线默认 4 源 bbox 融合**（`deepseek_vlm 1.5 / owlv2 1.0 / vlm_v3 0.6 / kimi_vlm 1.0`）。**在线 ≠ 离线实验**：r884/r893 已把 dispatcher 与模型档案接上主链，但 bbox 多路融合、v3.1 union+zoom 等仍是离线评测，不代表 `/api/analyze` 在线效果。
-> - 证据入口：`reports/fusion/HANDOFF_r901.md`、`reports/fusion/qa/UI_WAVE2_r892.md`、`PROFILES_WIRING_r893.md`、`METRICS_WEAK_r894.md`、`DOCS_CONSISTENCY_r895.md`。
->
-> ## 旧版当前版本（2026-12-18，**历史记录，已过时**）
->
-> - 新增 **ChemEq25 YOLO11n / 25 类真实化学器材检测**：独立 test mAP@50 **0.9859**，剔除近重复后 **0.9863**；原 YOLO26m/90 类继续保留用于人员/PPE 等场景。
-> - YOLO、OCR、HeinSight 化学相和 VLM 结果统一为结构化 facts，并做 bbox/IoU/OCR 一对一几何融合，保留同类多实例。
-> - 默认架构：VLM 结构化感知 + 确定性规则 + 规则型调度仲裁 + 确定性复核；无法裁定保持 uncertain。
-> - 已接入 ByteTrack 区域规则、SQLite 事件库、人工复核历史和框选纠错；传感器融合模块已实现但主流程默认关闭。
-> - 流式验收链路实测 **9.711 FPS**、p95 29.67 ms，并可稳定触发 benchmark PPE 事件；该结果使用 benchmark GT，不代表真实 PPE 精度。
-> - 人工纠错支持 approved 硬覆盖、增量导出和带独立测试闸门的轻量微调。
-> - GUI 支持自定义 **OpenAI 兼容** 与 **Anthropic Messages** 两种协议的视觉模型、base_url 和 API Key；Key 不明文回显、不入库。
-> - 不自动下载 Qwen/Ollama；本地 Ollama 由用户自行配置。
-> - 真实风险盲测 blind_v1 **未达标**（19 张漏报 42.1%），当前版本仅作试用/教学用途；发布说明见 `reports/release/README_RELEASE.md`。
+---
 
-> ## 队友迭代成果（2026-12-18，已并入模块/证据，核心规则保持当前分支）
->
-> - `origin/1211noon` 的 v0.13 报告：43 样本 test Macro F1 0.321 → 0.891、FPR 0.440 → 0.080、Miss 0.186 → 0.023。
-> - 本轮已并入 `src/risk_forecast.py`、`src/calibration.py`、`src/evolution_v2.py`、`models/risk_forecast.json`、`scripts/iter_*.py` 与 `reports/iter_*` 证据；`risk_rules.py`/`agents.py` 的核心冲突保留我们这周已验证版本，未盲目覆盖。
-> - 详细报告：`reports/ITERATION_REPORT.md`；评测证据：`reports/iter_*`；策略快照：`versions/strategy_v0.13.json`。
-
-> ## 实验室物品识别（2026-12-10）
->
-> 在风险分析前增加独立的物品识别步骤：
-> - **仪器/设施**：内置 123 类常见实验室物品，覆盖玻璃器皿、加热温控、称量测量、混合分离、
->   光学电学、安全应急、通用耗材、消毒灭菌；不在词表内的仪器按开放词汇保留并描述。
-> - **试剂**：内置 15 种常见试剂，但**禁止靠瓶子颜色/形状猜**。只有本地 OCR 读到清晰标签，
->   或命中人工登记表时才确认名称；标签不清一律输出“未确认试剂”。
-> - 识别结果写入 JSON/Markdown 报告，并注入风险感知 Agent，避免把仪器误当风险。
-> - 可选 HeinSight 化学相模块识别容器内 `Homo/Hetero/Residue/Empty/Solid` 状态，但不把它当试剂名称。
->
-> 词表：`knowledge/lab_items_taxonomy.json`；实现：`src/lab_items.py`、`src/lab_yolo.py`、`src/chemical_phase.py`；测试：`tests/test_lab_items.py`。
+> **历史记录**：以下按日期倒序的旧块是当时的状态 / 改进，保留供追溯；数字与架构不代表当前，当前以本页顶部为准。
 
 > ## 本次改进（2026-12-04）· 训练成果改造成模型无关数据集
 >
@@ -237,12 +210,12 @@ start_gui.bat 8001       :: 参数优先于 SAFETY_GUI_PORT
 > 直接双击 `ui/index.html` 也能打开：检测不到后端时自动进入**离线演示模式**，
 > 用内置示例展示完整界面流程（数据是示例数据，界面会明确标注）。
 
-> **关于本地权重（r864）**：干净分发包不含 `models/*.pt`。缺少
-> `models/lab_items_yolo.pt` / `models/heinsight_chemical.pt` 时，本地 YOLO 与化学相检测会
-> 被跳过，`/api/status`、`/api/ai_overview` 与页面顶部会明确提示
-> “本地权重缺失，已跳过本地 YOLO（仅 VLM）”；主流程仍走 VLM API + 规则/证据。
-> 需要本地离线检测时，把权重放到 `models/`（融合用权重按 config 的相对路径放到
-> `weights/coco_yolo_ens/` 等目录），再安装可选的 `ultralytics`。
+> **关于本地权重（r901）**：`models/` 下当前内置 `lab_items_yolo.pt`（90 类）、`heinsight_chemical.pt`、
+> `chemeq25_yolo11n.pt`、`ppe_zoom_yolo26m.pt`（COCO yolo26m，PPE 头部裁剪默认权重）。`ppe_zoom` 默认仍
+> **关闭**（`SAFETY_PPE_ZOOM=1` 或策略 `agents.perception.ppe_zoom=true` 才开）。
+> 缺权重时 `/api/status`、`/api/ai_overview` 与页面顶部会明确提示「本地权重缺失，已跳过本地 YOLO（仅 VLM）」，
+> 主流程仍走 VLM API + 规则/证据；需要本地离线检测时确认权重在 `models/` 且装了可选的 `ultralytics`。
+> `weights/expert_router/...` 的 7 个专家权重不在库 —— 那是未启用的可选实验（要 `SAFETY_LAB_YOLO_EXPERT_ROUTER=1`），默认不走。
 
 ### 常见问题
 
@@ -674,7 +647,7 @@ Web 界面也能直接看：分析完一张图后，在「报告导出」页点 
 ## 十一、测试与重置
 
 ```bash
-python -m pytest tests -q                   # 运行测试
+python -m pytest tests -q                   # 运行测试（当前全量：4,397 passed / 2 skipped）
 
 python scripts/reset_demo_state.py          # 预演：看看会清掉什么
 python scripts/reset_demo_state.py --yes    # 确认：清掉占位数据产生的版本与案例
