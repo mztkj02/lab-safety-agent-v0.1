@@ -1481,6 +1481,10 @@ v2.2（ca4d603，4294 passed）之后，按用户要求「修完再查直到连�
 | R9 | 复审「全部修好」批次（遗留 + R3 22 P3 + R2-UI4-04） | 17（P2 4 / P3 13） | P2 4 + P3 6 |
 | R10 | 复审 R9 修复 | 7（P2 3 / P3 4） | 全部 7 条 |
 | R11 | **第二遍全面复审**：server 全文 / ui 全文 / src core 12 文件 / src eval-lab 20 文件 | 22（P2 11 / P3 11） | 全部 22 条 |
+| R12 | 闭环复核 R11 修复（core / eval / srv+gui） | 10（P2 3 / P3 7） | 全部 10 条 |
+| R13 | 闭环复核 R12 修复 | 2（P3 2） | 全部 2 条 |
+| R14 | 闭环复核 R13 + fresh-eyes（eval + scan） | 6（P2 2 / P3 4） | 全部 6 条 |
+| R15 | 闭环复核 R14 修复 | 4（P2 3 / P3 1） | 全部 4 条；另 1 条（R13-EVAL-01 误杀）记为保守取舍（wontfix） |
 
 R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个分区。R3 之后无 P0。
 
@@ -1528,17 +1532,24 @@ R3 起补上了此前限流未读的 src-llm / src-fusion / src-reporting 三个
   串单（并发超预算）、PPE 豁免被并发 sync_reports 写回残留事件、benchmark history 并发 append 丢行、
   用途 checkbox 两套 DOM 丢更新、偏好在途 GET 覆盖输入、改判类经验教训语义写反、
   嵌套 total-only 成本低估、alert digest 任一匹配即过、rule_status 被向上改。
-- 连续两轮零新增仍未达成：R6/R7/R8/R9/R10/R11 都还有新发现。
+- **R12–R15 闭环轮**：R12 10 条、R13 2 条、R14 6 条、R15 4 条，全部修复；条数在 R11 后再无 P0/P1，
+  最后两轮只剩 P2/P3（多在「否定/后置否定」启发式的边界来回）。R15 起把后置否定豁免**整段移除**（保守启发式，
+  宁可误杀安全元陈述也不放行削弱指令）→ R13-EVAL-01 误杀作为 wontfix 取舍记录。
+- 连续两轮零新增仍未达成：R6/R7/R8/R9/R10/R11/R12/R13/R14/R15 都还有新发现（R13/R15 已是单数 P3/P2 级）。
+  见 `reaudit12/`~`reaudit15/` 的 CLOSURE 报告。
 
 ### 15.7.5 说明文档
 
 `reports/fusion/qa/REAUDIT_R2_R6_说明_r896.md`（含 R7/R8/R9/R10/R11 更新）。
 
-### 15.7.6 R10 / R11 全量验证
+### 15.7.6 R10–R15 全量验证
 
 - R10 修复后：`full_pytest_r10_after_fixes.txt` → **4397 passed / 2 skipped**。
 - R11 修复后：`full_pytest_r11_after_fixes.txt` → **4397 passed / 2 skipped**（R11-CORE-05 改为
   未知长度到 max_frames 时 `completed=False`、`truncated` 仍 False，与既有 RT-05 契约一致）。
+- R12 / R13 / R14 / R15 修复后：`full_pytest_r12|r13|r14|r15_after_fixes.txt` → 均 **4397 passed / 2 skipped**。
+  R13 还修了一个既有 flake：`test_integration_r876_sample_frames_with_r880_dispatcher_adapter`
+  用 `_ScriptedBackend`（按调用序号回放）配 workers=4，帧-脚本对应不确定 → 改 workers=1。
 
 ### 15.8 最新 Token / 子智能体快照（2026-12-22 19:44，R11–R14 后）
 
