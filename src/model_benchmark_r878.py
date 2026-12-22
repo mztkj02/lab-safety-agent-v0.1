@@ -574,7 +574,9 @@ def estimate_cost(n_images: int = N_TOTAL, model: Optional[str] = None,
     # configs/model_prices_r885.json 的 token 单价（deepseek PRICE_TABLE 只有每图经验价）。
     if tokens_measured and p_in is None and p_out is None and model:
         try:
-            import cost_tracker_r885 as _ct
+            _ct = _load_cost_tracker()
+            if _ct is None:
+                raise ImportError("cost_tracker_r885 unavailable")
             _row = _ct._resolve_price(str(model), _ct.load_price_table())
             _ti, _to = _row.get("input_usd_per_1m"), _row.get("output_usd_per_1m")
             if (isinstance(_ti, (int, float)) and not isinstance(_ti, bool)
@@ -1133,10 +1135,25 @@ def run_model_benchmark(llm_call: Callable[[str, str], Dict[str, Any]],
     return out
 
 
+def _load_cost_tracker():
+    """R16-01：CLI 入口 sys.path 可能只有 ROOT（没有 src）→ 两种 import 都试，返回模块或 None。"""
+    try:
+        import cost_tracker_r885 as _ct
+        return _ct
+    except ImportError:
+        try:
+            from src import cost_tracker_r885 as _ct
+            return _ct
+        except ImportError:
+            return None
+
+
 def _total_only_price_bounds(tk_total_only: int, model_name: str):
     """台账里该模型的 (input, output) 单价；取不到返回 None。"""
     try:
-        import cost_tracker_r885 as _ctr
+        _ctr = _load_cost_tracker()
+        if _ctr is None:
+            raise ImportError("cost_tracker_r885 unavailable")
         _ov = _ctr.estimate_cost({"total_tokens": int(tk_total_only)}, model_name)
         _pr = (_ov or {}).get("price") or {}
         pin = _pr.get("input_usd_per_1m"); pout = _pr.get("output_usd_per_1m")

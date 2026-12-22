@@ -5505,18 +5505,20 @@ function invalidateRetentionPreview(msg) {
   const m = $('retentionMsg'); if (m && msg) m.textContent = msg;
 }
 let prefsEditSeq = 0;
+let prefsSaveSeq = 0;
 function markPrefsDirty() { state.prefsDirty = true; prefsEditSeq++; }
 async function savePreferences() {
   $('prefMsg').textContent = '保存中…';
   const seq = ++prefsLoadSeq;  // R14-CORE-01：POST 在途期间的新编辑不能被迟到响应覆盖
   const editAtSave = prefsEditSeq;  // R15-01：比较「保存开始后有没有新编辑」，不能看 prefsDirty（保存前本就为 true）
+  const saveSeq = ++prefsSaveSeq;  // R16-03：非最新保存的迟到响应不许覆盖提示
   try {
     const data = await r892Json('/api/preferences', 'POST', { patch: r892ReadPrefs() });
     r892.prefs = data.prefs || {};
     if (seq === prefsLoadSeq && prefsEditSeq === editAtSave) {
       fillPreferences(r892.prefs);
       r892SetMsg('prefMsg', '<span class="r892-badge on">已保存，下一轮生效</span>');
-    } else {
+    } else if (saveSeq === prefsSaveSeq) {
       r892SetMsg('prefMsg', '<span class="r892-badge warn">已保存；保存期间你又有新的修改，尚未保存，请再点一次「保存偏好」。</span>');
     }
     // R2-UI3-01：偏好变了，旧预览的 token 已绑定旧 prefs 指纹 → 必须重新预览。
@@ -5532,13 +5534,14 @@ async function resetPreferences() {
   if (!confirm('恢复为出厂默认偏好（accuracy_optin 与 feedback_tuning_optin 也会关闭，并清掉本机估算结果）？')) return;
   const seq = ++prefsLoadSeq;  // R14-CORE-01
   const editAtSave = prefsEditSeq;  // R15-01
+  const saveSeq = ++prefsSaveSeq;  // R16-03
   try {
     const data = await r892Json('/api/preferences/reset', 'POST', {});
     r892.prefs = data.prefs || {};
     if (seq === prefsLoadSeq && prefsEditSeq === editAtSave) {
       fillPreferences(r892.prefs);
       r892SetMsg('prefMsg', '<span class="r892-badge on">已恢复默认</span>');
-    } else {
+    } else if (saveSeq === prefsSaveSeq) {
       r892SetMsg('prefMsg', '<span class="r892-badge warn">已恢复默认；恢复期间你又有新的修改，尚未保存。</span>');
     }
     invalidateRetentionPreview('偏好已恢复默认，旧清理预览已失效，请重新预览。');
@@ -6626,10 +6629,11 @@ function retentionLastText(st) {
 }
 async function loadRetentionStatus() {
   if (!state.live || !$('retentionLast')) return null;
+  const pseq = prefsLoadSeq;  // R16-02：保存会 ++prefsLoadSeq → 保存前发出的迟到响应不得改控件
   try {
     const st = await api('/api/retention/status');
     $('retentionLast').textContent = retentionLastText(st);
-    if (!state.prefsDirty) $('prefRetentionAuto').checked = st.retention_auto === true;
+    if (!state.prefsDirty && pseq === prefsLoadSeq) $('prefRetentionAuto').checked = st.retention_auto === true;
     return st;
   } catch (err) {
     $('retentionLast').textContent = '读取 retention 状态失败：' + err.message;

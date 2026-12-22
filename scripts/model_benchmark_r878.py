@@ -33,10 +33,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))  # R16-01：库内 `import cost_tracker_r885` 在 CLI 入口也要能解析
 
 from src.model_benchmark_r878 import (  # noqa: E402
     DEFAULT_N, MAX_WORKERS_UI, N_TOTAL,
-    _apply_total_only_cost_range, build_llm_call, estimate_cost, load_bench,
+    _apply_total_only_cost_range, _total_only_price_bounds,
+    build_llm_call, estimate_cost, load_bench,
     recommend_concurrency, run_model_benchmark, run_with_pilot,
 )
 
@@ -180,9 +183,10 @@ def main(argv=None) -> int:
                     # R14-EVAL-03：total-only 库已按 in/out 区间算好 → 原样保留，别用 tokens_measured 重建
                     if a.price_in is None and a.price_out is None:
                         return pre_est
-                    # R15-04：手填单价时用 CLI 价格重建 total-only 区间（不能跳过 --price-in/out）
-                    _pin = a.price_in if a.price_in is not None else (pre_est.get("cost") or {}).get("usd_per_mtok_in")
-                    _pout = a.price_out if a.price_out is not None else (pre_est.get("cost") or {}).get("usd_per_mtok_out")
+                    # R15-04 / R16-04：手填单价时用 CLI 价格重建 total-only 区间（单边也给，缺的边取台账价）
+                    _b = _total_only_price_bounds(int(tk.get("total_only_tokens") or 0), model_name)
+                    _pin = a.price_in if a.price_in is not None else (_b[0] if _b else None)
+                    _pout = a.price_out if a.price_out is not None else (_b[1] if _b else None)
                     if _pin is not None and _pout is not None:
                         _reb = estimate_cost(
                             n_images=n, model=model_name, workers=workers,
