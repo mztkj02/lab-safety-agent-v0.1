@@ -1149,7 +1149,7 @@ def _total_only_price_bounds(tk_total_only: int, model_name: str):
 
 
 def _apply_total_only_cost_range(cost: Dict[str, Any], tk_total_only: int, model_name: str,
-                                 n_images: int) -> None:
+                                 n_images: int, price_bounds=None) -> None:
     """R13-EVAL-02 / R14-EVAL-03：total-only token 的保守成本区间（in/out 拆分未知）。
     区间 = [total*min(in,out), total*max(in,out)]；并把 total-only 数补进 tokens.total_range。"""
     if tk_total_only <= 0 or not isinstance(cost, dict):
@@ -1164,7 +1164,7 @@ def _apply_total_only_cost_range(cost: Dict[str, Any], tk_total_only: int, model
         _ctok["note"] = str(_ctok.get("note") or "") + "；total-only token 已计入 total_range（拆分未知）"
     if _cd is None or _cd.get("usd_low") is None or _cd.get("usd_high") is None:
         return
-    _bounds = _total_only_price_bounds(tk_total_only, model_name)
+    _bounds = price_bounds if price_bounds is not None else _total_only_price_bounds(tk_total_only, model_name)
     if _bounds is None:
         return
     pin, pout = _bounds

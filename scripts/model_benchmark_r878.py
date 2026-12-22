@@ -36,7 +36,7 @@ if str(ROOT) not in sys.path:
 
 from src.model_benchmark_r878 import (  # noqa: E402
     DEFAULT_N, MAX_WORKERS_UI, N_TOTAL,
-    build_llm_call, estimate_cost, load_bench,
+    _apply_total_only_cost_range, build_llm_call, estimate_cost, load_bench,
     recommend_concurrency, run_model_benchmark, run_with_pilot,
 )
 
@@ -53,8 +53,14 @@ def _print_cost_block(n: int, workers: int, model: str, est: dict,
           + ("（56 张全量）" if n >= N_TOTAL else f"（56 张里的前 {n} 张；k 越大越准）"))
     print(f"  并发 workers: {workers}"
           + (f"（建议值 {rec_workers}，可自行改 1–{MAX_WORKERS_UI}）" if rec_workers else ""))
-    print(f"  输入 token  : ≈{tk['in_total']:,}（{tk['in_per_image']} / 张）")
-    print(f"  输出 token  : ≈{tk['out_total_range'][0]:,} – {tk['out_total_range'][1]:,}")
+    _totonly = int(tk.get("total_only_tokens") or 0)
+    if _totonly:
+        # R14-EVAL-04 残余：total-only 拆分未知 → 不打「输入 0 / 输出 0–0」的自相矛盾数字
+        print(f"  token 合计  : ≈{tk['total_range'][0]:,} – {tk['total_range'][1]:,}"
+              f"（其中 total-only {_totonly:,}；prompt/completion 拆分未知）")
+    else:
+        print(f"  输入 token  : ≈{tk['in_total']:,}（{tk['in_per_image']} / 张）")
+        print(f"  输出 token  : ≈{tk['out_total_range'][0]:,} – {tk['out_total_range'][1]:,}")
     if co.get("usd_low") is not None:
         print(f"  预计费用    : ${co['usd_low']} – ${co['usd_high']}（约 ${co['usd_mid']}）"
               f"  [{co['basis']}]")
@@ -172,6 +178,23 @@ def main(argv=None) -> int:
                 tk = pre_est.get("tokens") if isinstance(pre_est.get("tokens"), dict) else {}
                 if int(tk.get("total_only_tokens") or 0) > 0:
                     # R14-EVAL-03：total-only 库已按 in/out 区间算好 → 原样保留，别用 tokens_measured 重建
+                    if a.price_in is None and a.price_out is None:
+                        return pre_est
+                    # R15-04：手填单价时用 CLI 价格重建 total-only 区间（不能跳过 --price-in/out）
+                    _pin = a.price_in if a.price_in is not None else (pre_est.get("cost") or {}).get("usd_per_mtok_in")
+                    _pout = a.price_out if a.price_out is not None else (pre_est.get("cost") or {}).get("usd_per_mtok_out")
+                    if _pin is not None and _pout is not None:
+                        _reb = estimate_cost(
+                            n_images=n, model=model_name, workers=workers,
+                            target_fps=a.target_fps, safety=a.safety,
+                            avg_latency_s=float(rng[0]),
+                            in_tokens_per_image=0, out_tokens_range=(0, 0),
+                            usd_per_mtok_in=_pin, usd_per_mtok_out=_pout,
+                            tokens_measured=False)
+                        _apply_total_only_cost_range(
+                            _reb, int(tk.get("total_only_tokens") or 0), model_name, n,
+                            price_bounds=(float(_pin), float(_pout)))
+                        return _reb
                     return pre_est
                 _rng_tok = tk.get("out_per_image_range")
                 _measured = bool(tk.get("tokens_measured")) or "按实测 token" in str(

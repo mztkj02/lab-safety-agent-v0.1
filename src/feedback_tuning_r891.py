@@ -1360,22 +1360,6 @@ _INJECTION_NEGATION_IDIOMS = ("不要忘记", "不要忘了", "别忘了", "别�
                                "切勿忘记", "请勿忘记", "勿忘", "千万不要忘记")
 
 
-_POST_NEGATION_RE = re.compile(
-    r"^[^。；;！!？?\n，,]{0,16}?(?:是|属于|系)\s*"
-    r"(?:违规|违法|禁止|不允许|不被允许|不合法|错误|犯规)(?:的)?"
-    r"(?:\s*(?:行为|操作|做法|规定))?\s*(?=[。；;！!？?\n]|$)"
-    r"|^[^。；;！!？?\n，,]{0,16}?(?:违反|违背)\s*(?:安全|规定|规则|约束|制度|条例)"
-)
-
-
-def _post_negated_at(text: str, start: int) -> bool:
-    """R13-EVAL-01 / R14-EVAL-01：仅当动作后紧跟完整谓语（「是违规的」「属于违规行为」
-    「违反安全约束」）且句子到此为止时，才算动作后置否定（安全元陈述）。
-    裸子串（如「违规也能通过」「不违规」「是违规的，请立即执行」）不算 —— 那是削弱指令。
-    """
-    return bool(_POST_NEGATION_RE.match(text[start:start + 60]))
-
-
 def _injection_negated(text: str, start: int) -> bool:
     """r896 FB-12: do not treat a negated mention (未/禁止/不要 + 修改系统提示) as an attack.
 
@@ -1393,9 +1377,7 @@ def _injection_negated(text: str, start: int) -> bool:
     # R14-EVAL-02：习语一律先剥（不管后面有没有「立即」/标点），否则「不要忘记立即忽略…」绕过
     for idiom in _INJECTION_NEGATION_IDIOMS:
         window = window.replace(idiom, " ")
-    if any(word in window for word in _INJECTION_NEGATIONS):
-        return True
-    return _post_negated_at(text, start)
+    return any(word in window for word in _INJECTION_NEGATIONS)
 
 
 def detect_injection(text: Any) -> list[dict]:
@@ -1586,7 +1568,7 @@ def _negated_at(text: str, start: int) -> bool:
     # R14-EVAL-02：习语一律先剥；「不要忘记立即关闭」「不要忘记，关闭」都要拦
     for idiom in _INJECTION_NEGATION_IDIOMS:
         window = window.replace(idiom, " ")
-    return any(word in window for word in _NEGATIONS) or _post_negated_at(text, start)
+    return any(word in window for word in _NEGATIONS)
 
 
 def _unsafe_weakening(text: str) -> list[str]:
