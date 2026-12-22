@@ -1125,8 +1125,8 @@ def add_user_model(
             label = existing.get("label") or nm
         if notes is None:
             notes = existing.get("notes")
-        if not paths:
-            paths = list(existing.get("weights_paths") or [])
+        if weights_paths is None and weights_path is None:
+            paths = list(existing.get("weights_paths") or [])  # 显式 [] 可以清空
     if weight is None:
         weight = DEFAULT_USER_WEIGHT
     if enabled is None:
@@ -1162,14 +1162,14 @@ def add_user_model(
             "weight": float(weight),
             "enabled": bool(enabled),
             "tested": bool(tested),
-            "tested_on_pilot15_ap50": None,
+            "tested_on_pilot15_ap50": (existing or {}).get("tested_on_pilot15_ap50"),
             "notes": notes
             if notes is not None
             else "用户新增视觉模型；自动加入多路融合（尚未评测，默认权重 0.3）",
             "weights_paths": paths,
-            "status": "untested",
+            "status": (existing or {}).get("status") or "untested",
             "local": kind != "api",
-            "excluded": False,
+            "excluded": bool((existing or {}).get("excluded", False)),
             "user_added": True,
             # G4 (r840): the GUI/API decides "is this a user model" from
             # source_type == "user" (or kind == "user").  Persist it with the

@@ -1430,13 +1430,14 @@ def validate_llm_base_url(value: str) -> str:
     host = (parsed.hostname or "").lower().rstrip(".")
     if parsed.scheme not in {"http", "https"} or not host:
         raise ValueError("接口地址必须是完整的 http(s) URL")
-    if parsed.scheme == "http" and host not in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}:
+    if (parsed.scheme == "http" and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1"
+            and host not in {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}):
         try:
             _loop = ipaddress.ip_address(host).is_loopback
         except ValueError:
             _loop = False
         if not _loop:
-            # R3-LLM-02：远程 http 会明文发送 API Key 与图片。
+            # R3-LLM-02 + R4-LF-01：远程 http 明文；SAFETY_ALLOW_PRIVATE_LLM=1 仍是逃生门。
             raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     if os.getenv("SAFETY_ALLOW_PRIVATE_LLM") == "1":
         return value

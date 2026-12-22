@@ -14,7 +14,7 @@ import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from importlib import import_module
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Union
 
 from zone_registry import ZoneRegistry, get_default_registry
 

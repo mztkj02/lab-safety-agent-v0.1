@@ -98,7 +98,7 @@ def validate_llm_settings(data: Dict[str, Any], existing_key: str = "") -> Dict[
     parsed = urlparse(settings["base_url"])
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise ValueError("接口地址必须是完整的 http(s) URL")
-    if is_insecure_remote_http(settings["base_url"]):
+    if is_insecure_remote_http(settings["base_url"]) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
         raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     if not settings["model"] or len(settings["model"]) > 200:
         raise ValueError("模型名称不能为空且不能超过 200 字符")
@@ -1187,6 +1187,9 @@ def build_vision_llm(settings: Optional[Dict[str, str]] = None, **kwargs: Any) -
     else:
         base_url = base_url or LLM_DEFAULTS["base_url"]
         model = str(supplied.get("model") or "").strip() or LLM_DEFAULTS["model"]
+    if is_insecure_remote_http(base_url) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
+        # R4-LF-02：SAFETY_LLM_BASE_URL 等 env 覆盖路径不经过 validate_llm_settings，这里兜住。
+        raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://（本机回环可用 http）")
     ctor_kwargs: Dict[str, Any] = {
         "api_key": supplied.get("api_key") or "",
         "base_url": base_url,

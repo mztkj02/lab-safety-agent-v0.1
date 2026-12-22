@@ -1341,6 +1341,9 @@ def backend_from_llm_settings(
     if not model:
         return None
     base_url = str(settings.get("base_url") or "").strip() or None
+    if _is_insecure_remote_http(base_url) and os.getenv("SAFETY_ALLOW_PRIVATE_LLM") != "1":
+        # R4-LF-02：env/settings 覆盖的远程 http 不能进候选（明文发 Key/图片）。
+        raise ValueError("远程 http:// 会明文发送 API Key 与图片；请改用 https://")
     provider = settings.get("provider")
     api_key = str(settings.get("api_key") or "").strip() or None
     key_env = "SAFETY_LLM_API_KEY"
@@ -1482,6 +1485,10 @@ def build_backends_from_registry(
                     health=_registry_health(entry), note=str(entry.get("display_name") or ""),
                 )
         elif kind == "local_endpoint":
+            if _is_insecure_remote_http(base_url):
+                # R4-LF-06：local_endpoint 指向远程 http 同样明文。
+                skipped.append({"id": entry_id, "reason": "local_endpoint 远程 http:// 会明文发送图片；请改用 https://"})
+                continue
             backend = LocalBackend(
                 entry_id, model, base_url=base_url or LocalBackend.DEFAULT_BASE_URL,
                 timeout=timeout, max_tokens=max_tokens, health=_registry_health(entry),
