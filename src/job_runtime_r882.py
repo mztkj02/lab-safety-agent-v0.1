@@ -1448,20 +1448,21 @@ class JobRuntime:
         # R2-JOB-01：next(iterator) 可能永久阻塞 → daemon feeder + 队列，stop() 可打断。
         _q: "queue.Queue[Any]" = queue.Queue(maxsize=8)
         _done = threading.Event()
+        _feeder_stop = threading.Event()  # R7-A-04：feed 结束（限额/成本/异常）要停 feeder
         _err: List[BaseException] = []
         _sentinel = object()
 
         def _pump() -> None:
             try:
                 for _item in iterator:
-                    while not self._stop_event.is_set():
+                    if self._stop_event.is_set() or _feeder_stop.is_set():
+                        break
+                    while not self._stop_event.is_set() and not _feeder_stop.is_set():
                         try:
                             _q.put(_item, timeout=0.1)
                             break
                         except queue.Full:
                             continue
-                    if self._stop_event.is_set():
-                        break
             except BaseException as exc:  # noqa: BLE001
                 _err.append(exc)
             finally:
@@ -1469,60 +1470,68 @@ class JobRuntime:
 
         threading.Thread(target=_pump, name="job-runtime-feeder", daemon=True).start()
         position = 0
-        while True:
-            if self._stop_event.is_set():
-                break
-            # RT-05 (r896 P2): 先判上限，再 next()——旧顺序会让已到预算的实时
-            # iterator 继续等下一帧（阻塞/多拉一帧/多副作用）。能由 len(reader)
-            # 知道还有更多物品时才标 truncated；未知长度的 iterator 只标 limit_reached。
-            if self._max_frames is not None and self._submitted >= self._max_frames:
-                self._limit_reached = True
-                self._truncated = bool(self._total is not None and self._total > self._submitted)
-                break
-            # RT-05 + R2-JOB-02：成本护栏也必须在 next() 之前判（预算满不能再等/多拉一帧）。
-            if (
-                self._max_cost_usd is not None
-                and (self._submitted + 1) * self._cost_per_frame_usd
-                > self._max_cost_usd + 1e-9
-            ):
-                # 若源其实已耗尽（恰好花完预算），不算 cost_limit_hit（r889 P1-3 契约）。
-                _deadline = time.monotonic() + 0.2
-                while not _done.is_set() and _q.empty() and time.monotonic() < _deadline:
-                    time.sleep(0.01)
-                if _done.is_set() and _q.empty():
+        try:
+            while True:
+                if self._stop_event.is_set():
                     break
-                self._cost_limit_hit = True
-                break
-            item = _sentinel
-            while not self._stop_event.is_set():
-                try:
-                    item = _q.get(timeout=0.1)
+                # RT-05 (r896 P2): 先判上限，再 next()——旧顺序会让已到预算的实时
+                # iterator 继续等下一帧（阻塞/多拉一帧/多副作用）。能由 len(reader)
+                # 知道还有更多物品时才标 truncated；未知长度的 iterator 只标 limit_reached。
+                if self._max_frames is not None and self._submitted >= self._max_frames:
+                    self._limit_reached = True
+                    self._truncated = bool(self._total is not None and self._total > self._submitted)
                     break
-                except queue.Empty:
-                    if _done.is_set():
+                # RT-05 + R2-JOB-02：成本护栏也必须在 next() 之前判（预算满不能再等/多拉一帧）。
+                if (
+                    self._max_cost_usd is not None
+                    and (self._submitted + 1) * self._cost_per_frame_usd
+                    > self._max_cost_usd + 1e-9
+                ):
+                    # R7-A-05：不能靠 0.2s 轮询猜 EOF。等 feeder 真正给出下一项（→ 超预算）
+                    # 或 done（→ 恰好花完预算，不算 cost_limit_hit，r889 P1-3 契约）。
+                    _hit = False
+                    while not self._stop_event.is_set():
+                        if not _q.empty():
+                            _hit = True
+                            break
+                        if _done.is_set():
+                            break
+                        time.sleep(0.01)
+                    if _hit:
+                        self._cost_limit_hit = True
+                    break
+                item = _sentinel
+                while not self._stop_event.is_set():
+                    try:
+                        item = _q.get(timeout=0.1)
                         break
+                    except queue.Empty:
+                        if _done.is_set():
+                            break
+                        continue
+                if item is _sentinel:
+                    if _err:
+                        raise _err[0]
+                    break
+                position += 1  # 1-based 位置；两元组用它补 frame_no
+                try:
+                    job = FrameJob.from_any(item, camera_id=self.camera_id, position=position - 1)
+                except (TypeError, KeyError, ValueError) as exc:
+                    self._invalid_jobs += 1
+                    if len(self._invalid_job_reasons) < 3:
+                        self._invalid_job_reasons.append(f"{type(exc).__name__}: {exc}"[:160])
                     continue
-            if item is _sentinel:
-                if _err:
-                    raise _err[0]
-                break
-            position += 1  # 1-based 位置；两元组用它补 frame_no
-            try:
-                job = FrameJob.from_any(item, camera_id=self.camera_id, position=position - 1)
-            except (TypeError, KeyError, ValueError) as exc:
-                self._invalid_jobs += 1
-                if len(self._invalid_job_reasons) < 3:
-                    self._invalid_job_reasons.append(f"{type(exc).__name__}: {exc}"[:160])
-                continue
-            if not self._accept(job):
-                break
-            # 背压：队列太深时等一下，iterator（实时流）不会把内存吃穿
-            while (
-                not self._stop_event.is_set()
-                and self._pool.queue_len > self._max_queue
-                and not self._stop_event.wait(0.002)
-            ):
-                pass
+                if not self._accept(job):
+                    break
+                # 背压：队列太深时等一下，iterator（实时流）不会把内存吃穿
+                while (
+                    not self._stop_event.is_set()
+                    and self._pool.queue_len > self._max_queue
+                    and not self._stop_event.wait(0.002)
+                ):
+                    pass
+        finally:
+            _feeder_stop.set()
 
     def _accept(self, job: FrameJob) -> bool:
         with self._lock:

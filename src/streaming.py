@@ -663,14 +663,16 @@ class StreamingAnalyzer:
             # R2-STREAM-03：迭代源 next() 可能永久阻塞 → daemon feeder + 有界队列，reader 可被 stop 打断。
             _iter_q: "queue.Queue[Any]" = queue.Queue(maxsize=4)
             _iter_done = threading.Event()
+            _iter_stop = threading.Event()  # R7-A-01：限额/结束要停 feeder，不能继续预取
             _iter_err: List[BaseException] = []
+            _iter_limited = False
 
             def _feed_iter() -> None:
                 try:
                     for _item in source:
-                        if self._stop.is_set():
+                        if self._stop.is_set() or _iter_stop.is_set():
                             break
-                        while not self._stop.is_set():
+                        while not self._stop.is_set() and not _iter_stop.is_set():
                             try:
                                 _iter_q.put(_item, timeout=0.1)
                                 break
@@ -704,10 +706,13 @@ class StreamingAnalyzer:
                         self._stop.wait(delay)
                 self._queue.offer(frame)
                 if max_frames and index >= max_frames:
+                    _iter_limited = True
                     break
                 if duration > 0 and frame.timestamp >= duration:
+                    _iter_limited = True
                     break
-            if _iter_err:
+            _iter_stop.set()
+            if _iter_err and not _iter_limited:
                 raise _iter_err[0]
         except Exception as exc:  # noqa: BLE001 - source failures are explicit degraded results
             self._source_error = _redact_url_credentials(f"{type(exc).__name__}: {exc}")

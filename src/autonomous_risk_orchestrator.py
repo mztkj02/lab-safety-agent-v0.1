@@ -746,7 +746,10 @@ class ShadowRiskOrchestrator:
         if frame_key is None:
             return
         bucket = self._recent_frames.setdefault(key, {})
-        bucket[frame_key] = copy.deepcopy(result)
+        cached = copy.deepcopy(result)
+        if isinstance(cached, dict) and isinstance(cached.get("human_review_queue"), list):
+            cached["human_review_queue"] = []  # R7-A-07：幂等缓存不存整队列深拷贝（O(n²) 内存）
+        bucket[frame_key] = cached
         # R2-AUX-02：不再按 64 条 FIFO 逐出 —— 被挤出的 frame_id 重放会重新计 debounce 造假告警。
         # 幂等记录保留（每帧一个小 dict；长流内存可控，远小于误告警代价）。
 
@@ -1211,6 +1214,7 @@ class ShadowRiskOrchestrator:
             cached = self._recent_frames.get(key, {}).get(frame_key)
             if cached is not None:
                 duplicate = copy.deepcopy(cached)
+                duplicate["human_review_queue"] = copy.deepcopy(self._human_review_queue)
                 duplicate["duplicate_ignored"] = True
                 duplicate["duplicate_of_ledger_index"] = cached.get("ledger_index")
                 duplicate["alert_triggered_this_frame"] = False
