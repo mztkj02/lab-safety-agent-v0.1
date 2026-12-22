@@ -43,10 +43,9 @@ _KB_LOCK_TIMEOUT_S = 30.0
 
 
 def _kb_lock_path(root: Path) -> Path:
-    digest = hashlib.sha256(str(Path(root).resolve()).encode("utf-8")).hexdigest()[:24]
-    # R6-A-03：锁文件不能放 tempfile.gettempdir()（不同 TEMP 的进程会锁不同文件）。
-    # 放用户主目录：同一用户的所有进程一致，且不依赖 TEMP/TMP/TMPDIR。
-    return Path.home() / ("labscope-kb-%s.lock" % digest)
+    # R9-A-04/05：锁路径不能依赖 TEMP / HOME（环境变量可不同，或 home 只读/不存在）。
+    # 放到该 root 自己的 knowledge 目录下：同一 root 的所有进程必然一致。
+    return Path(root).resolve() / "knowledge" / ".lab_kb.lock"
 
 
 _kb_lock_state = threading.local()
@@ -63,7 +62,9 @@ def _kb_process_lock(root: Path):
         finally:
             _kb_lock_state.depth -= 1
         return
-    fd = os.open(str(_kb_lock_path(root)), os.O_CREAT | os.O_RDWR, 0o600)
+    _lock_path = _kb_lock_path(root)
+    _lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(_lock_path), os.O_CREAT | os.O_RDWR, 0o600)
     locked = False
     try:
         if os.name == "nt":

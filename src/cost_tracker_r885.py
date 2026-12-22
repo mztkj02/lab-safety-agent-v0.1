@@ -135,7 +135,17 @@ def normalize_usage(usage: Any) -> tuple[int, int]:
             usage = nested
     prompt = next((usage[key] for key in _USAGE_PROMPT_KEYS if usage.get(key) is not None), 0)
     completion = next((usage[key] for key in _USAGE_COMPLETION_KEYS if usage.get(key) is not None), 0)
-    return _as_tokens(prompt, "prompt_tokens"), _as_tokens(completion, "completion_tokens")
+    p = _as_tokens(prompt, "prompt_tokens")
+    c = _as_tokens(completion, "completion_tokens")
+    if p == 0 and c == 0 and usage.get("total_tokens") is not None:
+        # R9-B-01：只有 total_tokens 的网关 usage → 至少按 total 计（否则 0 成本绕过预算门）
+        try:
+            total = _as_tokens(usage.get("total_tokens"), "total_tokens")
+        except (TypeError, ValueError):
+            total = 0
+        if total > 0:
+            return total, 0
+    return p, c
 
 
 # --------------------------------------------------------------------------- price table

@@ -335,6 +335,8 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
                     continue
                 if _row.get("is_combustible") is not True or _row.get("on_or_touching_equipment") is not True:
                     continue
+                if not str(_row.get("evidence") or "").strip():
+                    continue  # R9-A-03：无证据的布尔行不能抬置信度
                 _c = _row.get("confidence")
                 if isinstance(_c, bool) or not isinstance(_c, (int, float)):
                     continue
@@ -342,7 +344,7 @@ def review_image(image_path: Path, findings: List[RiskFinding], lab_items: List[
                     _cf = float(_c)
                 except (OverflowError, ValueError):
                     continue
-                if math.isfinite(_cf):
+                if math.isfinite(_cf) and _cf >= MIN_FACT_CONFIDENCE:
                     _confs.append(_cf)
             if _confs:
                 candidate_confidence = max(0.0, min(1.0, max(_confs)))

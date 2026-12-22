@@ -832,6 +832,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             raise SystemExit(f"未知模式 {mode}，可选 {MODES}")
 
     records = load_eval_records()
+    _total_available = len(records)  # R9-C-03：subset 要在切片之前判
     if args.limit:
         records = stratified_limit(records, args.limit)
     experience = load_experience()
@@ -858,7 +859,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "total_records": len(records),
             # R3-EXP-07：--limit 抽样要能看出来（否则 10 条冒烟写成全量）
             "limit": int(args.limit or 0),
-            "subset": bool(args.limit and args.limit > 0 and args.limit < len(records)),
+            "subset": bool(args.limit and args.limit > 0 and args.limit < _total_available),
             "record_ids": [r.get("id") for r in records],
             "lessons": len(experience.get("confusion_lessons", [])),
             "hard_negatives": len(experience.get("hard_negatives", [])),

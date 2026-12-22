@@ -537,28 +537,17 @@ class RiskForecaster:
                 fh.write(payload)
                 fh.flush()
                 _os.fsync(fh.fileno())
-            # R4-EL-05 + R5-B-03：Windows 上读者正 open 目标文件时 os.replace 会 PermissionError。
-            # 重试放宽到秒级；读者长期持有句柄（同进程 with open(...) 后 save）时退化为原地覆盖写。
+            # R4-EL-05：Windows 上读者正 open 目标文件时 os.replace 会 PermissionError，重试。
+            # R9-C-01：不能退化成原地覆盖写（读者会读到半写 JSON，破坏原子性）；重试仍失败就抛。
             import time as _time
-            _replaced = False
             for _attempt in range(20):
                 try:
                     _os.replace(tmp, path)
-                    _replaced = True
                     break
                 except PermissionError:
                     if _attempt == 19:
-                        break
+                        raise
                     _time.sleep(0.05)
-            if not _replaced:
-                with open(path, "w", encoding="utf-8") as _fh:
-                    _fh.write(payload)
-                    _fh.flush()
-                    _os.fsync(_fh.fileno())
-                try:
-                    _os.unlink(tmp)
-                except OSError:
-                    pass
         except BaseException:
             try:
                 _os.unlink(tmp)

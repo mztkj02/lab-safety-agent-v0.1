@@ -286,7 +286,7 @@ def run_active_evidence(findings, image=None, llm=None, evaluator=None, *, cfg=N
                         # Replace this attempt's prompt pre-charge with the true total (do not add both).
                         budget.tokens = attempt_t0 + reported
                     elif reported is not None:
-                        # R3-FACT-06：0 或小于 prompt 预扣的 total 不可信（不能退掉预扣）
+                        # R3-FACT-06：0 不可信（不能退掉 prompt 预扣）；>0 的 total 按 provider 权威值
                         budget.tokens = attempt_t0 + max(int(reported), int(prompt_tokens))
                     else:
                         budget.charge_tokens(resp_tokens)

@@ -5415,8 +5415,11 @@ def create_app(project_root: Path | None = None) -> Flask:
                 import report_pdf_r875 as _rp
                 _rid = request.args.get("report_id") or sample_id
                 _loaded = _rp.load_analysis_record(_rid, root=project_root)
-                _rpath = (_loaded.get("record") or {}).get("report_path")
-                if _rpath:
+                _rec = _loaded.get("record") or {}
+                _rpath = _rec.get("report_path")
+                _rsid = str(_rec.get("sample_id") or "")
+                # R9-C-05：兜底必须校验 sample_id（否则任意 sample_id + 别人的 report_id 能取到报告）
+                if _rpath and (not _rsid or _rsid == sample_id):
                     path = Path(_rpath)
             except Exception:  # noqa: BLE001
                 path = None
@@ -5427,12 +5430,18 @@ def create_app(project_root: Path | None = None) -> Flask:
             if not md.exists():
                 return jsonify({"ok": False, "error": "Markdown 报告不存在"}), 404
             data = json.loads(path.read_text(encoding="utf-8"))
-            report_id = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
+            try:
+                report_id = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
+            except ValueError:  # R9-C-04：fusion 记录不在 sessions_dir 下 → 不要 500
+                report_id = str(data.get("report_id") or path.parent.name or path.stem)
             return send_file(md, mimetype="text/markdown; charset=utf-8", as_attachment=True,
                              download_name=f"{report_download_base_name(report_id, sample_id)}_report.md")
         data = json.loads(path.read_text(encoding="utf-8"))
         data["ok"] = True
-        data["report_id"] = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
+        try:
+            data["report_id"] = data.get("report_id") or report_id_for_path(path, sessions_dir, data)
+        except ValueError:
+            data["report_id"] = str(data.get("report_id") or path.parent.name or path.stem)
         return jsonify(data)
 
     @app.get("/api/latest")
@@ -5703,7 +5712,8 @@ def create_app(project_root: Path | None = None) -> Flask:
                 return
             usage_rows = [
                 ({"prompt_tokens": int(e.get("prompt_tokens") or 0),
-                  "completion_tokens": int(e.get("completion_tokens") or 0)},
+                  "completion_tokens": int(e.get("completion_tokens") or 0),
+                  "total_tokens": int(e.get("total_tokens") or 0)},
                  str(e.get("model") or "unknown"), e)
                 for e in entries
             ]
@@ -5918,6 +5928,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             usage = {
                 "prompt_tokens": int(entry.get("prompt_tokens") or 0),
                 "completion_tokens": int(entry.get("completion_tokens") or 0),
+                "total_tokens": int(entry.get("total_tokens") or 0),
             }
             model = str(entry.get("model") or "unknown")
             try:
@@ -7466,6 +7477,9 @@ def create_app(project_root: Path | None = None) -> Flask:
             try:
                 report = dict(report)
                 report["report_id"] = report_id_for_path(Path(report_path), sessions_dir, report)
+            except ValueError:
+                report = dict(report)
+                report["report_id"] = Path(report_path).parent.name or Path(report_path).stem
             except Exception:  # noqa: BLE001
                 pass
         return jsonify({"ok": True, "record": rec, "report": report})

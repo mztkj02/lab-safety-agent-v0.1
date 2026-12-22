@@ -536,6 +536,55 @@ def _ledger_candidate_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # orchestrator
 # --------------------------------------------------------------------------- #
+class _QueueSnapshot(list):
+    """R9-A：human_review_queue 快照的懒深拷贝视图（构造 O(1)，读取时 copy）。
+
+    list 子类：支持 len/索引/切片/迭代/==；每次读取都返回副本，外部改动不会污染缓存。
+    """
+
+    __slots__ = ("_src",)
+
+    def __init__(self, src: list) -> None:
+        super().__init__()
+        self._src = src
+
+    def __len__(self) -> int:
+        return len(self._src)
+
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return [copy.deepcopy(x) for x in self._src[index]]
+        return copy.deepcopy(self._src[index])
+
+    def __iter__(self):
+        for x in self._src:
+            yield copy.deepcopy(x)
+
+    def __eq__(self, other):
+        if isinstance(other, (list, tuple)):
+            return [x for x in self] == list(other)
+        return NotImplemented
+
+    def __ne__(self, other):
+        r = self.__eq__(other)
+        return NotImplemented if r is NotImplemented else not r
+
+    def __repr__(self) -> str:
+        return repr([x for x in self])
+
+    def __bool__(self) -> bool:
+        return bool(self._src)
+
+    def __contains__(self, item) -> bool:
+        return any(x == item for x in self)
+
+    def __add__(self, other):
+        return [x for x in self] + list(other)
+
+    def copy(self):
+        return [x for x in self]
+
+
 class ShadowRiskOrchestrator:
     """Shadow end-to-end orchestrator v2: heat state + policy gate + debounce + ledger.
 
@@ -750,10 +799,13 @@ class ShadowRiskOrchestrator:
         if frame_key is None:
             return
         bucket = self._recent_frames.setdefault(key, {})
-        cached = copy.deepcopy(result)
-        if isinstance(cached, dict) and isinstance(cached.get("human_review_queue"), list):
-            cached["human_review_queue_len"] = len(cached["human_review_queue"])
-            cached["human_review_queue"] = []  # R7-A-07：幂等缓存不存整队列深拷贝（O(n²) 内存）
+        # R9-A-01：不要把懒快照整个 deepcopy 进去（会遍历全部条目）；先摘掉 queue 再深拷贝其余字段
+        _qlen = len(result.get("human_review_queue") or []) if isinstance(result, dict) else 0
+        cached = (copy.deepcopy({k: v for k, v in result.items() if k != "human_review_queue"})
+                  if isinstance(result, dict) else copy.deepcopy(result))
+        if isinstance(cached, dict):
+            cached["human_review_queue_len"] = _qlen
+            cached["human_review_queue"] = []  # R7-A-07：幂等缓存不存整队列深拷贝
         bucket[frame_key] = cached
         # R2-AUX-02：不再按 64 条 FIFO 逐出 —— 被挤出的 frame_id 重放会重新计 debounce 造假告警。
         # 幂等记录保留（每帧一个小 dict；长流内存可控，远小于误告警代价）。
@@ -1071,7 +1123,7 @@ class ShadowRiskOrchestrator:
             "alert_triggered_this_frame": alert_triggered,
             "alert_status": ALERT_STATUS_PENDING if alert else None,
             "human_review_enqueued": frame_decision == FRAME_HUMAN,
-            "human_review_queue": list(self._queue_snapshot_cache),
+            "human_review_queue": [],
             "ledger_index": entry["index"],
             "prev_hash": entry["prev_hash"],
             "record_hash": entry["record_hash"],
@@ -1084,7 +1136,10 @@ class ShadowRiskOrchestrator:
             "auto_confirm": False,
             "wired_into_default_pipeline": False,
         }
-        return _json_safe(result)
+        safe = _json_safe(result)
+        # R9-A-01：_json_safe 的深拷贝会复制整队列（O(n²)）；最后挂懒快照视图（读取时才 copy）
+        safe["human_review_queue"] = _QueueSnapshot(list(self._queue_snapshot_cache))
+        return safe
 
     # -- fail-closed path ---------------------------------------------------- #
     def _fail_closed(self, record: Any, error: str, timestamp_s: float | None = None) -> dict[str, Any]:
@@ -1224,9 +1279,9 @@ class ShadowRiskOrchestrator:
                 if isinstance(_qlen, int):
                     # R8-A-06：重放要还原「当时的」队列快照（队列只 append，取前缀即可），
                     # 不能拿当前更长的队列（同输入输出不再一致）。
-                    duplicate["human_review_queue"] = list(self._queue_snapshot_cache[:_qlen])
+                    duplicate["human_review_queue"] = _QueueSnapshot(self._queue_snapshot_cache[:_qlen])
                 else:
-                    duplicate["human_review_queue"] = list(self._queue_snapshot_cache)
+                    duplicate["human_review_queue"] = _QueueSnapshot(list(self._queue_snapshot_cache))
                 duplicate["duplicate_ignored"] = True
                 duplicate["duplicate_of_ledger_index"] = cached.get("ledger_index")
                 duplicate["alert_triggered_this_frame"] = False
