@@ -334,3 +334,13 @@ def test_cli_mock_end_to_end(video_4s: Path, tmp_path: Path):
     assert payload["meta"]["simulated"] is True
     assert "measured_fps" in payload["meta"]
     assert "simulated" in completed.stdout
+
+
+def test_sample_frames_unicode_output(video_4s: Path, tmp_path: Path):
+    target = tmp_path / "工科导论项目" / "视频帧"
+    sampled = va.sample_frames(video_4s, fps=1.0, out_dir=target)
+    assert len(sampled["frames"]) == 4
+    for frame in sampled["frames"]:
+        path = Path(frame["frame_path"])
+        assert path.parent == target
+        assert path.read_bytes().startswith(b"\xff\xd8")

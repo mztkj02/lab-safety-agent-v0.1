@@ -148,7 +148,7 @@
   h2 .ico{color:var(--blue);height:20px;width:20px;stroke-width:2}
   #optionsMark{width:7px;height:7px;border-radius:50%;background:var(--blue)}
   .source,.results{min-width:0;display:flex;flex-direction:column}
-  .source{position:sticky;top:16px}
+  .source{position:static}
   .input-body{display:flex;flex-direction:column;gap:19px;padding:var(--space)}
   .stage{position:relative;height:var(--stage);border-radius:12px}
   .dropzone{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
@@ -808,6 +808,19 @@
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
 
+
+  #panel-result .source{position:static;min-width:0}
+  .source .input-body{gap:16px;min-width:0}
+  .source .input-body>.field,.source #analysisTemplateField,.source .high-risk-field,.source #cameraSessionBox{margin:0!important;min-width:0}
+  .source #analysisTemplate{width:100%;max-width:100%;text-overflow:ellipsis}
+  .source #analysisTemplateHint,.source #highRiskHint{margin:6px 0 0!important;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+  .source .high-risk-field .switch{margin:0;cursor:pointer}
+  .source .high-risk-field input{flex-shrink:0}
+  .source #cameraSessionBox summary{white-space:normal;overflow-wrap:anywhere}
+  @media(max-width:900px){
+    #panel-result.active{grid-template-columns:minmax(0,1fr)}
+    .source .input-body{gap:14px}
+  }
 </style>
 <style id="r892-style">
 /* r892 UI 第二波：多模型管理 / 模型评测 / 偏好与花费 / 思考过程 / 视频 / 监控流 / 分析记录 */
@@ -1063,14 +1076,14 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           <div class="field" id="analysisTemplateField" style="margin-top:10px;">
             <label for="analysisTemplate">本次分析使用的提示词模板</label>
             <select id="analysisTemplate" aria-describedby="analysisTemplateHint"><option value="">策略默认（不传 template_id）</option></select>
-            <p class="hint" id="analysisTemplateHint">默认使用 configs/strategy_current.json 的原策略；只列出 task=risk 的风险盲评模板（bbox 容器框模板已排除，避免误选）。选中后会替换本次分析的 perception/baseline 提示词，可能改变识别与风险结果。</p>
+            <p class="hint" id="analysisTemplateHint">默认沿用当前策略。切换模板只影响本次风险分析。</p>
           </div>
           <div class="high-risk-field" style="margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line,#d9e5e4);border-radius:12px;background:#f5fbfa;">
             <label class="switch" for="highRiskExperiment" style="display:flex;align-items:center;gap:8px;font-weight:700;">
               <input type="checkbox" id="highRiskExperiment" aria-describedby="highRiskHint" checked />
               此时为高危实验
             </label>
-            <p class="hint" id="highRiskHint" style="margin:6px 0 0;">默认按高危管理：才要求PPE全套（手套+护目镜+实验服），未全套会计入 ppe_missing。只有你主动取消勾选，才会触发 PPE缺失豁免（把 PPE 缺失从结果 findings 中移出）；被豁免的条数会在结果摘要与报告里显眼提示并保留明细，不再静默。是否高危由你填写，系统不会仅凭图像自动判高危。</p>
+            <p class="hint" id="highRiskHint" style="margin:6px 0 0;">请按实际情况勾选，系统不会自动判断。默认检查手套、护目镜和实验服。取消勾选后，防护装备缺失将从风险结果中移除，报告仍会列出豁免明细。</p>
           </div>
           <button class="primary" id="runBtn"><svg aria-hidden="true" class="ico"><use href="#ic-play"/></svg> 运行分析</button>
           <button class="ghost" id="runCancel" type="button" hidden>取消等待</button>
