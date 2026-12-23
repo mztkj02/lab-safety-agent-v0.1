@@ -170,6 +170,7 @@ __CREATE_ROLE_FIELD__
         <button type="submit" class="btn btn-primary" id="create-submit">创建账号</button>
       </div>
     </form>
+    <div id="create-msg" class="flash" role="alert" aria-live="assertive" hidden></div>
   </section>
 
   <section class="card" aria-labelledby="list-title">
@@ -210,8 +211,9 @@ __CREATE_ROLE_FIELD__
   var csrfToken = '';
   var users = [];
   var flashEl = document.getElementById('flash');
-  var formEl = document.getElementById('create-form');
-  var createBtn = document.getElementById('create-submit');
+    var formEl = document.getElementById('create-form');
+    var createBtn = document.getElementById('create-submit');
+    var createMsg = document.getElementById('create-msg');
   var tbody = document.getElementById('user-rows');
   var tableWrap = document.getElementById('table-wrap');
   var emptyEl = document.getElementById('empty');
@@ -242,12 +244,24 @@ __CREATE_ROLE_FIELD__
     return canManage(user) || (viewer.role === 'owner' && sameId(user.id, viewer.id));
   }
 
-  function showFlash(text, kind) {
+    function showFlash(text, kind) {
     var msg = (text === null || text === undefined) ? '' : String(text);
     flashEl.textContent = msg;
     flashEl.className = 'flash' + (kind === 'error' ? ' flash-err' : (kind === 'ok' ? ' flash-ok' : ''));
-    flashEl.hidden = !msg;
-  }
+      flashEl.hidden = !msg;
+    }
+
+    // 手机端点「创建账号」时，顶部 #flash 在屏幕外；创建的结果/校验原因必须出现在按钮下方。
+    function showCreateMsg(text, kind) {
+      var msg = (text === null || text === undefined) ? '' : String(text);
+      createMsg.textContent = msg;
+      createMsg.className = 'flash' + (kind === 'error' ? ' flash-err' : (kind === 'ok' ? ' flash-ok' : ''));
+      createMsg.hidden = !msg;
+      if (msg) {
+        try { createMsg.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        catch (e) { createMsg.scrollIntoView(); }
+      }
+    }
 
   function goLogin() {
     window.location.replace('/login?next=' + encodeURIComponent('/accounts'));
@@ -603,18 +617,18 @@ __OWNER_ROLE_JS__
 __CREATE_ROLE_JS__
     var password = String(formEl.elements.password.value || '');
     if (username.length < 2 || username.length > 64) {
-      showFlash('用户名长度需为 2–64 个字符。', 'error');
       formEl.elements.username.focus();
+      showCreateMsg('用户名长度需为 2–64 个字符（你输入了 ' + username.length + ' 个字符）。', 'error');
       return;
     }
     if (displayName.length > 50) {
-      showFlash('显示名最长 50 个字符。', 'error');
       formEl.elements.display_name.focus();
+      showCreateMsg('显示名最长 50 个字符（你输入了 ' + displayName.length + ' 个字符）。', 'error');
       return;
     }
     if (password.length < 12) {
-      showFlash('临时密码至少需要 12 个字符。', 'error');
       formEl.elements.password.focus();
+      showCreateMsg('临时密码至少需要 12 个字符（你输入了 ' + password.length + ' 个字符），现在还不能创建。', 'error');
       return;
     }
     var payload = { username: username, password: password };
@@ -622,16 +636,18 @@ __CREATE_ROLE_PAYLOAD__
     if (displayName) payload.display_name = displayName;
     createBtn.disabled = true;
     createBtn.textContent = '正在创建…';
+    showFlash('', '');
+    showCreateMsg('', '');
     try {
       await api('POST', '/api/accounts', payload);
       formEl.reset();
       formEl.elements.password.value = '';
 __CREATE_ROLE_RESET__
-      showFlash('已创建账号 ' + username + '。请妥善转交临时密码，页面不会再次显示。', 'ok');
-      formEl.elements.username.focus();
+      showCreateMsg('已创建账号 ' + username + '。请妥善转交临时密码，页面不会再次显示。', 'ok');
+      if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) formEl.elements.username.focus();
       await loadAccounts();
     } catch (err) {
-      if (!err.redirected) showFlash(err.message || '创建账号失败，请重试。', 'error');
+      if (!err.redirected) showCreateMsg(err.message || '创建账号失败，请重试。', 'error');
     } finally {
       createBtn.disabled = false;
       createBtn.textContent = '创建账号';

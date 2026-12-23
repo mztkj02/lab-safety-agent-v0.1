@@ -125,6 +125,9 @@ def test_admin_accounts_page_200_and_self_contained(accounts_project):
         assert name in html
     assert 'minlength="12"' in html
     assert 'value="member" selected' in html
+    # 手机端点创建后必须在按钮下方看到成功/校验原因（顶部 flash 在屏外会被输入框滚动跳过）
+    assert 'id="create-msg"' in html and "function showCreateMsg" in html
+    assert "临时密码至少需要 12 个字符（你输入了" in html
     assert "X-CSRF-Token" in html and "credentials: 'same-origin'" in html
     assert "/api/auth/status" in html and "/reset_password" in html
     # 现有安全响应头沿用 after_request
