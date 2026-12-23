@@ -17,6 +17,7 @@ import secret_store_r896 as ss
 
 URL = "https://api.deepseek.com"
 MODEL = "deepseek-flash"
+fields = {"provider": "openai", "base_url": URL, "model": MODEL}
 
 
 def connect():
