@@ -831,6 +831,18 @@
 .r892-col{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--gray-soft);min-height:46px;}
 .r892-prof{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;margin:6px 0;}
 .r892-prof.off{opacity:.6;}
+details.r892-prof>summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+details.r892-prof>summary::-webkit-details-marker{display:none;}
+details.r892-prof>summary::after{content:'展开 ▾';margin-left:auto;font-size:11.5px;color:#6b7a86;}
+details.r892-prof[open]>summary::after{content:'收起 ▴';}
+details.r892-prof>summary .prov-name{font-weight:700;}
+details.r892-prof>summary .prov-model{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12px;color:#4c5d6a;}
+details.r892-prof>summary .prov-key{margin-left:auto;font-size:12px;white-space:nowrap;}
+details.r892-prof>summary .prov-key .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d69a1b;margin-right:5px;vertical-align:middle;}
+details.r892-prof>summary .prov-key.ok{color:var(--deep);}
+details.r892-prof>summary .prov-key.ok .dot{background:#2c9a6a;}
+details.r892-prof>summary .prov-key.missing{color:var(--amber);}
+details.r892-prof[open]>summary{margin-bottom:6px;}
 .r892-badges{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0;}
 .r892-badge{font-size:11px;border-radius:999px;padding:1px 8px;background:#eef3f7;color:#33475b;display:inline-block;}
 .r892-badge.on{background:var(--blue-soft);color:var(--deep);}
@@ -1485,26 +1497,27 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <section class="r892-card" id="profilesBox" aria-labelledby="profilesTitle">
         <div class="r892-row" style="justify-content:space-between;">
           <h3 id="profilesTitle">多模型 / API Key 管理</h3>
-          <button type="button" class="secondary" id="profilesAddToggle">＋ 添加模型</button>
+          <button type="button" class="secondary" id="profilesAddToggle">＋ 添加模型提供商</button>
         </div>
         <p id="profilesCurrent" class="r892-current" role="status" aria-live="polite">正在读取当前生效模型…</p>
-        <p class="hint"><b>我们不给 Key</b>：需要你自己向模型服务商申请。Key 只存本机 <code>configs/llm_profiles.json</code>（已 gitignore），保存后<b>不回显</b>，页面只显示是否已配置（掩码 ***）。同一份档案可同时勾选 <b>识别 / 风险 / 统筹调度AI</b>（可多选；三项全不勾则该档案停用）。</p>
+        <p class="hint"><b>填入各提供商的 API 密钥即可使用其模型。</b> <b>我们不给 Key</b>：需要你自己向模型服务商申请。Key 只存本机 <code>configs/llm_profiles.json</code>（已 gitignore），保存后<b>不回显</b>，页面只显示是否已配置（掩码 ***）。同一份档案可同时勾选 <b>识别 / 风险 / 统筹调度AI</b>（可多选；三项全不勾则该档案停用）。</p>
         <details class="r892-warnbox"><summary>调度候选顺序与用途（点开看）</summary><p>在线「分析」的调度候选顺序：<b>模型设置 / 环境变量当前模型（settings）→ 勾了「风险分析 risk」的档案（profiles，按保存顺序）→ 注册表 enabled</b>；同一 base_url+model 只保留最靠前的一个，SAFETY_MODEL_DISPATCH=0 仍回退旧直连。「识别 recognition」用途用于「模型评测」的 bbox56，不直接改变在线识别模型。「统筹调度AI」用于生成反馈校准的 prompt 草案（POST /api/feedback-tuning/draft，可选 profile_id）；仅在显式开启 feedback_tuning_optin 并手动点击时调用，只返回待确认建议（applied=False，仍需人工确认），不会自动改 prompt / 策略。「模型评测」可选当前模型或对应用途的档案。</p></details>
         <div id="profilesMsg" aria-live="polite"></div>
         <div id="profilesSummary" class="hint" style="margin:4px 0 8px;"></div>
         <div id="profileFormWrap" hidden>
-          <h4 id="profileFormTitle">添加模型</h4>
+          <h4 id="profileFormTitle">添加模型提供商</h4>
+          <p class="hint" style="margin:0 0 6px;">添加方式：<b>第三方模型提供商</b>（从下方预设里选）或 <b>自定义模型 API</b>（选「手动 / 自定义」，自己填 API 地址、协议和模型）。</p>
           <div class="profile-form">
-            <div class="field"><label for="profilePreset">预设（选一个自动填下面；也可自定义）</label><select id="profilePreset"><option value="">手动 / 自定义</option><option value="zhipu">智谱 GLM（glm-4v-flash）</option><option value="kimicode">Kimi Code（k3.1-pro）</option><option value="commandcode">CommandCode（deepseek/deepseek-v4.1-flash）</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude（Messages 协议）</option><option value="ollama">本机 Ollama</option></select></div>
-            <div class="field"><label for="profileName">名称（必填）</label><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="如 我的 GLM 视觉模型" /><p class="hint" id="profileNameError" role="alert" hidden></p></div>
-            <div class="field"><label for="profileProvider">provider</label><select id="profileProvider"><option value="openai">openai</option><option value="zhipu">zhipu</option><option value="kimicode">kimicode</option><option value="commandcode">commandcode</option><option value="anthropic">anthropic</option><option value="ollama">ollama</option><option value="custom">custom</option></select></div>
-            <div class="field"><label for="profileBaseUrl">base_url</label><input id="profileBaseUrl" type="text" autocomplete="off" placeholder="https://…/v1" /></div>
-            <div class="field"><label for="profileModel">model（必填）</label><input id="profileModel" type="text" autocomplete="off" placeholder="如 glm-4v-flash" /></div>
-            <div class="field"><label for="profileApiKey">API Key（password；保存后不回显；编辑时留空=不改）</label><input id="profileApiKey" type="password" autocomplete="new-password" placeholder="只存本机，不会显示" /></div>
-            <div class="field"><label for="profileProtocol">protocol</label><select id="profileProtocol"><option value="">auto（按 provider/地址推断）</option><option value="openai">openai</option><option value="anthropic">anthropic（Messages 协议）</option></select></div>
+            <div class="field"><label for="profilePreset">提供商预设 / 手动配置</label><select id="profilePreset"><option value="">手动 / 自定义（自定义模型 API）</option><option value="zhipu">智谱 GLM（glm-4v-flash）</option><option value="kimicode">Kimi Code（k3.1-pro）</option><option value="commandcode">CommandCode（deepseek/deepseek-v4.1-flash）</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude（Messages 协议）</option><option value="ollama">本机 Ollama</option></select><p class="hint" style="margin:4px 0 0;">选预设会自动填好地址、模型和协议；选「手动 / 自定义」则自己填。</p></div>
+            <div class="field"><label for="profileName">显示名称（必填）</label><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="如 我的 GLM 视觉模型" /><p class="hint" id="profileNameError" role="alert" hidden></p></div>
+            <div class="field"><label for="profileProvider">服务商类型（provider）</label><select id="profileProvider"><option value="openai">openai</option><option value="zhipu">zhipu</option><option value="kimicode">kimicode</option><option value="commandcode">commandcode</option><option value="anthropic">anthropic</option><option value="ollama">ollama</option><option value="custom">custom</option></select></div>
+            <div class="field"><label for="profileBaseUrl">API 地址（base_url）</label><input id="profileBaseUrl" type="text" autocomplete="off" placeholder="https://…/v1" /></div>
+            <div class="field"><label for="profileModel">模型 ID（必填）</label><input id="profileModel" type="text" autocomplete="off" placeholder="如 glm-4v-flash" /></div>
+            <div class="field"><label for="profileApiKey">API 密钥</label><input id="profileApiKey" type="password" autocomplete="new-password" placeholder="只存本机，不会显示" /><p class="hint" id="profileApiKeyHint" style="margin:4px 0 0;">已保存后不回显；要更换请重新填入新密钥，留空则不改。</p></div>
+            <div class="field"><label for="profileProtocol">API 协议</label><select id="profileProtocol"><option value="">自动（按服务商 / 地址推断）</option><option value="openai">OpenAI Chat Completions（openai）</option><option value="anthropic">Anthropic Messages（anthropic）</option></select></div>
           </div>
           <div class="r892-checkline">
-            <span class="hint">用途（可多选）：</span>
+            <span class="hint">这份档案用来做什么（可多选）：</span>
             <label><input type="checkbox" id="profileTaskRec" checked /> 识别（bbox）</label>
             <label><input type="checkbox" id="profileTaskRisk" checked /> 风险分析</label>
             <label><input type="checkbox" id="profileTaskOrch" /> 统筹调度AI（可选）</label>
@@ -1516,12 +1529,12 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
             <span class="hint">测试连接会向该模型发一次最小请求（可能产生少量费用）；「测试」需先保存档案。</span>
           </div>
         </div>
-        <div class="r892-grid2" style="margin-top:8px;">
+        <details class="r892-warnbox" style="margin-top:8px;"><summary>按用途分配模型（高级，可多选）</summary><div class="r892-grid2" style="margin-top:8px;">
           <div class="r892-col"><h4>识别模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于「模型评测」的 bbox56。</p><div id="profilesRecognition"></div></div>
           <div class="r892-col"><h4>风险分析模型（可多选）</h4><p class="hint" style="margin:0 0 4px;">用于风险分析。</p><div id="profilesRisk"></div></div>
           <div class="r892-col"><h4>统筹调度 AI（可选，可多选）</h4><p class="hint" style="margin:0 0 4px;">用于生成反馈校准的 prompt 草案（需开启 feedback_tuning_optin 并手动点击）；只返回待确认建议（applied=False），不自动改策略。不选也能正常分析，主调度仍是本地确定性代码。</p><div id="profilesOrchestrator"></div></div>
-        </div>
-        <h4>全部模型档案</h4>
+        </div></details>
+        <h4>已添加的提供商（点一行展开）</h4>
         <div id="profilesList"><p class="r892-empty">正在读取模型档案…</p></div>
       </section>
       <section class="r892-card" id="prefsBox" aria-labelledby="prefsTitle">
@@ -5256,23 +5269,29 @@ function renderProfiles() {
   list.innerHTML = ps.map(p => {
     const tasks = ['recognition', 'risk', 'orchestrator'].map(t => `<label style="display:inline-flex;gap:3px;align-items:center;"><input type="checkbox" data-prof-task="${t}" data-prof-id="${esc(p.id)}" ${((p.tasks || {})[t]) ? 'checked' : ''}/> ${R892_TASK_LABELS[t]}</label>`).join(' ');
     const warn = (p.warnings || []).map(w => `<span class="r892-badge warn">${esc(w)}</span>`).join(' ');
-    return `<div class="r892-prof ${p.enabled ? '' : 'off'}">
-      <div class="r892-row" style="justify-content:space-between;">
-        <div><b>${esc(p.name)}</b> <span class="r892-badge ${p.enabled ? 'on' : ''}">${p.enabled ? '启用' : '停用'}</span> ${(r892.profilesSummary && r892.profilesSummary.active_default === p.id) ? '<span class="r892-badge">默认</span>' : ''} <span class="r892-badge">${esc(p.protocol || '—')}</span> <span class="r892-badge">${esc(p.provider || '—')}</span></div>
-        <div class="hint">${esc(p.model)}</div>
-      </div>
-      <div class="hint r892-mono">${esc(r892Host(p.base_url))}</div>
-      <div class="r892-row" style="gap:6px;margin:4px 0;"><span class="hint">Key：</span>${p.has_key ? `<span class="r892-badge on">已配置 · ${esc(p.api_key_masked || '***')}</span>` : '<span class="r892-badge warn">未配置 Key</span>'}<span class="hint">用途：</span>${tasks}</div>
+    const keyState = p.has_key
+      ? '<span class="prov-key ok"><span class="dot"></span>API 密钥已配置</span>'
+      : '<span class="prov-key missing"><span class="dot"></span>未配置 API 密钥</span>';
+    return `<details class="r892-prof ${p.enabled ? '' : 'off'}">
+      <summary>
+        <span class="prov-name">${esc(p.name)}</span>
+        <span class="prov-model">${esc(p.model || '—')}</span>
+        ${p.enabled ? '' : '<span class="r892-badge warn">停用</span>'}
+        ${(r892.profilesSummary && r892.profilesSummary.active_default === p.id) ? '<span class="r892-badge">默认</span>' : ''}
+        ${keyState}
+      </summary>
+      <div class="hint r892-mono">${esc(p.base_url || '')}</div>
+      <div class="r892-row" style="gap:6px;margin:4px 0;"><span class="hint">用途：</span>${tasks}<span class="hint">${esc(p.protocol || '—')} · ${esc(p.provider || '—')}</span></div>
       ${warn ? `<div class="r892-badges">${warn}</div>` : ''}
       <div class="r892-actions">
         <button type="button" class="ghost" data-prof-action="toggle" data-prof-id="${esc(p.id)}">${p.enabled ? '停用' : '启用'}</button>
-        <button type="button" class="secondary" data-prof-action="test" data-prof-id="${esc(p.id)}">测试</button>
-        <button type="button" class="ghost" data-prof-action="edit" data-prof-id="${esc(p.id)}">编辑</button>
-        ${p.has_key ? `<button type="button" class="ghost" data-prof-action="clear-key" data-prof-id="${esc(p.id)}">清除已保存 Key</button>` : ''}
-        <button type="button" class="ghost" data-prof-action="activate" data-prof-id="${esc(p.id)}">设为默认</button>
+        <button type="button" class="secondary" data-prof-action="test" data-prof-id="${esc(p.id)}">测试连接</button>
+        <button type="button" class="ghost" data-prof-action="edit" data-prof-id="${esc(p.id)}">${p.has_key ? '更换 API 密钥 / 编辑' : '填写 API 密钥 / 编辑'}</button>
+        ${p.has_key ? `<button type="button" class="ghost" data-prof-action="clear-key" data-prof-id="${esc(p.id)}">清除 API 密钥</button>` : ''}
+        <button type="button" class="ghost" data-prof-action="activate" data-prof-id="${esc(p.id)}" title="只影响表单默认选中，不改变调度候选顺序">设为默认档案</button>
         <button type="button" class="ghost" data-prof-action="delete" data-prof-id="${esc(p.id)}">删除</button>
       </div>
-    </div>`;
+    </details>`;
   }).join('');
 }
 function openProfileForm(id) {
@@ -5280,7 +5299,7 @@ function openProfileForm(id) {
   wrap.hidden = false;
   const p = id ? r892ProfileById(id) : null;
   r892.profileEditing = p ? p.id : '';
-  $('profileFormTitle').textContent = p ? ('编辑模型：' + p.name) : '添加模型';
+  $('profileFormTitle').textContent = p ? ('编辑模型提供商：' + p.name) : '添加模型提供商';
   $('profilePreset').value = p ? '' : 'zhipu';
   $('profileName').value = p ? (p.name || '') : '';
   $('profileProvider').value = p ? (p.provider || 'openai') : 'zhipu';
@@ -5292,6 +5311,7 @@ function openProfileForm(id) {
   $('profileTaskRec').checked = p ? !!(p.tasks || {}).recognition : true;
   $('profileTaskRisk').checked = p ? !!(p.tasks || {}).risk : true;
   $('profileTaskOrch').checked = p ? !!(p.tasks || {}).orchestrator : false;
+  if (!p) applyProfilePreset();  // 打开即按选中的预设填名称/地址/模型，避免只填 Key 时提示“请填写名称”
   $('profilesMsg').innerHTML = '';
   try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 忽略 */ }
   $('profileName').focus();
