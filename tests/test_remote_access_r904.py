@@ -276,3 +276,58 @@ def test_robots_and_status_public(remote_project):
     st = c.get("/api/auth/status").get_json()
     assert st == {"ok": True, "enabled": True, "authenticated": False,
                   "expires_in_seconds": 0, "session_hours": 2}
+
+
+# ---- r905: 本机自主开关（只测 localhost guard / 状态 / 离线 rotate；不真起子进程） ----
+def _local_control_app(tmp_path, monkeypatch):
+    for k in ("SAFETY_REMOTE_ACCESS", "SAFETY_REMOTE_ACCESS_CONFIG", "SAFETY_REMOTE_COOKIE_SECURE",
+              "SAFETY_REMOTE_PUBLIC_ORIGIN", "SAFETY_ALLOWED_HOSTS"):
+        monkeypatch.delenv(k, raising=False)
+    return create_app(_make_project(tmp_path))
+
+
+def test_r905_local_control_page_and_status(tmp_path, monkeypatch):
+    app = _local_control_app(tmp_path, monkeypatch)
+    c = app.test_client()
+    page = c.get("/remote-access")
+    assert page.status_code == 200
+    assert "远程访问开关" in page.get_data(as_text=True)
+    st = c.get("/api/remote-access/status")
+    assert st.status_code == 200
+    j = st.get_json()
+    assert j["ok"] is True and j["running"] is False and j["config_exists"] is False
+    # 没有本机同源 Origin 的写请求不得触发子进程（fail closed）
+    assert c.post("/api/remote-access/enable").status_code == 403
+    assert c.post("/api/remote-access/enable", headers={"Origin": "https://evil.example"}).status_code == 403
+
+
+def test_r905_remote_host_cannot_manage(tmp_path, monkeypatch):
+    _local_control_app(tmp_path, monkeypatch)
+    monkeypatch.setenv("SAFETY_ALLOWED_HOSTS", "127.0.0.1,localhost,tunnel.example")
+    app = create_app(Path(tmp_path / "proj"))
+    c = app.test_client()
+    r = c.get("/api/remote-access/status", base_url="https://tunnel.example")
+    assert r.status_code == 403
+    page = c.get("/remote-access", base_url="https://tunnel.example")
+    assert page.status_code == 403
+
+
+def test_r905_rotate_offline_generates_new_config_key(tmp_path, monkeypatch):
+    app = _local_control_app(tmp_path, monkeypatch)
+    ctl = app.extensions["remote_access_control_r905"]
+    result = ctl.rotate()
+    assert result["ok"] is True and result["key"]
+    cfg = ra.load_remote_config(Path(tmp_path / "proj" / "configs" / "remote_access_r904.json"))
+    assert ra.verify_access_key(result["key"], cfg["key_hash"]) is True
+    assert ctl.status()["config_exists"] is True
+    assert ctl.status()["running"] is False
+    # UI 主界面挂有本机管理入口和材料入口
+    html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+    assert 'id="remoteAccessLink"' in html and 'id="materialsLink"' in html
+
+
+def test_r905_materials_exist_and_ui_link():
+    mdir = ROOT / "ui" / "materials"
+    assert (mdir / "index.html").is_file()
+    assert (mdir / "LabScope_R899_汇报PPT_GUI版.pptx").stat().st_size == 5339566
+    assert (mdir / "LabScope_R903_发言稿_扩写版.pdf").stat().st_size == 549492

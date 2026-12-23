@@ -392,6 +392,11 @@ def cmd_serve(args) -> None:
     from app.server import create_app  # noqa: PLC0415
 
     import os
+    # r906: 普通启动默认开启账号门禁（首次运行 /login 显示“创建 OP”向导）。
+    # 旧测试直接 create_app 不受影响；显式 SAFETY_ACCOUNTS_R906=0 可关闭。
+    os.environ.setdefault("SAFETY_ACCOUNTS_R906", "1")
+    # 普通 serve 是本地 HTTP；隧道子进程（SAFETY_REMOTE...）会显式覆盖为 1。
+    os.environ.setdefault("SAFETY_ACCOUNTS_COOKIE_SECURE", "0")
     local_unlock = os.environ.pop("LABSCOPE_LOCAL_UNLOCK", "") == "1"
     if local_unlock:
         import socket
@@ -408,9 +413,10 @@ def cmd_serve(args) -> None:
         if busy:
             conn = HTTPConnection(host, args.port, timeout=5)
             try:
-                conn.request("GET", "/api/status")
-                status = json.loads(conn.getresponse().read(1048576))
-                if not {"backend", "strategy", "local_weights"}.issubset(status):
+                conn.request("GET", "/api/auth/status")
+                resp = conn.getresponse()
+                status = json.loads(resp.read(1048576))
+                if resp.status != 200 or not isinstance(status, dict) or not status.get("ok"):
                     raise ValueError
             except (OSError, ValueError, TypeError):
                 raise SystemExit(f"端口 {args.port} 已被占用或服务未响应，请检查后重新启动。")

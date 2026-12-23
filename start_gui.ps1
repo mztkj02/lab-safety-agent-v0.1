@@ -146,7 +146,7 @@ function Test-HttpReady {
         $read = $stream.Read($buffer, 0, $buffer.Length)
         if ($read -le 0) { return $false }
         $head = [System.Text.Encoding]::ASCII.GetString($buffer, 0, $read)
-        return ($head -match '^HTTP/1\.[01]\s+200')
+        return ($head -match '^HTTP/1\.[01]\s+(200|401)')  # 401=账号门禁已启动，服务同样就绪
     } catch {
         return $false
     } finally {
@@ -306,7 +306,7 @@ if ($polls -ge 5) { Write-Host '' }
 if ($ready) {
     Write-Host ''
     Write-Ok "✔ 服务已就绪：$url （Ctrl+C 停止）"
-    Write-Host "   Ready: $statusUrl  (HTTP 200)"
+    Write-Host "   Ready: $statusUrl  (HTTP 200/401，服务已响应)"
     if ($useLog) { Write-Host "   日志：$LogPath" }
     if ($Open -and -not $NoBrowser) {
         try {

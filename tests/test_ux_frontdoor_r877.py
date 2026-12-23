@@ -187,7 +187,7 @@ def test_first_screen_has_start_guide_honesty_and_mock_banner():
     assert start_at < HTML.index('id="honestyBar"') < HTML.index('id="mockBanner"')
     assert HTML.index('id="mockBanner"') < HTML.index('id="dutyCockpit"') < HTML.index('class="card source"')
     assert HTML.index('class="card source"') < HTML.index('id="aiVisionGuide"')
-    assert HTML.count('role="tab"') == 12  # r892 新增 模型评测 / 监控流 / 分析记录 3 个 tab
+    assert HTML.count('role="tab"') == 13  # r892 的 12 个 + r906「操作日志」
 
     # 三步文案与「用推荐模型直接去填」直达。
     for phrase in ("三步开始", "接入视觉模型", "选样例或传图", "开始分析",

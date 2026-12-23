@@ -71,7 +71,8 @@ python scripts/bootstrap.py          # 建 .venv、装依赖、复制 .env、跑
 - 填 Key：`.env` 里设 `SAFETY_LLM_API_KEY`（也支持在界面「模型设置」里填，多档案存储）。
 - 可选：`pip install ultralytics`，本地 YOLO 才生效。
 - 常见问题：务必用 `.venv\Scripts\python.exe`；`401/403` 是 Key 错或过期；连续 `429` 是模型侧限流。
-- 远程访问（单专属密钥，经 Cloudflare 隧道）：[`docs/REMOTE_ACCESS_r904.md`](docs/REMOTE_ACCESS_r904.md)（默认关闭，需 `SAFETY_REMOTE_ACCESS=1`）。
+- 多账号/OP-管理员-成员/操作日志/在线人员/远程访问通道：[`docs/ACCOUNTS_r906.md`](docs/ACCOUNTS_r906.md)（默认关闭，需 `SAFETY_ACCOUNTS_R906=1`；与 r904 单密钥互斥）。
+- 旧版远程访问（单专属密钥）：[`docs/REMOTE_ACCESS_r904.md`](docs/REMOTE_ACCESS_r904.md)（已被 r906 替代，仅在 `SAFETY_REMOTE_ACCESS=1` 时启用）。
 
 ### 典型 API
 

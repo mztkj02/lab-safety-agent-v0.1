@@ -56,6 +56,9 @@ from ppe_exemption_policy import apply_ppe_exemption_to_findings  # noqa: E402
 from models import EFFECTIVE_STATUSES  # noqa: E402
 from risk_coverage_policy import apply_coverage_to_findings  # noqa: E402
 import remote_access_r904  # noqa: E402  r904 单专属密钥远程访问（默认关闭）
+import remote_access_control_r905  # noqa: E402  r905 本机界面自主开关
+import accounts_r906  # noqa: E402  r906 多账号 / 登录会话（默认关闭）
+import audit_r906  # noqa: E402  r906 写操作统一审计（默认关闭，随 accounts 安装）
 from runtime import PoolCapacityError, PoolClosedError, PipelinePool, PoolTimeoutError  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -77,6 +80,25 @@ from risk_ledger import RiskLedger  # noqa: E402
 ALLOWED_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 
 logger = logging.getLogger("labsafety.server")
+
+
+def _actor(legacy: Any = "") -> Any:
+    """当前写操作的操作人。
+
+    accounts_r906 开启：只认登录会话（display_name → username，截断到 50 字符），
+    忽略客户端传来的 reviewer/actor/by 等字段；拿不到会话用户就 fail-closed。
+    accounts_r906 关闭：原样返回调用方按旧逻辑（请求体 / 默认值）算出的值，
+    保证默认本地模式的行为完全不变。
+    """
+    if accounts_r906.is_enabled():
+        user = accounts_r906.get_authenticated_user()
+        if not isinstance(user, dict) or not user:
+            raise ValueError("需要登录后操作")
+        name = str(user.get("display_name") or "").strip() or str(user.get("username") or "").strip()
+        if not name:
+            raise ValueError("登录会话缺少可用的操作人名称")
+        return name[:50]
+    return legacy
 
 #: r877：错误码 → 人话（原因 + 怎么办）。
 #: 主表来自 configs/ux_copy_r875.json 的 errors 段（唯一文案源）；下面补 5 条界面/服务端本地码。
@@ -1856,9 +1878,16 @@ def create_app(project_root: Path | None = None) -> Flask:
         if host not in allowed_hosts or (origin is not None and (not origin_host or origin_host.lower() not in allowed_hosts)):
             return jsonify({"ok": False, "error": "Host/Origin 不在允许列表"}), 403
 
-    # r904: 单专属密钥远程访问（仅 SAFETY_REMOTE_ACCESS=1 时启用；默认不改变本地行为）。
-    # 放在 Host/Origin 白名单之后：先校验 Host/Origin，再校验会话。
-    remote_access_r904.install_remote_access(app, project_root)
+    # r906: 多账号登录门禁 + 统一操作审计必须成对安装，且与 r904 单密钥门禁互斥
+    # （accounts_r906.install_accounts_access 在 SAFETY_REMOTE_ACCESS 同时开启时会 raise）。
+    # accounts 关闭时保持旧行为：原样安装 r904（默认不启用）。
+    # 放在 Host/Origin 白名单之后：先校验 Host/Origin，再校验登录/会话。
+    accounts_enabled = accounts_r906.is_enabled()
+    if accounts_enabled:
+        accounts_r906.install_accounts_access(app, project_root)
+        audit_r906.install_audit_r906(app, project_root)
+    else:
+        remote_access_r904.install_remote_access(app, project_root)
 
     # ------------------------------------------------------------ 基础页面
 
@@ -2082,7 +2111,8 @@ def create_app(project_root: Path | None = None) -> Flask:
         try:
             with fusion_lock:
                 fusion_user_model = _sync_settings_user_model(
-                    settings, actor=str(settings.get("provider") or "模型设置") + " / 模型设置保存"
+                    settings,
+                    actor=_actor(str(settings.get("provider") or "模型设置") + " / 模型设置保存"),
                 )
         except Exception as err:  # noqa: BLE001
             fusion_user_model = {"action": "error", "error": f"{type(err).__name__}: {err}"}
@@ -3269,7 +3299,9 @@ def create_app(project_root: Path | None = None) -> Flask:
             new_weight = _fusion_parse_weight(data.get("weight")) if has_weight else None
         except ValueError as err:
             return {"ok": False, "error": str(err)}, 400
-        actor = str(data.get("reviewer") or data.get("actor") or "local-gui").strip() or "local-gui"
+        actor = _actor(
+            str(data.get("reviewer") or data.get("actor") or "local-gui").strip() or "local-gui"
+        )
         actor = actor[:80]
         now_iso = datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -3509,7 +3541,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         data = request.get_json(silent=True) or {}
         if not isinstance(data, dict):
             data = {}
-        actor = str(data.get("reviewer") or data.get("actor") or "local-gui").strip() or "local-gui"
+        actor = _actor(
+            str(data.get("reviewer") or data.get("actor") or "local-gui").strip() or "local-gui"
+        )
         actor = actor[:80]
         with fusion_lock:
             meta = _fusion_last_edit()
@@ -4781,7 +4815,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
-        reviewer = str(data.get("reviewer") or data.get("by") or "").strip()
+        reviewer = _actor(str(data.get("reviewer") or data.get("by") or "").strip())
         if not reviewer:
             return jsonify({"ok": False, "error": "请填写确认人 reviewer"}), 400
         try:
@@ -4799,7 +4833,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
-        reviewer = str(data.get("reviewer") or data.get("by") or "").strip()
+        reviewer = _actor(str(data.get("reviewer") or data.get("by") or "").strip())
         if not reviewer:
             return jsonify({"ok": False, "error": "请填写确认人 reviewer"}), 400
         try:
@@ -4864,7 +4898,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
         action = action or str(data.get("action") or "confirm")
         try:
-            reviewer = data.get("reviewer") or data.get("approved_by") or ""
+            reviewer = _actor(data.get("reviewer") or data.get("approved_by") or "")
             note = data.get("review_note") or data.get("note") or ""
             if action == "resolve":
                 result = review_loop.resolve(
@@ -4889,7 +4923,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
         try:
             result = review_loop.undo(
-                event_id, data.get("reviewer") or data.get("approved_by") or "",
+                event_id, _actor(data.get("reviewer") or data.get("approved_by") or ""),
                 data.get("review_note") or data.get("note") or "", data.get("review_id") or "",
             )
         except ValueError as err:
@@ -4964,7 +4998,7 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         original = str(data.get("original_label") or data.get("original_risk_type") or "").strip()
         corrected = str(data.get("corrected_label") or data.get("correct_risk_type") or "").strip()
-        reviewer = str(data.get("reviewer") or "").strip()
+        reviewer = _actor(str(data.get("reviewer") or "").strip())
         if not original or not corrected:
             return jsonify({"ok": False, "error": "请填写原标签和正确标签"}), 400
         if len(reviewer) > 50:
@@ -5001,7 +5035,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             return jsonify({"ok": False, "error": "请求必须是 JSON 对象"}), 400
-        reviewer = str(data.get("reviewer") or "").strip()
+        reviewer = _actor(str(data.get("reviewer") or "").strip())
         if not reviewer:
             return jsonify({"ok": False, "error": "人工确认必须填写复核人"}), 400
         try:
@@ -5105,6 +5139,7 @@ def create_app(project_root: Path | None = None) -> Flask:
 
         feedback_id = "fb_" + uuid.uuid4().hex[:16]
         case_id = f"case_{feedback_id}"
+        reviewer = _actor(data.get("reviewer", ""))
         try:
             memory_path = record_feedback(
                 project_root,
@@ -5113,7 +5148,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 data.get("correct_risk_type"),
                 data.get("correct_severity"),
                 note,
-                reviewer=data.get("reviewer", ""),
+                reviewer=reviewer,
                 feedback_id=feedback_id,
                 case_id=case_id,
                 review_id=review_id,
@@ -5149,7 +5184,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 report_id=str(data.get("report_id") or ""), original_risk_type=str(original),
                 correct_risk_type=data.get("correct_risk_type"),
                 correct_severity=data.get("correct_severity"), note=note,
-                reviewer=str(data.get("reviewer") or ""),
+                reviewer=str(reviewer or ""),
                 draft_version=str(strategy.get("version") or ""),
                 draft_path=str(version_path), review_id=review_id,
             )
@@ -5184,7 +5219,7 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 没填确认人 = 没确认，直接拒绝，避免界面之外的调用悄悄晋升。
         if data.get("reviewer") is not None and not isinstance(data.get("reviewer"), str):
             return jsonify({"ok": False, "error": "reviewer 必须是字符串"}), 400  # R11-SRV-03
-        reviewer = (data.get("reviewer") or "").strip()
+        reviewer = _actor((data.get("reviewer") or "").strip())
         if not reviewer or len(reviewer) > 50:
             return jsonify({
                 "ok": False,
@@ -5227,7 +5262,7 @@ def create_app(project_root: Path | None = None) -> Flask:
             return jsonify({"ok": False, "error": "非法策略版本号"}), 400
         if data.get("reviewer") is not None and not isinstance(data.get("reviewer"), str):
             return jsonify({"ok": False, "error": "reviewer 必须是字符串"}), 400  # R11-SRV-03
-        reviewer = (data.get("reviewer") or "").strip()
+        reviewer = _actor((data.get("reviewer") or "").strip())
         if not reviewer or len(reviewer) > 50:
             return jsonify({"ok": False, "error": "回滚必须填写确认人姓名"}), 400
         meta = _version_meta(version, _current_version())
@@ -5346,7 +5381,7 @@ def create_app(project_root: Path | None = None) -> Flask:
                 container=str(data.get("container") or ""),
                 storage=str(data.get("storage") or ""),
                 hazard=str(data.get("hazard") or ""),
-                annotated_by=str(data.get("by") or ""),
+                annotated_by=_actor(str(data.get("by") or "")),
                 notes=str(data.get("notes") or ""),
                 clear_fields=clear_fields,
             )
@@ -7880,6 +7915,9 @@ def create_app(project_root: Path | None = None) -> Flask:
         if request.path.startswith("/api/"):
             return jsonify({"ok": False, "error": "服务器处理失败，请查看服务端日志"}), 500
         return err
+
+    # r905：本机界面里的远程访问自主开关（仅 localhost 可管理）。
+    remote_access_control_r905.install_remote_control(app, project_root)
 
     return app
 

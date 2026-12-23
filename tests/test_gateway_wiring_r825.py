@@ -761,7 +761,7 @@ def test_gui_has_gateway_card_entries_refresh_and_mobile_safe_styles():
     # 入口：AI 透明总览 + 模型设置各一个；卡片落在既有 modelRef 弹窗里（不新增侧栏 tab）。
     assert html.count('id="settingsOpenGateway"') == 1
     assert html.count('id="aiOverviewGateway"') == 1
-    assert html.count('role="tab"') == 12, "r892 第二波新增 3 个侧栏 tab（评测/监控流/记录），共 12 个"
+    assert html.count('role="tab"') == 13, "r892 第二波共 12 个侧栏 tab；r906 新增「操作日志」后应为 13 个"
     assert 'id="gatewaySection"' in html and 'id="gatewayTitle"' in html
     assert "模型网关 / 本地模型发现" in html
     assert 'aria-labelledby="gatewayTitle"' in html

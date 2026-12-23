@@ -716,6 +716,7 @@
   @media (max-width: 640px){
     :root{--pad:13px;--space:15px}
     .topbar .crumb,.crumb-chevron,#help span{display:none}
+    #materialsLink,#remoteAccessLink{display:none!important}
     /* 手机顶栏帮助只有图标：44×44 热区，靠负 margin-left 吸收新增宽度，图标仍贴右缘、模式药丸位置不变。 */
     #help{min-width:44px;min-height:44px;justify-content:flex-end;padding:0;margin:-10px 0 -10px -27px}
     .topbar{padding:0 17px;min-width:0}
@@ -884,6 +885,51 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
 .r892-checkline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin:6px 0;}
 .r892-checkline label{display:inline-flex;gap:5px;align-items:center;}
 </style>
+<style id="r906-style">
+/* r906 多账号：操作日志 + 当前用户 */
+.account-box{margin:10px 14px 0;padding:9px 10px;display:flex;align-items:center;gap:9px;flex:none;min-width:0;border:1px solid var(--line);border-radius:11px;background:#f7fafb}
+.account-avatar{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--blue-soft);color:var(--deep);font-weight:700;font-size:13px}
+.account-box .who{min-width:0;flex:1;line-height:1.35}
+.account-box b,.account-box small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-box b{font-size:13px}
+.account-box small{font-size:11.5px;color:var(--muted)}
+.account-admin-link{display:inline-block;margin-top:2px;font-size:11.5px;color:var(--deep);text-decoration:none}
+.account-msg{color:var(--red)!important;white-space:normal!important;overflow:visible!important;line-height:1.5;margin-top:3px}
+.account-logout{flex:none;min-height:34px;height:34px;padding:0 9px;font-size:12px}
+@media (min-width:1001px){
+  .collapsed .account-box{justify-content:center;padding:8px 0;margin-left:10px;margin-right:10px}
+  .collapsed .account-box .who,.collapsed .account-box .account-logout{display:none}
+}
+@media (max-width:640px){
+  .account-box{margin:10px 12px 0}
+  .account-logout{min-height:44px;height:44px;padding:0 12px;font-size:13px}
+}
+/* r906 操作日志 */
+.audit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.audit-head h2{display:block}
+.audit-head .hint{margin:0}
+.audit-tools{display:flex;gap:8px;flex-wrap:wrap}
+.audit-tools button{min-height:36px;padding:0 12px}
+.audit-status{margin:8px 0 0;min-height:20px;font-size:12.5px}
+.audit-status.err{color:var(--red)}
+.audit-status.warn{color:var(--amber)}
+.audit-list{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:min(62vh,640px);overflow:auto;padding-right:2px;overscroll-behavior:contain}
+.audit-row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-left:3px solid #c6d2dc;border-radius:10px;transition:background .4s,border-color .4s}
+.audit-row.is-new{border-left-color:var(--blue);background:var(--blue-soft)}
+.audit-time{color:var(--muted);font-size:11.5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.audit-main{min-width:0}
+.audit-who{font-weight:650;font-size:13px;overflow-wrap:anywhere}
+.audit-act{font-size:13px;overflow-wrap:anywhere;margin-top:2px}
+.audit-meta{color:var(--muted);font-size:11.5px;margin-top:3px;overflow-wrap:anywhere}
+.audit-badge{display:inline-block;margin-left:5px;padding:0 6px;border-radius:6px;font-size:11px;background:#f0f3f7;color:#566a7e}
+.audit-badge.fail{background:var(--red-soft);color:var(--red)}
+@media (max-width:640px){
+  .audit-row{grid-template-columns:minmax(0,1fr);gap:3px}
+  .audit-tools{width:100%}
+  .audit-tools button{flex:1 1 96px;min-height:44px}
+  .audit-list{max-height:60dvh}
+}
+</style>
 </head>
 <body data-page="result">
 <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -938,12 +984,24 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     <div class="group-title" role="presentation">安全管理</div>
     <button class="tab" aria-label="事件复核" title="事件复核" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-panel="events" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-events"/></svg><span>事件复核</span><span class="count" id="eventPill" hidden></span></button>
     <button class="tab" aria-label="试剂登记" title="试剂登记" role="tab" aria-selected="false" aria-controls="panel-inventory" id="tab-inventory" data-panel="inventory" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-flask"/></svg><span>试剂登记</span></button>
+    <button class="tab" aria-label="操作日志" title="操作日志" role="tab" aria-selected="false" aria-controls="panel-audit" id="tab-audit" data-panel="audit" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-history"/></svg><span>操作日志</span></button>
     <div class="group-title" role="presentation">模型优化</div>
     <button class="tab" aria-label="模型评测" title="模型评测" role="tab" aria-selected="false" aria-controls="panel-benchmark" id="tab-benchmark" data-panel="benchmark" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-activity"/></svg><span>模型评测</span></button>
     <button class="tab" aria-label="框选纠错" title="框选纠错" role="tab" aria-selected="false" aria-controls="panel-bbox" id="tab-bbox" data-panel="bbox" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-bbox"/></svg><span>框选纠错</span></button>
     <button class="tab" aria-label="纠错反馈" title="纠错反馈" role="tab" aria-selected="false" aria-controls="panel-feedback" id="tab-feedback" data-panel="feedback" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-feedback"/></svg><span>纠错反馈</span></button>
     <button class="tab" aria-label="策略版本" title="策略版本" role="tab" aria-selected="false" aria-controls="panel-versions" id="tab-versions" data-panel="versions" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-versions"/></svg><span>策略版本</span></button>
     <div class="nav-bottom" role="presentation"><button class="tab" aria-label="模型设置" title="模型设置" role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-panel="settings" tabindex="-1"><svg aria-hidden="true" class="ico"><use href="#ic-settings"/></svg><span>模型设置</span></button></div>
+  </div>
+  <div class="account-box" id="accountBox" hidden>
+    <span class="account-avatar" id="accountAvatar" aria-hidden="true">·</span>
+    <div class="who">
+      <b id="accountName">—</b>
+      <small id="accountRole"></small>
+      <a class="account-admin-link" id="membersLink" href="/members" hidden>实验室成员 →</a>
+      <a class="account-admin-link" id="accountsLink" href="/accounts" hidden>账号管理 →</a>
+      <small class="account-msg" id="accountMsg" role="alert" hidden></small>
+    </div>
+    <button type="button" class="ghost account-logout" id="logoutBtn" title="退出登录">退出</button>
   </div>
   <div class="connection">
     <span class="connection-icon"><svg aria-hidden="true" class="ico"><use href="#ic-server"/></svg></span>
@@ -961,6 +1019,8 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <button type="button" id="costPill" class="pill" data-go="settings" title="估算花费（est.），不是账单；累计来自本机台账"><span id="costPillText" class="pill-text">花费 est. —</span></button>
       <button type="button" id="modePill" class="pill" data-go="settings" title="查看模型设置">检查运行环境…</button>
       <span class="divider"></span>
+      <a class="text-btn" id="remoteAccessLink" href="/remote-access" target="_blank" rel="noopener" title="远程访问开关（仅本机可管理）" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap" hidden><svg aria-hidden="true" class="ico"><use href="#ic-shield"/></svg><span>远程访问</span></a><script>if(location.hostname==='127.0.0.1'||location.hostname==='localhost'){document.getElementById('remoteAccessLink').hidden=false;}</script>
+      <a class="text-btn" id="materialsLink" href="/materials/index.html" target="_blank" rel="noopener" title="汇报材料（PPT / 发言稿）" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><svg aria-hidden="true" class="ico"><use href="#ic-report"/></svg><span>汇报材料</span></a>
       <button type="button" id="help" class="text-btn" aria-label="使用帮助"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg><span>使用帮助</span></button>
     </div>
   </header>
@@ -1473,6 +1533,23 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
         <div id="benchResult" style="margin-top:8px;"></div>
       </div>
       <p class="hint">bbox56：GT 为 AI 预标（旧 439 框）、非 gold；GT v2 852 框口径（.3984）见「识别准确率（参考）」。risk71：基准 = AI 共识（42）+ 用户裁决（29），非独立人工双标、非 gold、非验收；holdout 禁止训练/调参。两者题集/任务不同，不能拿 AP50 与漏报率互比。</p>
+    </div>
+
+    <div class="panel" id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" aria-hidden="true" tabindex="-1" hidden>
+      <div class="audit-head">
+        <div>
+          <h2>操作日志 <span class="hint" style="font-weight:400;">全部成员 · 最近记录</span></h2>
+          <p class="hint" style="margin:4px 0 0;">新记录自动出现在最上方；想仔细看旧记录先点「暂停」。</p>
+        </div>
+        <div class="audit-tools">
+          <button type="button" class="ghost" id="auditPause" aria-pressed="false">暂停</button>
+          <button type="button" class="ghost" id="auditRefresh">刷新</button>
+        </div>
+      </div>
+      <p class="audit-status hint" id="auditStatus" role="status" aria-live="polite">尚未读取。</p>
+      <div class="audit-list" id="auditList" role="log" aria-live="off" aria-label="操作日志（最新在上）" tabindex="0">
+        <p class="empty">打开本页后读取操作日志。</p>
+      </div>
     </div>
 
     <div class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" aria-hidden="true" tabindex="-1" hidden>
@@ -2169,6 +2246,7 @@ const pages = {
   report: ['分析工作台', '预览分析报告，导出 Markdown 或 JSON，也可以生成示意推演。'],
   events: ['安全管理', '筛选历史事件，复核原始判断并记录现场处置。'],
   inventory: ['安全管理', '登记试剂的名称、危害类别和存放位置，查看相容性提醒。'],
+  audit: ['安全管理', '查看全部成员的操作记录（最近窗口，自动更新；可暂停）。'],
   bbox: ['模型优化', '在原图或视频帧中框选目标，提交需要修正的 YOLO 标签。'],
   feedback: ['模型优化', '纠正风险判断，生成可供团队审核的新策略草案。'],
   versions: ['模型优化', '查看现行策略和历史版本，确认后可切换或回退。'],
@@ -2346,6 +2424,8 @@ function bindWorkspace() {
     if(e.key==='Escape' && document.body.classList.contains('nav-open')){setNav(false);$('navToggle').focus()}
   });
   document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>selectTab($('tab-'+button.dataset.go))));
+  const logoutBtn = $('logoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', () => { if (confirm('退出当前登录？')) logoutAccount(); });
   $('help').addEventListener('click',()=>$('guide').showModal());
   $('advancedBtn').addEventListener('click',()=>$('advanced').showModal());
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
@@ -2381,6 +2461,7 @@ function bindWorkspace() {
 
 /* ---------------- 启动 ---------------- */
 async function boot() {
+  loadAccount();
   // r877：简单模式是默认；用户切到专家模式后写 localStorage，下次打开保持。
   let savedUxMode = 'simple';
   try { savedUxMode = localStorage.getItem(UX_MODE_KEY) || 'simple'; } catch (e) { /* 隐私模式读不了 */ }
@@ -3513,6 +3594,7 @@ function selectTab(tab) {
   // r791：首次打开/刷新后版本页必须自己拉 details（闸门/审批人/可回滚），
   // 不能等跑完一次分析或反馈才刷新。
   if (tab.dataset.panel === 'versions' && state.live) refreshVersions();
+  if (tab.dataset.panel === 'audit') initAuditLog();
 }
 
 /* ---------------- 事件与人工复核 ---------------- */
@@ -7555,6 +7637,256 @@ setInterval(() => {
   const _ep = $('panel-events');
   if (_ep && !_ep.hidden) { loadAlertEscalation(); loadIncidentLedger(); }
 }, 15000);
+
+/* ---------- r906：当前用户 + 退出 ---------- */
+function renderAccount(user) {
+  const box = $('accountBox');
+  if (!box) return;
+  if (!user) { box.hidden = true; return; }
+  const name = String(user.display_name || user.username || '当前用户').trim() || '当前用户';
+  $('accountAvatar').textContent = Array.from(name)[0] || '?';
+  $('accountName').textContent = name;
+  $('accountRole').textContent = '@' + (user.username || '—') + ' · ' +
+    ({owner:'OP', admin:'管理员', member:'成员'}[user.role] || '成员');
+  $('membersLink').hidden = false;
+  $('accountsLink').hidden = !(user.role === 'owner' || user.role === 'admin');
+  const ra = $('remoteAccessLink');
+  if (ra) ra.hidden = !((user.role === 'owner' || user.role === 'admin') &&
+    ['127.0.0.1', 'localhost'].includes(location.hostname));
+  const msg = $('accountMsg');
+  if (msg) { msg.hidden = true; msg.textContent = ''; }
+  box.hidden = false;
+}
+async function loadAccount() {
+  try {
+    const res = await fetch('/api/auth/status', { cache: 'no-store', headers: { 'Accept': 'application/json' } });
+    if (!res.ok) { renderAccount(null); return; }
+    const data = await res.json().catch(() => ({}));
+    renderAccount(data && data.user ? data.user : null);
+  } catch (e) {
+    renderAccount(null);
+  }
+}
+async function logoutAccount() {
+  const btn = $('logoutBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/logout', { method: 'POST', cache: 'no-store', headers: { 'Accept': 'application/json' } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    renderAccount(null);
+    location.replace('/login');
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    const msg = $('accountMsg');
+    if (msg) { msg.textContent = '退出失败：' + (e.message || '未知错误') + '，请重试'; msg.hidden = false; }
+  }
+}
+
+/* ---------- r906：操作日志（最近窗口） ---------- */
+const r906Audit = {
+  items: [], seen: new Set(), lastId: 0, fresh: new Set(),
+  paused: false, loading: false, busy: false, loaded: false,
+  bound: false, timer: null, freshTimer: null,
+};
+
+function auditStatus(text, kind) {
+  const e = $('auditStatus');
+  if (!e) return;
+  e.textContent = text;
+  e.className = 'audit-status hint' + (kind ? ' ' + kind : '');
+}
+function auditTime(v) {
+  if (!v) return '—';
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? String(v) : d.toLocaleString('zh-CN', { hour12: false });
+}
+function auditActor(a) {
+  if (!a) return '未登录/系统';
+  if (typeof a === 'string') return a;
+  return a.display_name || a.username || '未知用户';
+}
+function auditTarget(t) {
+  if (!t) return '';
+  if (typeof t === 'string') return t;
+  return t.label || [t.type, t.id].filter(Boolean).join(':');
+}
+function renderAudit() {
+  const box = $('auditList');
+  if (!box) return;
+  if (!r906Audit.items.length) { box.innerHTML = '<p class="empty">暂无操作记录。</p>'; return; }
+  box.innerHTML = r906Audit.items.slice()
+    .sort((a, b) => Number(b.id) - Number(a.id))          // API 升序 → UI 最新在上
+    .map(it => {
+      const failed = it.result === 'error';
+      const resultText = it.result === 'ok' ? '成功' : (it.result === 'error' ? '失败' : (it.result || ''));
+      const target = auditTarget(it.target);
+      const http = (it.status !== null && it.status !== undefined && it.status !== '') ? 'HTTP ' + it.status : '';
+      const meta = [
+        [it.event, it.action].filter(Boolean).map(esc).join(' / '),
+        target ? '对象：' + esc(target) : '',
+        http
+      ].filter(Boolean).join(' · ');
+      const badge = resultText
+        ? `<span class="audit-badge${failed ? ' fail' : ''}">${esc(resultText)}</span>` : '';
+      return `<article class="audit-row${r906Audit.fresh.has(Number(it.id)) ? ' is-new' : ''}" data-audit-id="${esc(it.id)}">
+        <time class="audit-time" datetime="${esc(it.ts || '')}">${esc(auditTime(it.ts))}</time>
+        <div class="audit-main">
+          <div class="audit-who">${esc(auditActor(it.actor))}</div>
+          <div class="audit-act">${esc(it.summary || '—')}</div>
+          <div class="audit-meta">${meta}${badge}</div>
+        </div>
+      </article>`;
+    }).join('');
+}
+async function fetchAuditPage(after) {
+  const q = new URLSearchParams({ limit: '100' });
+  if (Number(after) > 0) q.set('after', String(Number(after)));
+  return api('/api/audit/recent?' + q.toString());
+}
+async function loadAuditInitial() {
+  if (r906Audit.loading || r906Audit.busy) return;
+  r906Audit.loading = true;
+  auditStatus('正在读取操作日志…');
+  try {
+    const d = await fetchAuditPage(0);                     // 无 after：最近 N 条（升序）
+    const rows = (Array.isArray(d.items) ? d.items : []).slice()
+      .sort((a, b) => Number(a.id) - Number(b.id));
+    r906Audit.items = rows.length > 500 ? rows.slice(-500) : rows;
+    r906Audit.seen = new Set(r906Audit.items.map(x => Number(x.id)));
+    r906Audit.lastId = r906Audit.items.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0);
+    r906Audit.fresh.clear();
+    r906Audit.loaded = true;
+    renderAudit();
+    const list = $('auditList');
+    if (list) list.scrollTop = 0;                           // 最新在上 → 自动滚到顶部
+    auditStatus(rows.length
+      ? `最近 ${r906Audit.items.length} 条 · 等待新记录` + (d.has_older ? ' · 还有更早记录未加载' : '')
+      : '暂无操作记录。', d.has_older ? 'warn' : '');
+  } catch (e) {
+    auditStatus('暂时读不到操作日志：' + (e.message || '未知错误') + '。稍后会自动重试，也可点「刷新」。', 'err');
+    if (!r906Audit.items.length) $('auditList').innerHTML = '<p class="empty">读取失败，稍后重试。</p>';
+  } finally { r906Audit.loading = false; }
+}
+async function pollAudit() {
+  if (!r906Audit.loaded || r906Audit.paused || r906Audit.busy || r906Audit.loading) return;
+  const panel = $('panel-audit');
+  if (!panel || panel.hidden || document.hidden) return;
+  r906Audit.busy = true;
+  let added = 0, hasMore = false;
+  try {
+    for (let page = 0; page < 4; page++) {                 // 每轮最多翻 4 页，余下下个周期继续
+      const d = await fetchAuditPage(r906Audit.lastId);    // 只用已收到末条 id，不跳 latest_id
+      const rows = (Array.isArray(d.items) ? d.items : []).slice()
+        .sort((a, b) => Number(a.id) - Number(b.id));
+      let got = 0;
+      for (const it of rows) {
+        const id = Number(it.id);
+        if (!Number.isFinite(id) || id <= r906Audit.lastId || r906Audit.seen.has(id)) continue;
+        r906Audit.items.push(it);
+        r906Audit.seen.add(id);
+        r906Audit.fresh.add(id);
+        r906Audit.lastId = Math.max(r906Audit.lastId, id);
+        got++; added++;
+      }
+      hasMore = d.has_more === true;
+      if (!hasMore) break;
+      if (!got) { hasMore = false; break; }                // 满页却无新增：不死循环
+    }
+    if (r906Audit.items.length > 500) r906Audit.items = r906Audit.items.slice(-500);
+    if (added) {
+      renderAudit();
+      const list = $('auditList');
+      if (list) list.scrollTop = 0;                        // 自动滚动：新事件在最上
+      clearTimeout(r906Audit.freshTimer);
+      r906Audit.freshTimer = setTimeout(() => { r906Audit.fresh.clear(); renderAudit(); }, 5000);
+    }
+    auditStatus(`已是最新 · 共显示 ${r906Audit.items.length} 条` +
+      (hasMore ? ' · 还有更多未取完，下次刷新继续' : ''), hasMore ? 'warn' : '');
+  } catch (e) {
+    auditStatus('更新失败，将自动重试：' + (e.message || '未知错误') + '。已有记录保留。', 'err');
+  } finally { r906Audit.busy = false; }
+}
+function initAuditLog() {
+  if (!r906Audit.bound) {
+    r906Audit.bound = true;
+    $('auditPause').addEventListener('click', () => {
+      r906Audit.paused = !r906Audit.paused;
+      $('auditPause').setAttribute('aria-pressed', String(r906Audit.paused));
+      $('auditPause').textContent = r906Audit.paused ? '继续' : '暂停';
+      auditStatus(r906Audit.paused ? '已暂停（列表不更新；继续后补取新记录）'
+        : (r906Audit.loaded ? `已是最新 · 共显示 ${r906Audit.items.length} 条` : '正在恢复…'), r906Audit.paused ? 'warn' : '');
+      if (!r906Audit.paused) (r906Audit.loaded ? pollAudit() : loadAuditInitial());
+    });
+    $('auditRefresh').addEventListener('click', () => {
+      if (r906Audit.loading || r906Audit.busy) return;
+      loadAuditInitial();                                  // 重新取最近 N 条（暂停时也可手动刷新）
+    });
+  }
+  if (!r906Audit.timer) {
+    r906Audit.timer = setInterval(() => {
+      const panel = $('panel-audit');
+      if (r906Audit.paused || document.hidden || !panel || panel.hidden) return;
+      if (r906Audit.loaded) pollAudit(); else loadAuditInitial();   // 初次失败也每 5s 重试
+    }, 5000);
+  }
+  if (!r906Audit.loaded) { if (!r906Audit.loading) loadAuditInitial(); }
+  else if (!r906Audit.paused) pollAudit();
+}
+
+/* ---------- r906：全局 fetch 包装：非安全方法自动带 CSRF ---------- */
+(function () {
+  const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
+  if (!nativeFetch) return;
+  function readCookie(name) {
+    const parts = String(document.cookie || '').split(';');
+    for (const part of parts) {
+      const i = part.indexOf('=');
+      if (i < 0) continue;
+      if (part.slice(0, i).trim() !== name) continue;
+      const raw = part.slice(i + 1).trim();
+      try { return decodeURIComponent(raw); } catch (e) { return raw; }
+    }
+    return '';
+  }
+  function requestMethod(input, init) {
+    let method = init && init.method;
+    if (method === undefined || method === null || method === '') {
+      method = (input && typeof input === 'object' && typeof input.method === 'string') ? input.method : 'GET';
+    }
+    return String(method || 'GET').toUpperCase();
+  }
+  let redirectingToLogin = false;
+  function handleAccount401(resp) {
+    if (!resp || resp.status !== 401 || redirectingToLogin) return;
+    let code = '';
+    const check = resp.clone().json().catch(() => ({}));
+    check.then(data => {
+      code = String((data && data.error_code) || '');
+      if (code && code !== 'account_auth_required' && code !== 'account_password_change_required') return;
+      if (redirectingToLogin) return;
+      redirectingToLogin = true;
+      const next = (location.pathname || '/') + (location.search || '');
+      location.assign('/login?next=' + encodeURIComponent(next));
+    });
+  }
+  window.fetch = function (input, init) {
+    const method = requestMethod(input, init);
+    if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+      return nativeFetch(input, init).then(resp => { handleAccount401(resp); return resp; });
+    }
+    const token = readCookie('labscope_csrf');
+    if (!token) return nativeFetch(input, init).then(resp => { handleAccount401(resp); return resp; });
+    const headers = new Headers();
+    // 合并 Request 自带的 headers 与 init.headers（init 优先）；已有 X-CSRF-Token 则保留，不重复加
+    const reqHeaders = (input && typeof input === 'object' && input.headers) ? input.headers : null;
+    if (reqHeaders) new Headers(reqHeaders).forEach((value, key) => headers.set(key, value));
+    if (init && init.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    if (!headers.has('X-CSRF-Token')) headers.set('X-CSRF-Token', token);
+    return nativeFetch(input, Object.assign({}, init || {}, { headers }))
+      .then(resp => { handleAccount401(resp); return resp; });
+  };
+})();
 
 boot();
 </script>

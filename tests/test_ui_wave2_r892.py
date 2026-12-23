@@ -561,7 +561,7 @@ def test_gui_static_wires_all_wave2_entries():
                    'id="panel-stream"', 'id="tab-records"', 'id="panel-records"',
                    'aria-label="模型评测"', 'aria-label="监控流"', 'aria-label="分析记录"'):
         assert needle in html, f"缺少入口：{needle}"
-    assert html.count('role="tab"') == 12
+    assert html.count('role="tab"') == 13  # r906 新增「操作日志」
 
     # P0-1 多模型管理：三块 + Key 安全文案 + 全 CRUD 接线
     for needle in ("多模型 / API Key 管理", "我们不给 Key", "configs/llm_profiles.json",

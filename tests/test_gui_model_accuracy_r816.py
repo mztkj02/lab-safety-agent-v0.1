@@ -656,8 +656,8 @@ def test_gui_has_model_accuracy_and_fusion_dialog_skeleton():
     assert '<div class="dialog-body" id="modelRefBody" aria-live="polite">' in html
     assert 'id="modelRefRefresh"' in html and '识别准确率 / 融合来源' in html
 
-    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；入口仍挂到现有 AI 透明/设置里。
-    assert html.count('role="tab"') == 12
+    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；r906 再加「操作日志」= 13。
+    assert html.count('role="tab"') == 13
     assert html.count('id="openModelRef"') == 0
     assert "$('settingsOpenModelRef').addEventListener('click', openModelRef)" in html
     assert "$('aiOverviewModelRef').addEventListener('click', () => { closeAiOverview(); openModelRef(); })" in html

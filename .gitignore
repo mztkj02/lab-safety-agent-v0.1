@@ -122,6 +122,16 @@ configs/llm_profiles.json.*
 # r904 远程访问：只存 PBKDF2 摘要与会话密钥，绝不入库
 configs/remote_access_r904.json
 configs/remote_access_r904.json.*
+# r905 远程访问通道选择（运行时设置，含原子写临时文件与备份）
+configs/remote_access_r905_settings.json
+configs/remote_access_r905_settings.json.*
+configs/remote_access_r905_settings.json.tmp*
+configs/remote_access_r905_settings.json.bak*
+# r906 多账号：账号库 + 统一操作审计库（运行时数据，绝不入库）
+configs/accounts_r906.sqlite3
+configs/accounts_r906.sqlite3-*
+reports/audit_r906.sqlite3
+reports/audit_r906.sqlite3-*
 
 # R9-A-04: knowledge_base cross-process lock
 knowledge/.lab_kb.lock

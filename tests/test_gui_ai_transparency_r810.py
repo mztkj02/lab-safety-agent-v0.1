@@ -220,8 +220,8 @@ def test_gui_has_first_screen_vision_guide_and_ai_transparency_dialogs():
     ):
         assert handler in html, f"缺少前端接线：{handler}"
 
-    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；总览仍用对话框呈现。
-    assert html.count('role="tab"') == 12
+    # r892 第二波新增 模型评测 / 监控流 / 分析记录 3 个侧栏 tab（共 12 个）；r906 再加「操作日志」= 13。
+    assert html.count('role="tab"') == 13
 
     # 两个新对话框都有关闭按钮、可访问名称与可滚动内容；移动端宽度不得溢出。
     assert 'dialog id="aiGuide" class="ai-dialog" aria-labelledby="aiGuideTitleDlg"' in html
