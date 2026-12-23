@@ -303,7 +303,8 @@ child/`SAFETY_REMOTE_PROXY_CHANNEL`。
 不要动生产 DB。`.gitignore` 已忽略上述运行文件；提交时只 `git add` 指定文件。
 
 **本机历史试探记录**：`D:\XHHinfo\tmp\labscope_admin_r906_secret.txt` 曾保存过
-管理员初始密码（交付后应删）。`D:\XHHinfo\tmp\r906_fresh_sim_backup_035930` 是
+管理员初始密码，已于本次交付清理时删除（如再发现同类临时 secret 文件也应删）。
+`D:\XHHinfo\tmp\r906_fresh_sim_backup_035930` 是
 全新建模前的生产账户/审计备份（如存在）；不要在没读清来源时覆盖它。
 `D:\XHHinfo\tmp\r906_fresh_sim.py*` 是全新安装流程的模拟脚本/结果，不是生产组件。
 
