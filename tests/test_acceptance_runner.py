@@ -54,7 +54,9 @@ def _make_images(root: Path, count: int = 5) -> Path:
     directory = root / "frames"
     directory.mkdir()
     for index in range(count):
-        cv2.imwrite(str(directory / f"{index:03d}.png"), np.zeros((768, 1024, 3), dtype=np.uint8))
+        ok, image = cv2.imencode(".png", np.zeros((768, 1024, 3), dtype=np.uint8))
+        assert ok
+        (directory / f"{index:03d}.png").write_bytes(image.tobytes())
     return directory
 
 

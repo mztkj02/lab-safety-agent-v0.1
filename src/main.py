@@ -391,9 +391,42 @@ def cmd_serve(args) -> None:
     sys.path.insert(0, str(PROJECT_ROOT))
     from app.server import create_app  # noqa: PLC0415
 
+    import os
+    local_unlock = os.environ.pop("LABSCOPE_LOCAL_UNLOCK", "") == "1"
+    if local_unlock:
+        import socket
+        import webbrowser
+        from http.client import HTTPConnection
+        from werkzeug.serving import make_server
+        from secret_store_r896 import prepare_local_vault
+
+        host = "127.0.0.1"
+        url = f"http://{host}:{args.port}/"
+        with socket.socket() as probe:
+            probe.settimeout(0.5)
+            busy = probe.connect_ex((host, args.port)) == 0
+        if busy:
+            conn = HTTPConnection(host, args.port, timeout=5)
+            try:
+                conn.request("GET", "/api/status")
+                status = json.loads(conn.getresponse().read(1048576))
+                if not {"backend", "strategy", "local_weights"}.issubset(status):
+                    raise ValueError
+            except (OSError, ValueError, TypeError):
+                raise SystemExit(f"端口 {args.port} 已被占用或服务未响应，请检查后重新启动。")
+            finally:
+                conn.close()
+            webbrowser.open(url)
+            return
+        prepare_local_vault(PROJECT_ROOT)
+        app = create_app(PROJECT_ROOT)
+        with make_server(host, args.port, app, threaded=True) as server:
+            print(f"LabScope {url}  请最小化此窗口，关闭会停止服务。", flush=True)
+            webbrowser.open(url)
+            server.serve_forever()
+        return
     app = create_app(PROJECT_ROOT)
     print(f"启动服务：http://{args.host}:{args.port}")
-    print("浏览器打开该地址即可使用完整界面。")
     app.run(host=args.host, port=args.port, debug=args.debug)
 
 

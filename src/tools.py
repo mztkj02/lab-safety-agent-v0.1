@@ -250,7 +250,12 @@ class VideoFrameExtractor:
                 if not ok:
                     continue
                 out = output_dir / f"{video_path.stem}_frame_{len(saved) + 1:02d}.jpg"
-                if cv2.imwrite(str(out), frame):
+                encoded, buffer = cv2.imencode(".jpg", frame)
+                if encoded:
+                    try:
+                        out.write_bytes(buffer.tobytes())
+                    except OSError:
+                        continue
                     # fps 缺失（部分容器读不到）时退回按帧序号等分，
                     # 至少保证时间轴单调，不假装精确。
                     timestamp = pos / fps if fps > 0 else float(pos)

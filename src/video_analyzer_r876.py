@@ -268,7 +268,12 @@ def sample_frames(
         fh, fw = frame.shape[:2]
         index = len(frames)
         frame_path = out / f"f{index:05d}_t{ts:09.2f}.jpg"
-        if not cv2.imwrite(str(frame_path), frame, [int(cv2.IMWRITE_JPEG_QUALITY), int(jpeg_quality)]):
+        encoded, buffer = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), int(jpeg_quality)])
+        if not encoded:
+            continue
+        try:
+            frame_path.write_bytes(buffer.tobytes())
+        except OSError:
             continue  # 单帧写盘失败只丢该帧，不中断
         frames.append({
             "index": index,

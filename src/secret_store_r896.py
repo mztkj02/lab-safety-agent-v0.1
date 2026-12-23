@@ -20,7 +20,7 @@ KEYRING_PREFIX = "keyring:v1:"
 ENV_PREFIX = "env:v1:"
 KEYRING_SERVICE = "lab-safety-agent-v0.1"
 
-_PROTECTED_FAMILIES = ("dpapi:", "keyring:", "env:")
+_PROTECTED_FAMILIES = ("dpapi:", "keyring:", "env:", "vault:")
 
 
 class SecretStoreError(RuntimeError):
@@ -110,6 +110,71 @@ def _keyring_get(account: str) -> str:
     return str(value)
 
 
+VAULT_PREFIX = "vault:v1:"
+_vault = None
+
+
+def unlock_vault(password, existing=()):
+    """Unlock one local vault. Keep only the derived key in this process."""
+    global _vault
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+
+    if _vault is not None:
+        raise SecretStoreError("密钥库已解锁")
+    if len(password) < 12:
+        raise SecretStoreError("独立密码至少需要 12 个字符")
+    try:
+        salt = os.urandom(16)
+        if existing:
+            salt = base64.urlsafe_b64decode(existing[0].split(":")[2])
+        if len(salt) != 16:
+            raise ValueError
+        tag = VAULT_PREFIX + base64.urlsafe_b64encode(salt).decode("ascii") + ":"
+        kdf = Scrypt(salt=salt, length=32, n=2**17, r=8, p=1)
+        box = Fernet(base64.urlsafe_b64encode(kdf.derive(password.encode("utf-8"))))
+        for token in existing:
+            if not token.startswith(tag):
+                raise ValueError
+            box.decrypt(token[len(tag):].encode("ascii"))
+    except Exception:
+        raise SecretDecryptError("解锁失败，密码不正确或密文已损坏") from None
+    _vault = (tag, box)
+
+
+def prepare_local_vault(root):
+    import json
+    from getpass import getpass
+
+    tokens = []
+    for name in ("llm_config.json", "llm_profiles.json"):
+        path = root / "configs" / name
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            for entry in [data, *data.get("profiles", [])]:
+                token = str(entry.get("api_key") or "")
+                if token.startswith("vault:"):
+                    tokens.append(token)
+    if not tokens and os.name == "nt":
+        try:
+            if _dpapi(_dpapi(b"test", protect=True), protect=False) == b"test":
+                return
+        except Exception:
+            pass
+    if not tokens:
+        print("系统加密不可用。请新建独立密码，至少 12 个字符。请妥善保管，遗失后无法恢复密钥。")
+    while True:
+        password = getpass("解锁本地密钥库：" if tokens else "新建独立密码：")
+        if not tokens and password != getpass("请重复独立密码："):
+            print("两次输入不一致")
+            continue
+        try:
+            unlock_vault(password, tokens)
+            return
+        except SecretStoreError as err:
+            print(err)
+
+
 def protect_secret(secret: Any, *, account: str = "default") -> str:
     """Encrypt a plaintext secret and return a versioned token (empty stays empty)."""
     text = str(secret or "")
@@ -123,6 +188,9 @@ def protect_secret(secret: Any, *, account: str = "default") -> str:
             return DPAPI_PREFIX + base64.urlsafe_b64encode(blob).decode("ascii")
         except Exception:
             pass  # fall through to keyring if DPAPI is unavailable
+    if _vault is not None:
+        tag, box = _vault
+        return tag + box.encrypt(text.encode("utf-8")).decode("ascii")
     _keyring_set(text, str(account or "default"))
     return KEYRING_PREFIX + str(account or "default")
 
@@ -136,6 +204,14 @@ def unprotect_secret(stored: Any, *, account: str = "default") -> str:
     token = str(stored or "").strip()
     if not token:
         return ""
+    if token.startswith(VAULT_PREFIX):
+        if _vault is None or not token.startswith(_vault[0]):
+            raise SecretDecryptError("请通过 start_local_8023.cmd 解锁本地密钥库")
+        tag, box = _vault
+        try:
+            return box.decrypt(token[len(tag):].encode("ascii")).decode("utf-8")
+        except Exception:
+            raise SecretDecryptError("密钥库密文无法解密") from None
     if token.startswith(DPAPI_PREFIX):
         if os.name != "nt":
             raise SecretDecryptError("DPAPI 密文只能在原来的 Windows 用户下解密")
