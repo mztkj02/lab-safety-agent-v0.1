@@ -66,10 +66,12 @@ python scripts/bootstrap.py          # 建 .venv、装依赖、复制 .env、跑
 ```
 
 - 也可以用 `start_gui.bat`（或 `start_gui.ps1 -Port 8001`）。
+- 全部依赖见 `requirements.txt`（`bootstrap.py` 会读取它并安装到 `.venv`）：flask、opencv-python、pillow、onnxruntime、rapidocr-onnxruntime、ultralytics、pytest、cryptography。只有跑本地 YOLO 才需要 ultralytics；不装第三方包也能用标准库跑模拟流程。
 - 没填 Key 也能跑：系统会进入模拟模式，界面和报告都明确标 `simulated`，不会冒充真实结论。
 - 填 Key：`.env` 里设 `SAFETY_LLM_API_KEY`（也支持在界面「模型设置」里填，多档案存储）。
 - 可选：`pip install ultralytics`，本地 YOLO 才生效。
 - 常见问题：务必用 `.venv\Scripts\python.exe`；`401/403` 是 Key 错或过期；连续 `429` 是模型侧限流。
+- 远程访问（单专属密钥，经 Cloudflare 隧道）：[`docs/REMOTE_ACCESS_r904.md`](docs/REMOTE_ACCESS_r904.md)（默认关闭，需 `SAFETY_REMOTE_ACCESS=1`）。
 
 ### 典型 API
 

@@ -55,6 +55,7 @@ from pipeline import IMAGE_SUFFIXES, VIDEO_SUFFIXES, SafetyAnalysisPipeline  # n
 from ppe_exemption_policy import apply_ppe_exemption_to_findings  # noqa: E402
 from models import EFFECTIVE_STATUSES  # noqa: E402
 from risk_coverage_policy import apply_coverage_to_findings  # noqa: E402
+import remote_access_r904  # noqa: E402  r904 单专属密钥远程访问（默认关闭）
 from runtime import PoolCapacityError, PoolClosedError, PipelinePool, PoolTimeoutError  # noqa: E402
 from self_evolution import (  # noqa: E402
     analyze_cases,
@@ -1854,6 +1855,10 @@ def create_app(project_root: Path | None = None) -> Flask:
         # 旧写法 (origin_host and ...) 会把它当「没有 Origin」放过。有 Origin 就必须是允许的主机。
         if host not in allowed_hosts or (origin is not None and (not origin_host or origin_host.lower() not in allowed_hosts)):
             return jsonify({"ok": False, "error": "Host/Origin 不在允许列表"}), 403
+
+    # r904: 单专属密钥远程访问（仅 SAFETY_REMOTE_ACCESS=1 时启用；默认不改变本地行为）。
+    # 放在 Host/Origin 白名单之后：先校验 Host/Origin，再校验会话。
+    remote_access_r904.install_remote_access(app, project_root)
 
     # ------------------------------------------------------------ 基础页面
 
