@@ -1822,6 +1822,21 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
   <div class="dialog-foot"><span class="pt-editor-hint">用户模板保存在 configs/prompt_templates.json 的 user_templates 中；内置模板只读。</span><button type="button" class="primary" data-close>完成</button></div>
 </dialog>
 
+<dialog id="mustChangePwd" aria-labelledby="mustChangeTitle" aria-describedby="mustChangeDesc">
+  <div class="dialog-head"><h2 id="mustChangeTitle">先设置自己的密码</h2></div>
+  <form id="mustChangeForm" class="dialog-body">
+    <p id="mustChangeDesc">管理员给你的是临时密码。改密后才能继续使用 LabScope，其他设备上的旧会话会退出。</p>
+    <label class="field">当前密码<input id="mustChangeCurrent" type="password" autocomplete="current-password" required></label>
+    <label class="field">新密码（至少 12 个字符）<input id="mustChangeNew" type="password" autocomplete="new-password" minlength="12" required></label>
+    <label class="field">再输入一次新密码<input id="mustChangeAgain" type="password" autocomplete="new-password" minlength="12" required></label>
+    <p id="mustChangeMsg" role="alert" style="color:#b42318;min-height:22px"></p>
+    <div class="dialog-foot" style="padding:12px 0 0">
+      <button type="button" class="ghost" id="mustChangeLogout">退出登录</button>
+      <button type="submit" class="primary" id="mustChangeSubmit">保存新密码并继续</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 const state = {
   file: null, report: null, live: false, versions: [],
@@ -2342,10 +2357,10 @@ function clearReport() {
   for (const id of ['dlMd','dlJson','twinBtn','fbBtn','dlPdf']) $(id).disabled=true;
   if(state.file){
     setStatus('素材就绪','ready');
-    setWaiting('素材已就绪','确认分析场景后，点击“运行分析”');
+    setWaiting('素材已就绪','先确认模型可用、选好分析场景，再点“运行分析”。');
   }else{
     setStatus('等待分析');
-    setWaiting('暂无分析结果','选择素材并运行分析，结果将在这里显示');
+    setWaiting('暂无分析结果','第一次用：先在“模型与接口”确认模型可用，再选一张图片或一段视频，点“运行分析”。结果会显示在这里。');
   }
 }
 function beginAnalysis(){
@@ -2461,7 +2476,8 @@ function bindWorkspace() {
 
 /* ---------------- 启动 ---------------- */
 async function boot() {
-  loadAccount();
+  const initialUser = await loadAccount();
+  if (initialUser && initialUser.must_change_password) { lockInput(true); return; }
   // r877：简单模式是默认；用户切到专家模式后写 localStorage，下次打开保持。
   let savedUxMode = 'simple';
   try { savedUxMode = localStorage.getItem(UX_MODE_KEY) || 'simple'; } catch (e) { /* 隐私模式读不了 */ }
@@ -5168,7 +5184,7 @@ async function runAnalysis() {
   btn.setAttribute('aria-busy', 'true');
   btn.innerHTML = '<span class="spin"></span> 分析中…';
   selectTab($('tab-result'));
-  $('resultBanner').innerHTML = '<div class="banner info" role="status">正在分析，可能需要几十秒；请勿重复提交。</div>';
+  $('resultBanner').innerHTML = '<div class="banner info" role="status">正在分析，可能需要几十秒。可看上方已用时间；不想等可以点「取消等待」，稍后到「分析记录」查看。</div>';
 
   const fd = new FormData();
   fd.append('file', state.file);
@@ -5188,11 +5204,17 @@ async function runAnalysis() {
   state.analyzeAbort = controller;
   state.analyzeTimedOut = false;
   let analyzeTimer = null;
+  let analyzeTick = null;
   if (controller) {
     $('runCancel').hidden = false;
     analyzeTimer = setTimeout(() => {
       if (state.analyzeAbort === controller) { state.analyzeTimedOut = true; controller.abort(); }
     }, 600000);
+    const startedAt = Date.now();
+    analyzeTick = setInterval(() => {
+      if (state.analyzeAbort !== controller) return;
+      $('progress').textContent = '分析中 · 已用 ' + Math.floor((Date.now() - startedAt) / 1000) + ' 秒';
+    }, 1000);
   }
   try {
     const opts = { method: 'POST', body: fd };
@@ -5216,6 +5238,7 @@ async function runAnalysis() {
     }
   } finally {
     if (analyzeTimer) clearTimeout(analyzeTimer);
+    if (analyzeTick) clearInterval(analyzeTick);
     state.analyzeAbort = null;
     $('runCancel').hidden = true;
     btn.disabled = false;
@@ -7660,12 +7683,47 @@ function renderAccount(user) {
 async function loadAccount() {
   try {
     const res = await fetch('/api/auth/status', { cache: 'no-store', headers: { 'Accept': 'application/json' } });
-    if (!res.ok) { renderAccount(null); return; }
+    if (!res.ok) { renderAccount(null); return null; }
     const data = await res.json().catch(() => ({}));
-    renderAccount(data && data.user ? data.user : null);
+    const user = data && data.user ? data.user : null;
+    renderAccount(user);
+    if (user && user.must_change_password) openMustChangePwd();
+    return user;
   } catch (e) {
     renderAccount(null);
+    return null;
   }
+}
+let mustChangePwdBound = false;
+function openMustChangePwd() {
+  const dlg = $('mustChangePwd');
+  if (!dlg) return;
+  if (!mustChangePwdBound) {
+    mustChangePwdBound = true;
+    dlg.addEventListener('cancel', e => e.preventDefault());
+    $('mustChangeLogout').addEventListener('click', logoutAccount);
+    $('mustChangeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = $('mustChangeMsg'), btn = $('mustChangeSubmit');
+      const cur = $('mustChangeCurrent').value, nw = $('mustChangeNew').value, again = $('mustChangeAgain').value;
+      msg.textContent = '';
+      if (nw !== again) { msg.textContent = '两次输入的新密码不一致。'; $('mustChangeAgain').focus(); return; }
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/change_password', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ current_password: cur, new_password: nw }) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || ('修改失败（HTTP ' + res.status + '）'));
+        dlg.close();
+        location.replace('/');
+      } catch (err) {
+        msg.textContent = err.message || '修改失败，请稍后重试。';
+        btn.disabled = false;
+      }
+    });
+  }
+  if (!dlg.open) dlg.showModal();
+  setTimeout(() => $('mustChangeCurrent').focus(), 0);
 }
 async function logoutAccount() {
   const btn = $('logoutBtn');
@@ -7704,7 +7762,8 @@ function auditTime(v) {
 function auditActor(a) {
   if (!a) return '未登录/系统';
   if (typeof a === 'string') return a;
-  return a.display_name || a.username || '未知用户';
+  const name = a.display_name || a.username || '未知用户';
+  return a.username && name !== a.username ? name + ' (@' + a.username + ')' : name;
 }
 function auditTarget(t) {
   if (!t) return '';

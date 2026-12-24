@@ -540,10 +540,10 @@ __OWNER_ROLE_JS__
         resetInput.disabled = true;
         resetBtn.disabled = true;
         try {
-          await api('POST', endpointFor(user) + '/reset_password', { password: password });
+          await api('POST', endpointFor(user) + '/reset_password', { password: password, must_change_password: true });
           resetInput.value = '';
           details.open = false;
-          showFlash('已重置 ' + user.username + ' 的密码；该账号原有会话已失效。', 'ok');
+          showFlash('已重置 ' + user.username + ' 的密码；原有会话已失效，对方下次登录须先改密。', 'ok');
           await loadAccounts();
         } catch (err) {
           if (!err.redirected) showFlash(err.message || '重置密码失败，请重试。', 'error');
@@ -631,7 +631,7 @@ __CREATE_ROLE_JS__
       showCreateMsg('临时密码至少需要 12 个字符（你输入了 ' + password.length + ' 个字符），现在还不能创建。', 'error');
       return;
     }
-    var payload = { username: username, password: password };
+    var payload = { username: username, password: password, must_change_password: true };
 __CREATE_ROLE_PAYLOAD__
     if (displayName) payload.display_name = displayName;
     createBtn.disabled = true;
@@ -643,7 +643,7 @@ __CREATE_ROLE_PAYLOAD__
       formEl.reset();
       formEl.elements.password.value = '';
 __CREATE_ROLE_RESET__
-      showCreateMsg('已创建账号 ' + username + '。请妥善转交临时密码，页面不会再次显示。', 'ok');
+      showCreateMsg('已创建账号 ' + username + '。请转交临时密码；对方首次登录须先改密，页面不会再次显示。', 'ok');
       if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) formEl.elements.username.focus();
       await loadAccounts();
     } catch (err) {
