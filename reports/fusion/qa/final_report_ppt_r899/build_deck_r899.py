@@ -933,6 +933,22 @@ assert len(NOTES) == len(prs.slides), (len(NOTES), len(prs.slides))
 for i, sl in enumerate(prs.slides):
     sl.notes_slide.notes_text_frame.text = NOTES[i]
 
+# 致谢页固定放最后：把原第 34 页（结语/致谢）移到末尾，随后统一重编号页脚。
+import re
+_sld_ids = list(prs.slides._sldIdLst)
+assert len(_sld_ids) == TOTAL_SLIDES
+_thanks_id = _sld_ids[33]  # 原本的第 34 页「谢谢！欢迎老师和同学们提问」
+prs.slides._sldIdLst.remove(_thanks_id)
+prs.slides._sldIdLst.append(_thanks_id)
+for _page_no, _slide in enumerate(prs.slides, 1):
+    for _shape in _slide.shapes:
+        if not getattr(_shape, 'has_text_frame', False):
+            continue
+        _txt = _shape.text_frame.text.strip()
+        if re.fullmatch(r'\d{2} / 36', _txt):
+            _run = _shape.text_frame.paragraphs[0].runs[0]
+            _run.text = '%02d / 36' % _page_no
+
 prs.save(OUT)
 print('saved', OUT, 'slides', len(prs.slides))
 print('notes chars', sum(len(n) for n in NOTES))
