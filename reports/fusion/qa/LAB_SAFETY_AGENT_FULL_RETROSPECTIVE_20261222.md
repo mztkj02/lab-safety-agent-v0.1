@@ -2,6 +2,8 @@
 
 **最终主文档 · `LAB_SAFETY_AGENT_FULL_RETROSPECTIVE_20261222`**
 
+> **r906 最新补记（2026-12-24 04:15，Asia/Shanghai）｜先看 §17。** 交付多账号账密登录、OP/管理员/成员三层权限、多端会话、在线名单、统一操作审计、首次空库 OP 向导与远程通道加固。**r906 专项 98 passed**；**全量 4,490 passed / 2 skipped / 7 failed**（6 个旧基线失败 + 1 个负载偶发，隔离重跑 1 passed），**不是全绿**。Token 04:15 快照 **19,889,295,522（19.89B）/79,010 条 /1,007 会话（子智能体 995）**。整体仍 **NO-GO**，无独立验收。
+
 > **v2.2 最新（2026-12-22 08:10）｜先看 §15.6。** 用户追加真测：**本地 MediaMTX RTSP 协议实测通过**（非真摄像头；3 帧、stop 0.26s、但按含建连墙钟 fps=0.506 的 `meets_1fps=false` 如实记录）；**VLM 默认 `/api/analyze` multi_agent 全链成功**：glm-4v-flash 真实 5 次调用、13,071 tokens、36.39s、HTTP 200、无 fallback/analysis_errors。**最终全量 4294 passed / 2 skipped / 6 warnings in 193.58s**。已 push `origin/1221night`。
 
 > **v2.1 最新（2026-12-22 07:50）｜先看 §15.5。** 用户 07:13 点名的 1–5 项已做：UI4-18 旧报告/PDF 回填、UI1-02 retention 自动清理、真浏览器 E2E、真 VLM E2E（glm-4v-flash）、模拟流 E2E；并修 r930 遗留 EA-11。**最终 4293 passed / 2 skipped / 6 warnings，证据链 135 passed / 0 xfailed，代码 HEAD `dab1725`。** 下方 v2.0 增补（04:00）保留为上一时点。
@@ -2562,6 +2564,106 @@ git show --stat --oneline 2edce92
 - 增量全部来自 commandcode / `deepseek/deepseek-v4.1-flash`：33,315 → 33,691 条，7,455,924,709 → 7,546,383,524 tokens；其余 21 组 provider×model 不变。
 - 其他不变：8 家 provider、22 组 model；前 3 名占 87.2%、前 5 名 96.7%；最大消息时间 2026-12-23 00:44:53；扫描 1,100 个会话文件，去重 160 条。
 - 结题汇报同步：第 20 页（一张图看全）加了一行「内置权重」；第 24 / 25 / 26 页数字更新为 00:45 快照，第 24 页「tokens 开发用量」→「tokens 总消耗」、第 26 页「TOKEN 总量」→「TOKEN 总消耗」。共 34 页不变。
+
+## 17. r906 增补（2026-12-24 04:15）：从单人演示到多账号可审计
+
+> 本节是 2026-12-24 的补记，不改写 §0–§16 的 12-22 / 12-23 历史截点。前文里的 19.26B、76,618 条、994 会话、4,294 passed 等都是当时快照；**最新口径以本节为准**。整体结论未变：**仍是 NO-GO，未取得独立验收**。r906 增加的是可用性、权限与可审计性，不是准确率。
+
+### 17.1 这轮交付了什么
+
+2026-12-23 晚到 12-24 凌晨，在原有单机演示版上完成了 r906：多账号账密登录、OP（owner）/管理员（admin）/成员（member）三层角色、多端会话、在线名单、全链路操作审计、本地管理的远程访问通道预设，以及首次安装的空库 OP 向导。r904 的共享单密钥与 r906 账号门禁互斥；普通 `main.py serve` 默认启用 r906，只有显式 `SAFETY_ACCOUNTS_R906=0` 才回到旧无账号模式。
+
+| 提交 | 内容 |
+|---|---|
+| `22739c7` | r906：多账号角色、审计日志、在线名单、隧道预设 |
+| `942b6b7` | 手机端创建账号的密码校验反馈移到按钮正下方 |
+| `fa46ee2` | r906 AI 接管手册与 README 指针 |
+| `5aba889` | 接管手册补记临时管理员密码文件已删除 |
+| `d955c00` | 汇报 PPT / 讲稿更新到 r906 + 04:15 token 快照；新增 `TOKEN_SNAPSHOT_r906.md/.json` |
+
+细节见 `docs/ACCOUNTS_r906.md` 与 `docs/AI_HANDOFF_r906.md`；本文只记复盘所需的终态和边界。
+
+### 17.2 角色与权限
+
+| 动作 | OP（owner） | 管理员（admin） | 成员（member） |
+|---|---|---|---|
+| 登录后使用业务、查看操作日志 / 实验室成员 | ✓ | ✓ | ✓ |
+| 新增 / 停用 / 重置密码 / 改显示名：普通成员 | ✓ | ✓ | ✗ |
+| 新增 / 管理 / 提升 / 撤销管理员 | ✓ | ✗ | ✗ |
+| 强制下线 | 管理员与成员 | 仅普通成员 | ✗ |
+| 写全局配置（模型与 Key、策略、偏好、模板、融合源、保留、远程访问等） | ✓ | ✗（403 `account_owner_required`） | ✗ |
+
+- 权限在存储层与服务层同时检查，不只是把按钮藏起来。
+- 不能创建第二 owner、不能自我禁用/降权/强制下线自己；最后一名启用的 owner 受事务保护。没有硬删除账号、没有 owner 转让 API、没有账号恢复邮箱。
+- 全局配置写仅 OP：`/api/settings`、`/api/prompt_templates`、`/api/fusion_sources`、`/api/profiles`、`/api/preferences`、`/api/promote`、`/api/rollback`、`/api/retention`、`/api/feedback-tuning`、`/api/remote-access`。业务写（分析、复核、纠错等）仍所有已登录角色可用。
+- 管理员创建账号时不能传 `role`；这是实现里容易踩的权限细节。
+
+### 17.3 会话、密码与首次启动
+
+- 账号库 `configs/accounts_r906.sqlite3`（users / sessions / meta）。密码 PBKDF2-HMAC-SHA256、600,000 次、16B 随机盐、最短 12 字符；错误提示统一，不暴露用户名是否存在。seed 中没有默认密码。
+- 会话表只存 `sha256(sid)` 的哈希；支持同账号多端同时在线（免费额度为 8 小时空闲 / 24 小时绝对上限，以配置为准）。改自己密码会撤销其他旧会话，但当前端自动续期；管理员重置密码会撤目标所有会话；强制下线只撤会话、不 bump session_version，可重新登录。
+- `/members` 在线名单 3 秒轮询，`online_devices` 是有效会话数，不等于物理设备数；它不是设备管理或定位。
+- **全新干净的安装**：没有账号库时，普通启动打开 `/login` 自动显示「首次使用：创建 OP（群主）」网页向导（用户名、显示名、两次密码）。只允许本机回环直连、严格同源且空库时才可 `POST /api/auth/setup`；成功后自动登录为唯一 owner。无需命令行、没有默认用户名/密码。
+- 手机端创建账号的校验反馈原来在顶部、可能被滚出屏幕；r906 把「密码至少需要 12 个字符（你输入了 N 个字符）」放到按钮正下方，失败不清空已填字段，成功后清空（`#create-msg` / `showCreateMsg`）。桌面 Edge 窄视口实测可见；同一 DOM/JS，手机布局由 CSS 单列，但不是实机手机测试。
+
+### 17.4 统一操作审计：谁做的，要写清楚
+
+- 独立库 `reports/audit_r906.sqlite3`，append-only trigger 禁止 UPDATE/DELETE；WAL。运行时还会生成 `configs/remote_access_r905_settings.json`，均为 gitignore 的运行文件。
+- `install_audit_r906()` 在 `after_request` 对**已登录**的 POST/PUT/PATCH/DELETE 自动记一条（含 4xx/5xx）。**匿名 401/403 不写自动审计**：否则任何匿名 POST 任意路径可无限灌库、把真实记录挤出最近列表；这是复审抓到的 P1，已修，改 guard 时不能回退。登录失败/限流等账号事件走 accounts 专用 sink。
+- 所有业务写请求的 actor / reviewer / confirmed_by / by 由 `_actor()` 从登录态 `g.user` 取，不再信任请求 JSON 里的 `reviewer` 等自报字段（accounts 关闭的旧模式才保留旧行为）。`_STATIC_ROUTE_SPECS` 覆盖 56 个唯一写 endpoint。
+- 字段保留操作人 id / username / 请求方法 / 路径 / 状态 / 结果 / 时间 / IP 等；不读请求 body/query 进入日志，details 白名单；测试确认无密码、哈希、cookie、CSRF、session token。
+- 已登录的任何角色都能读 `GET /api/audit/recent?after=<id>&limit<=200`；侧栏「操作日志」5 秒轮询刷新，支持增量拉取。没有删除 API，不要手工删审计；retention 不动审计库。
+- 已知 P2 边界：after_request 落审计不在业务事务内，崩溃/回滚窗口可能漏记或多记；过期 session 行不自动清理。
+
+### 17.5 远程访问与通道
+
+- 远程访问控制器来自 r905：页面与 `/api/remote-access/*` 只在 **8000 本机**注册；8011 隧道子进程带 `SAFETY_REMOTE_TUNNEL_CHILD=1`，不注册这些管理路由（公网访问 404）。controller 也检查 local-only；r906 的 accounts guard 再限 owner-only，所以实际只有 OP 在本机可开关。
+- 公网通道预设：Tunnelmole、localhost.run、Cloudflare；可记录与切换，切换后需重启实例生效。默认配置在运行时 `configs/remote_access_r905_settings.json`，不是干净包内容。
+- IP 信任按通道分别设定，不能「都信 XFF」：Tunnelmole 信 `X-Real-IP` / 最后一段 XFF；Cloudflare 用 `CF-Connecting-IP`；localhost.run 和未知通道不信转发头，退回真实对端地址。走错通道会重新打开 IP 伪造漏洞。
+- 免费隧道限制如实保留：Tunnelmole 免费地址可能自动带 IP；localhost.run 随机域名、免费轮换且拿不到真实转发 IP；Cloudflare quick tunnel 当时曾 429。不要承诺可指定子域名或稳定免费 HTTPS 域名。
+- 交付验收后服务已关闭，原生产账号/审计/通道设置从备份恢复；全新安装模拟数据在独立临时目录，不是生产库。
+
+### 17.6 安全复审与 P1 修复
+
+- r906 上线前经过 Kimi 多轮复核 + 独立只读安全复审：问题 → 修复 → 复验 → 最终 Kimi 结论 **可上线**（仍有已记录 P2）。已修的高优先问题包括但不限于：
+  1. **代理 IP 头可伪造**：旧的 `_client_ip` 信任客户端可透传的头，换 `X-Real-IP` / XFF 就能绕过登录限流、伪造审计 IP。修复后按通道设信，并用真实隧道的伪造头请求复验无效。
+  2. **匿名请求能灌审计**：匿名 POST 被 401 拒后，`after_request` 仍写审计行，可以不登录无限涨库、冲掉真实记录。修复后只有登录用户的写操作自动审计；实测匿名 401 前后审计行数不变。
+  3. **新通道沿用旧信任模型**：Cloudflare / localhost.run 行为不同，不能套用 Tunnelmole 的头信任规则；已按通道单独实现并测试。
+- 迭代中也修了登录锁定 DoS、会话撤销/重置路径异常等 P1；每轮 Kimi 复核确认前一轮修复。最终仍余 P2（例如 display_name 可重名、改密续期非原子、after_request 非事务、限流单进程内存、must_change_password 重点拦 API 但 /members 可能仍可读名单等），不把「可上线」说成「零缺陷」或「通过等保」。
+
+### 17.7 验证：r906 专项全过，但全量不是全绿
+
+- r906 专项（accounts、roles、admin page、sessions、integration、audit、remote access、channels 共 8 个测试文件）：**98 passed**。
+- 全新安装模拟（真实 Edge 空白 profile，临时移走生产账号/审计/通道配置后用普通 `main.py serve`、不设 SAFETY 环境变量）：`/login` 出现「首次使用：创建 OP（群主）」→ 实际输入 → 自动登录 owner；脚本继续走 **53 项检查全部 PASS**：新 OP 普通登录；未登录不再需 setup；OP 创建 admin/member；admin 只能管 member、创建 admin 403、普通成员 201；member 可读 /members、/accounts 与全局配置 403；同 admin 两个独立 session；改密码撤销旧会话/旧密码、当前端续期；强制下线；审计含 setup/login/create/change_password/force_logout 且无密码；页面含移动端提示节点。之后原生产数据已恢复。
+- 最新全量：**4,490 passed / 2 skipped / 7 failed**。7 failed 不是新功能回归：6 个为旧基线失败（`test_gui_high_risk_ppe_r773`、`test_gui_model_accuracy_r816`、`test_gui_refresh_r838`、`test_model_gateway_r816`、`test_repo_sanity::test_readme_data_paths_exist`、`test_ui_p1_round2_r896` 的 PPE 文案），另 1 个 `test_runtime_p2_r896::test_rt07_summary_and_progress_dropped_include_pool_queue_drops` 是负载下偶发、隔离重跑 **1 passed**。不能写「全量全绿」；旧文 §15.6 的 4,294 是 r906 前的结果。
+- 汇报材料已同步：`LabScope_结题报告_r906.pptx` 共 36 页（原 34 页 + 2 页 r906 增补），讲稿 r906 版 34 节、约 6,067 字、约 26.5 分钟。旧 r899/r903 文件保留为历史。
+
+### 17.8 Token / 子代理统计（2026-12-24 04:15 快照）
+
+与 00:45 旧快照同口径（DSH `session.v4.jsonl.zstd` 的 `assistant/message.data.usage`，按 message id 去重；不含 API 评测/生成媒体/直调调用，不是账单）：
+
+| 指标 | 00:45 旧快照 | **04:15 新快照** | 增量 |
+|---|---:|---:|---:|
+| 相关会话 | 994（主12 + 子982） | **1,007（主12 + 子995）** | +13，全部是 r906 子智能体 |
+| assistant 消息（有 usage，去重） | 76,618 | **79,010** | +2,392（新消息全部有 usage） |
+| inputTokens | 412,238,577 | **422,464,675** | +10,226,098 |
+| cacheReadTokens | 18,785,127,473 | **19,406,272,705** | +621,145,232 |
+| outputTokens | 58,454,178 | **60,558,142** | +2,103,964 |
+| **totalTokens** | **19,255,820,228（19.26B）** | **19,889,295,522（19.89B）** | **+633,475,294** |
+
+- 份额：input 2.12% / cacheRead **97.57%** / output 0.30%；前 3 组 85.8%、前 5 组 96.5%。
+- 按来源：主会话 **9,564,305,166**（48.09%）；子智能体 **10,324,990,356**（51.91%）。
+- 新增 2,392 条由 25 个会话产生；新增 13 个会话全部 `origin=subagent`, `delegationDepth=1`，主题是账号/审计/角色/通道/安全复核等；8 家 provider、22 组 provider×model 数量未变。
+- 增量主要来自 commandcode `deepseek/deepseek-v4.1-flash`（+282,409,022；34,995 条 / 7,828,792,546 总）、`deepseek/deepseek-v4.1-flash-fast`（+343,241,227；2,246 条 / 808,065,729 总，升到第 5）和 kimicode `k3.1-pro`（+7,825,045；3,335 条 / 526,830,816 总）。
+- 扫描当时 1,113 个 session 文件；旧表 22 组全量对照、新旧增量审计与完整方法见 `reports/fusion/qa/TOKEN_SNAPSHOT_r906.md` / `.json`。快照后仍有新对话，数字会继续涨，不同时点不可相加；cacheRead 高是开发用量结构，不是单次分析成本。
+
+### 17.9 仍未完成 / 不要说过头
+
+- **NO-GO 未变**：没有独立、干净的人工 gold 测试集，bbox AP50 0.3984（in-sample 上界）离 90% 硬线很远；风险漏报与监控流长测也无独立验收。r906 没有改善准确率，不应把它当成模型能力提升。
+- 全量还有 6 个旧基线失败 + 1 个负载偶发待清；r906 专项 98 和全新安装 53 项通过只证明本轮新增流程，不覆盖全部历史缺陷。
+- 默认服务是单机、内存限流、单进程假设；多 worker、真实高安全互联网服务、强审计合规都不是本轮交付。
+- r906 干净客户端包（轻量 19MB / 带 `models/*.pt` 327MB）是交付与清理动作，不改变仓库的 NO-GO 结论；模型权重、数据集和报告没有作为代码提交。
+- 仍然只把「已修 + 有测试」当作当前可复现状态；没有 push 回 `origin/1221night` 的改动不算交付。r906 上述提交当时已推送，且 `git ls-remote origin refs/heads/1221night` 已核对。
 
 <!-- END -->
 
