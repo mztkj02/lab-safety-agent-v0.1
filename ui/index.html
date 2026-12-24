@@ -74,6 +74,7 @@
   .review-card.high{border-left-color:#d55b54}
   .review-card.medium{border-left-color:#d69232}
   .review-card.low{border-left-color:#2d9d83}
+  .review-card.needs-review{background:#fffdf8}
   .review-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
   .review-card-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .review-card-title h3{font-size:16px;line-height:1.45}
@@ -82,6 +83,7 @@
   .review-evidence{font-size:13.5px;line-height:1.7;margin-top:10px;overflow-wrap:anywhere}
   .review-evidence b,.review-advice b{color:#42596b}
   .review-advice{color:#435a68;font-size:13px;line-height:1.65;margin-top:5px;overflow-wrap:anywhere}
+  #eventReviewHint b{color:#075f53}
   .review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #edf1f4}
   .review-actions button{min-height:40px}
   .review-actions .detail-action{margin-left:auto}
@@ -341,7 +343,7 @@
     background:linear-gradient(100deg,#f4fcfb,#fff 66%);box-shadow:0 3px 7px #223f5704,0 1px 2px #223f5704}
   .ux-start-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .ux-start-head>div{min-width:0}
-  .ux-start-head h2{font-size:16.5px;line-height:1.45}
+  .ux-start-head h2{display:block;font-size:16.5px;line-height:1.45}
   .ux-start-head p{font-size:12.5px;line-height:1.65;color:#4a6377;margin:3px 0 0;overflow-wrap:anywhere}
   .ux-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
   .ux-step{display:flex;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;min-width:0}
@@ -350,6 +352,8 @@
   .ux-step-detail{display:block;font-size:12.5px;line-height:1.65;color:#4a6377;margin-top:2px;overflow-wrap:anywhere}
   .ux-start-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
   .ux-start-actions button{min-height:40px;height:auto;white-space:normal;padding:8px 14px;line-height:1.35}
+  .ux-start-review{margin-top:10px;padding:9px 12px;border-radius:9px;background:#f2fbf8;color:#33504a;font-size:12.5px;line-height:1.65}
+  .ux-start-review b{color:#075f53}
   .ux-start-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px;padding:9px 12px;border-radius:10px;
     background:var(--green-soft);color:#075f53;font-size:13px;font-weight:600;overflow-wrap:anywhere}
   .ux-start-status.warn{background:var(--amber-soft);color:#8c5211}
@@ -357,6 +361,7 @@
   .ux-start-status button{margin-left:auto;flex:none;min-height:34px;height:auto;padding:5px 11px;font-size:12.5px}
   #startGuide.collapsed{padding:8px 15px}
   #startGuide.collapsed .ux-steps{display:none}
+  #startGuide.collapsed .ux-start-review{display:none}
   #startGuide.collapsed .ux-start-head>div>p{display:none}
   #startGuide.collapsed .ux-start-head h2{font-size:15px}
   #startGuide.collapsed .ux-start-pointer{display:none}
@@ -744,6 +749,9 @@
     .metric-icon{display:none}
     .metric{text-align:center}
     .dialog-body{padding:16px}
+    .icon-only{min-width:44px;min-height:44px}
+    .tab{min-height:44px}
+    .topbar .pill,dialog .dialog-body button,dialog .dialog-foot button{min-height:44px}
     .result-links{justify-content:space-between}
     .result-links button{padding:0 11px}
     .risk h3{font-size:14px}
@@ -1035,8 +1043,8 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
       <section id="startGuide" class="collapsed" aria-labelledby="startGuideTitle">
         <div class="ux-start-head">
           <div>
-            <h2 id="startGuideTitle">三步开始<span class="ux-start-pointer">：接入模型 → 选素材 → 开始分析</span></h2>
-            <p>第一次用就按这三步走。没配模型也能点「运行分析」，但那是演示模式，结果不是真实识别。</p>
+            <h2 id="startGuideTitle">三步开始<span class="ux-start-pointer">：确认模型/接口 → 选素材 → 运行分析</span></h2>
+            <p>第一次用按这三步走，最后去「事件复核」核对证据并处理。没配模型也能点「运行分析」，但那是演示模式，结果不是真实识别。</p>
           </div>
           <div class="ux-mode-wrap">
             <span id="uxModeLabel">简单模式</span>
@@ -1045,15 +1053,17 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
           </div>
         </div>
         <ol class="ux-steps" id="startGuideSteps">
-          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">1</span><div><b>接入视觉模型</b><span class="ux-step-detail">模型设置 → 选服务商 → 填 Key → 点「测试连接」→ 保存。</span></div></li>
+          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">1</span><div><b>确认模型与接口</b><span class="ux-step-detail">模型设置 → 选/填服务商、接口与模型 → 填 Key → 点「测试连接」→ 保存；已有配置也先确认可用。</span></div></li>
           <li class="ux-step"><span class="ux-step-n" aria-hidden="true">2</span><div><b>选样例或传图</b><span class="ux-step-detail">先用自带样例跑通一遍，再传你自己的照片（小于 64 MB）。</span></div></li>
-          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">3</span><div><b>开始分析</b><span class="ux-step-detail">点「运行分析」，结果在下方；重大风险一律人工复核。</span></div></li>
+          <li class="ux-step"><span class="ux-step-n" aria-hidden="true">3</span><div><b>开始分析</b><span class="ux-step-detail">点「运行分析」；结果出来后到「事件复核」，重大风险一律人工复核。</span></div></li>
         </ol>
+        <p class="ux-start-review"><b>最后一步：复核。</b>先看“为什么需要复核 / 画面与证据 / 处理建议”，再确认成立、驳回误报或改类型。</p>
         <p class="ux-start-status warn" id="uxStartStatus" role="status" aria-live="polite">正在检测是否已接入视觉模型…</p>
         <div class="ux-start-actions">
           <button type="button" class="primary" id="startGoSettings">去配置模型</button>
           <button type="button" class="secondary" id="startUseRecommended">用推荐模型（CommandCode DeepSeek V4.1 Flash）直接去填</button>
           <button type="button" class="ghost" id="startOpenAiGuide">看接入指引 / 测试连接</button>
+          <button type="button" class="ghost" id="startGoReview" data-go="events">去事件复核</button>
         </div>
       </section>
       <section id="honestyBar" aria-label="诚实边界与已知失效场景">
@@ -1343,7 +1353,7 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
     </div>
 
     <div class="panel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" aria-hidden="true" tabindex="-1" hidden>
-      <p class="hint">先核对原因与证据，再确认、改类型或驳回。所有操作都会记录复核人和时间，原始报告保留。</p>
+      <p class="hint" id="eventReviewHint"><b>下一步：</b>先看标着「等待值班处理」的卡：核对“为什么需要复核 / 画面与证据 / 处理建议”，在上方填「值班复核人」，再点「确认成立」「驳回误报」或改类型。要补充说明或记录现场处置，点「查看详情」。</p>
       <div class="review-toolbar" style="margin-top:0;">
         <div>
           <label for="eventStatus" style="display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600;">事件状态</label>
@@ -1759,15 +1769,17 @@ details.legacy-settings[open]>summary{margin-bottom:8px;}
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="dialog-head"><h2 id="guideTitle"><svg aria-hidden="true" class="ico"><use href="#ic-help"/></svg> 使用帮助</h2><button class="icon-only" data-close aria-label="关闭帮助"><svg aria-hidden="true" class="ico"><use href="#ic-x"/></svg></button></div>
   <div class="dialog-body">
-    <h3>1. 选择素材</h3>
+    <h3>1. 确认模型与接口</h3>
+    <p>打开「模型设置」，选服务商或填自定义接口地址与模型名，填写 API Key 后先点「测试连接」，成功后「保存设置」。已有配置也先确认模型可用；没配模型也能运行，但只会得到流程演示，不是真实识别。</p>
+    <h3>2. 选择素材</h3>
     <p>点击样例，或拖入一张图片或一段短视频。文件须小于 64 MB。</p>
     <p>图片支持 JPG、PNG、WEBP、BMP、GIF 和 TIFF。视频支持 MP4、MOV、AVI、MKV 和 WEBM，视频分析需要本机安装 OpenCV。</p>
-    <h3>2. 运行分析</h3>
+    <h3>3. 运行分析</h3>
     <p>选择场景，点击“运行分析”。需要关联传感器数据或对比不同策略时，打开“高级设置”。</p>
     <p class="banner warn">模拟模式根据文件名演示流程，不能判断画面是否存在风险。使用云端模型时，素材会发送至配置的服务商。</p>
-    <h3>3. 复核与导出</h3>
-    <p>在“分析过程”查看调用记录，在“事件复核”确认、改类型或驳回条目。“分析报告”支持下载 Markdown 和 JSON。</p>
-    <p>点击“最近分析”可恢复最近一份本地报告。试用样例来自项目自带的合成图片。</p>
+    <h3>4. 复核</h3>
+    <p>结果出来后到“事件复核”：先核对“为什么需要复核 / 画面与证据 / 处理建议”，在上方填写“值班复核人”，再确认成立、驳回误报或改类型。需要补充说明或记录现场处置，点“查看详情”。</p>
+    <p>“分析过程”可查看调用记录；“分析报告”支持下载 Markdown 和 JSON；点击“最近分析”可恢复最近一份本地报告。试用样例来自项目自带的合成图片。</p>
   </div>
   <div class="dialog-foot"><button class="primary" data-close>知道了</button></div>
 </dialog>
@@ -2360,7 +2372,7 @@ function clearReport() {
     setWaiting('素材已就绪','先确认模型可用、选好分析场景，再点“运行分析”。');
   }else{
     setStatus('等待分析');
-    setWaiting('暂无分析结果','第一次用：先在“模型与接口”确认模型可用，再选一张图片或一段视频，点“运行分析”。结果会显示在这里。');
+    setWaiting('暂无分析结果','第一次用：先在“模型与接口”确认模型可用，再选一张图片或一段视频，点“运行分析”；结果出来后到“事件复核”核对证据。');
   }
 }
 function beginAnalysis(){
@@ -2426,6 +2438,20 @@ async function restoreLatest() {
     focusResult();
   }finally{lockInput(false)}
 }
+function trapDialogFocus(dlg) {
+  dlg.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+    const items = [...dlg.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.hidden && el.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dlg)) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault(); first.focus();
+    }
+  });
+}
 function bindWorkspace() {
   showSamples();
   clearReport();
@@ -2444,6 +2470,7 @@ function bindWorkspace() {
   $('help').addEventListener('click',()=>$('guide').showModal());
   $('advancedBtn').addEventListener('click',()=>$('advanced').showModal());
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+  document.querySelectorAll('dialog').forEach(trapDialogFocus);
   $('defaults').addEventListener('click',()=>{
     $('sensorEvents').value=$('observedAt').value='';
     $('advanced').querySelectorAll('input[type=checkbox]').forEach(box=>box.checked=false);
@@ -3586,6 +3613,8 @@ async function removeInventory(name) {
 }
 
 function selectTab(tab) {
+  const previousPage = document.body.dataset.page;
+  const focusInPanel = !!document.activeElement?.closest?.('.panel');
   document.querySelectorAll('.tab').forEach(t => {
     const active = t === tab;
     t.classList.toggle('active', active);
@@ -3611,6 +3640,7 @@ function selectTab(tab) {
   // 不能等跑完一次分析或反馈才刷新。
   if (tab.dataset.panel === 'versions' && state.live) refreshVersions();
   if (tab.dataset.panel === 'audit') initAuditLog();
+  if (previousPage !== tab.dataset.panel && focusInPanel) $('panel-' + tab.dataset.panel).focus({preventScroll:true});
 }
 
 /* ---------------- 事件与人工复核 ---------------- */
@@ -3795,7 +3825,7 @@ function renderEvents() {
     const severity = ['high', 'medium', 'low'].includes(event.severity) ? event.severity : 'uncertain';
     const location = event.finding?.location || '';
     const needsReview = eventNeedsReview(event);
-    return `<article class="review-card ${severity}" aria-label="${esc(RISK_LABELS[event.risk_type] || '未知类型')}复核卡">
+    return `<article class="review-card ${severity}${needsReview ? ' needs-review' : ''}" aria-label="${esc(RISK_LABELS[event.risk_type] || '未知类型')}复核卡">
       <div class="review-card-head">
         <div><div class="review-card-title"><h3>${esc(RISK_LABELS[event.risk_type] || '未知类型')}</h3>
           <span class="badge ${severity}">${esc(SEV_LABELS[event.severity] || '不确定')}</span>${statusBadge(event.status)}</div>
@@ -3815,7 +3845,7 @@ function renderEvents() {
       </div>
     </article>`;
   }).join('');
-  $('eventList').innerHTML = `<div class="review-list" aria-label="安全事件复核列表">${cards}</div>` + eventLoadMoreHtml();
+  $('eventList').innerHTML = `<div class="review-list" role="region" aria-label="安全事件复核列表">${cards}</div>` + eventLoadMoreHtml();
   document.querySelectorAll('[data-event-open]').forEach(button =>
     button.addEventListener('click', () => openEvent(button.dataset.eventOpen)));
   document.querySelectorAll('[data-review-action]').forEach(button =>

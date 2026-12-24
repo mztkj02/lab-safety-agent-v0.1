@@ -165,8 +165,8 @@ try {
     return r.result && r.result.result ? r.result.result.value : undefined;
   }
 
-  async function pressTab() {
-    const base = { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9 };
+  async function pressTab(modifiers = 0) {
+    const base = { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, modifiers };
     await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...base });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
     await sleep(220);
@@ -178,8 +178,10 @@ try {
       if (!el || el === document.body) return { tag: 'BODY', id: '' };
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
+      const dlg = el.closest && el.closest('dialog');
       return {
         tag: el.tagName, id: el.id || '',
+        dialog: dlg ? dlg.id : '',
         rect: { x: +r.x.toFixed(2), y: +r.y.toFixed(2), w: +r.width.toFixed(2), h: +r.height.toFixed(2) },
         outlineStyle: cs.outlineStyle, outlineWidth: cs.outlineWidth, outlineColor: cs.outlineColor,
         outlineOffset: cs.outlineOffset, boxShadow: cs.boxShadow,
@@ -268,7 +270,35 @@ try {
       await pressTab();
       tabs.push({ step: i, ...(await readActive()) });
     }
-    result.viewports[name] = { width, height, mobile, geometry, tabs };
+    // 弹窗键盘闭环：焦点只能在弹窗内循环，Esc 关闭后回到帮助按钮。
+    await ev(`document.getElementById('help').focus(); document.getElementById('help').click(); true`);
+    await sleep(250);
+    const modal = {
+      open: await ev(`document.getElementById('guide').open`),
+      initial: await readActive(),
+      tabs: [],
+      buttons: JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('#guide button')]
+        .filter(b => b.getClientRects().length)
+        .map(b => ({ text: b.getAttribute('aria-label') || b.textContent.trim(),
+          w: +b.getBoundingClientRect().width.toFixed(1), h: +b.getBoundingClientRect().height.toFixed(1) })))`)),
+    };
+    for (let i = 1; i <= 5; i++) {
+      await pressTab();
+      modal.tabs.push({ step: i, ...(await readActive()) });
+    }
+    const esc = { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 };
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...esc });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', ...esc });
+    await sleep(250);
+    modal.openAfterEscape = await ev(`document.getElementById('guide').open`);
+    modal.afterEscape = await readActive();
+    // 从面板内按钮跳到另一面板后，焦点落到新面板而不是 BODY。
+    await ev(`document.getElementById('dutyReviewBtn').focus(); document.getElementById('dutyReviewBtn').click(); true`);
+    await sleep(250);
+    const tabSwitchFocus = JSON.parse(await ev(`JSON.stringify({ page: document.body.dataset.page,
+      activeId: document.activeElement && document.activeElement.id || '',
+      activeTag: document.activeElement && document.activeElement.tagName || '' })`));
+    result.viewports[name] = { width, height, mobile, geometry, tabs, modal, tabSwitchFocus };
   }
 
   await probeViewport('desktop', 1440, 1000, false);
@@ -413,3 +443,28 @@ def test_dom_keyboard_focus_and_touch_targets(tmp_path):
     if swap_step is not None:
         assert swap_step["rect"]["w"] >= 44 and swap_step["rect"]["h"] >= 32
         assert swap_step["outlineStyle"] == "solid"
+
+    # r906 followup：手机顶栏图标按钮（导航）也是 ≥44×44，中心命中自身（圆角外角不要求命中）。
+    mob_nav = mob["boxes"]["navToggle"]
+    assert mob_nav["rect"]["w"] >= 44 and mob_nav["rect"]["h"] >= 44, f"手机导航热区 {mob_nav['rect']}"
+    assert mob_nav["hits"][0]["inside"], f"手机导航热区命中失败 {mob_nav['hits']}"
+
+    # 两种视口：Tab 在 <dialog> 内闭环，Esc 关闭后焦点回触发按钮；跨面板跳转不把焦点丢给 BODY。
+    for name in ("desktop", "mobile"):
+        vp = data["viewports"][name]
+        modal = vp["modal"]
+        assert modal["open"] is True, f"{name} 帮助弹窗未打开"
+        assert modal["initial"]["dialog"] == "guide", f"{name} 初始焦点不在弹窗内：{modal['initial']}"
+        assert len(modal["tabs"]) == 5
+        assert all(step["dialog"] == "guide" and step["tag"] != "BODY" for step in modal["tabs"]), (
+            f"{name} Tab 逃出弹窗：{modal['tabs']}"
+        )
+        assert modal["openAfterEscape"] is False
+        assert modal["afterEscape"]["id"] == "help", f"{name} 弹窗关闭后焦点未回到帮助按钮"
+        assert vp["tabSwitchFocus"] == {"page": "events", "activeId": "panel-events", "activeTag": "DIV"}, (
+            f"{name} 跳转面板后焦点丢失：{vp['tabSwitchFocus']}"
+        )
+        if name == "mobile":
+            assert all(b["w"] >= 44 and b["h"] >= 44 for b in modal["buttons"]), (
+                f"手机弹窗按钮热区不足 44px：{modal['buttons']}"
+            )
