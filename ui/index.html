@@ -2470,7 +2470,6 @@ function bindWorkspace() {
   $('help').addEventListener('click',()=>$('guide').showModal());
   $('advancedBtn').addEventListener('click',()=>$('advanced').showModal());
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-  document.querySelectorAll('dialog').forEach(trapDialogFocus);
   $('defaults').addEventListener('click',()=>{
     $('sensorEvents').value=$('observedAt').value='';
     $('advanced').querySelectorAll('input[type=checkbox]').forEach(box=>box.checked=false);
@@ -2503,6 +2502,7 @@ function bindWorkspace() {
 
 /* ---------------- 启动 ---------------- */
 async function boot() {
+  document.querySelectorAll('dialog').forEach(trapDialogFocus);
   const initialUser = await loadAccount();
   if (initialUser && initialUser.must_change_password) { lockInput(true); return; }
   // r877：简单模式是默认；用户切到专家模式后写 localStorage，下次打开保持。

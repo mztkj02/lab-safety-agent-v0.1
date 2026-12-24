@@ -61,6 +61,9 @@ def test_dialog_focus_trap_mobile_targets_and_tab_switch_focus_guards():
     html = (ROOT / "ui" / "index.html").read_text(encoding="utf-8")
     assert "function trapDialogFocus(dlg)" in html
     assert "document.querySelectorAll('dialog').forEach(trapDialogFocus);" in html
+    boot_at = html.index("async function boot() {")
+    assert html.index("document.querySelectorAll('dialog').forEach(trapDialogFocus);", boot_at) < html.index(
+        "const initialUser = await loadAccount();", boot_at), "强制改密首屏会在 bindWorkspace 前返回，焦点闭环必须更早启用"
     assert "e.shiftKey && (document.activeElement === first || document.activeElement === dlg)" in html
     assert "!e.shiftKey && document.activeElement === last" in html
     assert "textarea:not([disabled]),summary,[tabindex]:not([tabindex=\"-1\"])" in html
