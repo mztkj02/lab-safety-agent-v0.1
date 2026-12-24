@@ -1,5 +1,17 @@
 # Model Card：统一实验室 YOLO26m（1211noon）
 
+> **2026-12-24 更正：本卡的“独立测试”数字已作废。** 它来自 `unified_v3_balanced`：
+> 后续数据审计发现 train/test 有 **15 组同字节重复、124 组 dHash 完全相同的跨 split 近重复**
+> （train/val 更多），还有过采样/借图副本。因此 **mAP@50 0.9161 不能叫独立测试成绩，答辩和材料不得引用**。
+> 见 `reports/data_integrity/FINAL_REPORT.md`、`reports/data_integrity/strict_v2/integrity_report.md`。
+>
+> 清理后的 `unified_v4_clean_strict_v2`（train 8,212 / val 2,161 / test 933；跨 split SHA、dHash、来源组均清零）
+> 重训 `lab_yolo26m_v4_strict_v2` 的可引用结果是 **val mAP50 0.5916 / mAP50-95 0.4855**
+> （`reports/strict_v2_val/val_metrics.json`）；固定阈值 0.25 的 test 内部评估 **mAP50 约 0.6903**
+> （`reports/strict_v2_test_threshold_eval.json`，不是外部独立验收）。当前仓里 `models/lab_items_yolo.pt`
+> 仍带着旧 `unified_v3_balanced` / 0.9161 的元数据，尚未见干净重训权重晋升替换；
+> 用本项目答“90 类准确率”时只能报“旧分作废、严格重训结果待替换/复验”，不能报 0.9161。
+
 ## 模型概况
 
 - 任务：实验室图片目标检测
@@ -23,7 +35,7 @@
 
 最终平衡集：17,216 张 / 90 类；train 13,044，val 3,098，test 1,074。每类至少 50 个训练实例。
 
-## 独立测试结果
+## 旧版“独立测试结果”（已作废，仅留历史）
 
 | 指标 | 数值 |
 | --- | ---: |
